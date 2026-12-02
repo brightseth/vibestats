@@ -91,16 +91,18 @@ export default async function handler(req, res) {
       imageParams.set(`m${index + 1}l`, String(moment.label || ''));
     });
 
-    const eraLine = eras?.length >= 2
-      ? `${ARCHETYPES[eras[0].archetype]?.short || eras[0].archetype} -> ${ARCHETYPES[eras[eras.length - 1].archetype]?.short || eras[eras.length - 1].archetype} in 2026. `
+    const meaningfulEras = (eras || []).filter((e) => Number(e.share_pct || 0) >= 5);
+    const endEraArch = meaningfulEras.length ? meaningfulEras[meaningfulEras.length - 1].archetype : (eras?.[eras.length - 1]?.archetype || latest.archetype);
+    const eraLine = eras?.length >= 2 && eras[0].archetype !== endEraArch
+      ? `${ARCHETYPES[eras[0].archetype]?.short || eras[0].archetype} -> ${ARCHETYPES[endEraArch]?.short || endEraArch} in 2026. `
       : '';
     const craftLine = crafts.length
-      ? `Verified craft: ${crafts.slice(0, 2).map((c) => c.short).join(', ')}. `
+      ? `Builds: ${crafts.slice(0, 2).map((c) => c.short).join(', ')}. `
       : '';
     const momentLine = moments.length ? `${moments.map((m) => m.value).join(' · ')}. ` : '';
     const html = injectWrappedMeta(WRAPPED_HTML, {
-      title: `@${user.gh_handle}${isAgent ? ' [AGENT]' : ''}'s vibestats wrapped`,
-      description: `${signature?.label || arch.short}. ${eraLine}${craftLine}${momentLine}See how you'd pair: pick your type, instant chemistry, no signup. Raw /insights stays local.`,
+      title: `@${user.gh_handle}${isAgent ? ' [AGENT]' : ''}'s 2026 vibestats wrapped`,
+      description: `${signature?.label || arch.short}. ${eraLine}${craftLine}${momentLine}See how you'd pair: pick your style, instant chemistry, no signup. Your code stays on your laptop.`,
       url: `https://vibestats.io/wrapped?handle=${encodeURIComponent(user.gh_handle)}`,
       image: `https://vibestats.io/api/og?${imageParams.toString()}`,
     });

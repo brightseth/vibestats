@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>THE ORCHESTRATOR | vibestats wrapped</title>
-  <meta name="description" content="360 commits/day. 8 parallel Claude Code sessions. 91% satisfaction through the chaos. See how you'd pair with an Orchestrator.">
+  <meta name="description" content="360 commits/day. 8 parallel Claude Code sessions. 91% finish rate across the chaos. See how you'd pair with an Orchestrator.">
   <meta property="og:title" content="I'm THE ORCHESTRATOR | vibestats wrapped">
-  <meta property="og:description" content="360 commits/day. 8 parallel sessions. 91% satisfaction through the chaos. See how you'd pair with an Orchestrator.">
+  <meta property="og:description" content="360 commits/day. 8 parallel sessions. 91% finish rate across the chaos. See how you'd pair with an Orchestrator.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vibestats.io/wrapped">
   <meta name="twitter:card" content="summary_large_image">
@@ -17,18 +17,24 @@
   <link rel="stylesheet" href="/fonts/fonts.css">
   <style>
     :root {
-      --bg: #06060a;
-      --text: #E0E0E0;
-      --text-muted: #8888a0;
-      --text-dim: #555568;
+      --bg: #07080f;
+      --surface: #0e101c;
+      --surface-2: #151828;
+      --text: #ececf4;
+      --text-muted: #adadc4;
+      --text-dim: #8888a4;
       --accent: #6B8FFF;
-      --accent-bright: #8aadff;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --purple: #a78bfa;
+      --accent-bright: #9bb6ff;
+      --arch-color: #6B8FFF;
+      --arch-accent: #9bb6ff;
+      --arch-glow: rgba(107, 143, 255, 0.24);
+      --arch-soft: rgba(107, 143, 255, 0.11);
+      --green: #34e89e;
+      --red: #ff6b6b;
+      --amber: #fbbf24;
+      --purple: #c4a7ff;
       --pink: #ff79c6;
-      --cyan: #22d3ee;
+      --cyan: #38e2f8;
       --mono: 'JetBrains Mono', 'SF Mono', Monaco, Consolas, monospace;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
     }
@@ -47,21 +53,24 @@
     /* Progress bar */
     .progress {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; gap: 4px; padding: 12px 16px;
-      background: linear-gradient(to bottom, rgba(6,6,10,0.9), transparent);
+      display: flex; gap: 6px; padding: 14px 18px 20px;
+      background: linear-gradient(to bottom, rgba(7,8,15,0.92), transparent);
+      max-width: 680px; margin: 0 auto;
     }
     .progress-seg {
-      flex: 1; height: 3px; border-radius: 2px;
-      background: rgba(255,255,255,0.12);
-      overflow: hidden; transition: background 0.3s;
+      flex: 1; height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      overflow: hidden; transition: background 0.3s, transform 0.2s;
+      cursor: pointer;
     }
-    .progress-seg.done { background: rgba(255,255,255,0.7); }
+    .progress-seg:hover { transform: scaleY(1.35); }
+    .progress-seg.done { background: var(--arch-color); }
     .progress-seg.active {
-      background: rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.28);
     }
     .progress-seg.active::after {
-      content: ''; display: block; height: 100%; border-radius: 2px;
-      background: rgba(255,255,255,0.8);
+      content: ''; display: block; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ffffff, var(--arch-color));
       animation: progressFill 6s linear forwards;
     }
     @keyframes progressFill { from { width: 0; } to { width: 100%; } }
@@ -74,113 +83,193 @@
     .slide {
       position: absolute; inset: 0;
       display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 60px 32px 40px;
+      align-items: center; justify-content: safe center;
+      padding: 64px 28px 80px;
       opacity: 0; visibility: hidden;
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transition: opacity 0.45s ease, transform 0.45s ease;
       transform: scale(0.97);
       cursor: pointer;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
+    .slide > * { flex-shrink: 0; }
     .slide.active {
       opacity: 1; visibility: visible;
       transform: scale(1);
     }
     .slide.exiting {
       opacity: 0; transform: scale(1.02);
-      transition: opacity 0.3s ease, transform 0.3s ease;
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
 
-    /* Slide backgrounds */
+    /* Dynamic archetype radial auras */
     .slide::before {
       content: ''; position: absolute; inset: 0; z-index: 0;
-      opacity: 0.5; transition: opacity 0.5s;
+      opacity: 1; transition: opacity 0.5s;
+      pointer-events: none;
     }
-    .slide-1::before { background: radial-gradient(ellipse at 50% 80%, rgba(107,143,255,0.08), transparent 70%); }
-    .slide-2::before { background: radial-gradient(ellipse at 50% 30%, rgba(107,143,255,0.15), transparent 60%); }
-    .slide-3::before { background: radial-gradient(ellipse at 50% 50%, rgba(255,121,198,0.1), transparent 60%); }
-    .slide-4::before { background: radial-gradient(ellipse at 50% 50%, rgba(34,211,238,0.1), transparent 60%); }
-    .slide-5::before { background: radial-gradient(ellipse at 50% 50%, rgba(167,139,250,0.12), transparent 60%); }
-    .slide-6::before { background: radial-gradient(ellipse at 50% 60%, rgba(34,197,94,0.1), transparent 60%); }
-    .slide-7::before { background: radial-gradient(ellipse at 50% 50%, rgba(107,143,255,0.12), rgba(167,139,250,0.06) 50%, transparent 80%); }
+    .slide-1::before {
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 25%, var(--arch-glow), transparent 70%),
+        radial-gradient(ellipse 65% 45% at 20% 85%, rgba(196,167,255,0.14), transparent 65%);
+    }
+    .slide-2::before {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 35%, var(--arch-glow), transparent 68%),
+        radial-gradient(ellipse 50% 40% at 85% 75%, rgba(56,226,248,0.12), transparent 65%);
+    }
+    .slide-3::before {
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 40%, rgba(255,121,198,0.18), transparent 68%),
+        radial-gradient(ellipse 60% 45% at 20% 25%, var(--arch-soft), transparent 65%);
+    }
+    .slide-4::before {
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 38%, rgba(56,226,248,0.18), transparent 68%),
+        radial-gradient(ellipse 65% 45% at 80% 80%, var(--arch-soft), transparent 65%);
+    }
+    .slide-5::before {
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 42%, rgba(196,167,255,0.20), transparent 68%),
+        radial-gradient(ellipse 55% 45% at 25% 75%, var(--arch-soft), transparent 65%);
+    }
+    .slide-6::before {
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 40%, rgba(52,232,158,0.18), transparent 68%),
+        radial-gradient(ellipse 60% 45% at 75% 78%, var(--arch-soft), transparent 65%);
+    }
+    .slide-7::before {
+      background:
+        radial-gradient(ellipse 85% 55% at 50% 22%, var(--arch-glow), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 15% 75%, rgba(196,167,255,0.12), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 85% 80%, rgba(52,232,158,0.08), transparent 65%);
+    }
 
     .slide > * { position: relative; z-index: 1; }
 
+    /* Story frame for desktop balance */
+    .story-frame {
+      width: min(560px, 100%);
+      display: flex; flex-direction: column;
+      align-items: center; text-align: center;
+    }
+
     /* Animated elements */
     .anim {
-      opacity: 0; transform: translateY(24px);
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .slide.active .anim { opacity: 1; transform: translateY(0); }
-    .slide.active .anim.d1 { transition-delay: 0.15s; }
-    .slide.active .anim.d2 { transition-delay: 0.3s; }
-    .slide.active .anim.d3 { transition-delay: 0.5s; }
-    .slide.active .anim.d4 { transition-delay: 0.7s; }
-    .slide.active .anim.d5 { transition-delay: 0.9s; }
-    .slide.active .anim.d6 { transition-delay: 1.1s; }
+    .slide.active .anim.d1 { transition-delay: 0.12s; }
+    .slide.active .anim.d2 { transition-delay: 0.24s; }
+    .slide.active .anim.d3 { transition-delay: 0.38s; }
+    .slide.active .anim.d4 { transition-delay: 0.52s; }
+    .slide.active .anim.d5 { transition-delay: 0.66s; }
+    .slide.active .anim.d6 { transition-delay: 0.8s; }
 
     /* Typography */
     .slide-label {
-      font-family: var(--mono); font-size: 11px;
-      color: var(--text-dim); text-transform: uppercase;
-      letter-spacing: 0.15em; margin-bottom: 20px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: var(--arch-accent); text-transform: uppercase;
+      letter-spacing: 0.16em; margin-bottom: 18px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .slide-headline {
+      font-family: var(--sans);
+      font-size: clamp(28px, 7.2vw, 46px);
+      font-weight: 900; color: #fff;
+      letter-spacing: -0.03em; line-height: 1.05;
+      max-width: 520px; text-align: center;
     }
     .big-number {
       font-family: var(--mono); font-weight: 800;
-      font-size: clamp(64px, 18vw, 140px);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(64px, 17vw, 132px);
       line-height: 1; letter-spacing: -0.04em;
-      background: linear-gradient(135deg, #fff 40%, var(--accent));
+      background: linear-gradient(135deg, #fff 35%, var(--arch-color));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
     }
     .big-unit {
-      font-family: var(--sans); font-size: clamp(18px, 4vw, 28px);
+      font-family: var(--sans); font-size: clamp(18px, 4vw, 26px);
       font-weight: 700; color: var(--text-muted);
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .slide-body {
-      font-size: clamp(15px, 3.5vw, 20px);
+      font-family: var(--sans);
+      font-size: clamp(15px, 3.5vw, 19px);
       color: var(--text-muted); text-align: center;
-      line-height: 1.7; max-width: 480px;
+      line-height: 1.6; max-width: 480px;
     }
-    .slide-body strong { color: #fff; font-weight: 600; }
+    .slide-body strong { color: #fff; font-weight: 700; }
     .slide-body em {
-      font-style: normal; color: var(--accent);
-      font-family: var(--mono); font-weight: 500;
+      font-style: normal; color: var(--arch-accent);
+      font-family: var(--mono); font-weight: 600;
     }
     .stat-row {
-      font-family: var(--mono); font-size: clamp(12px, 2.5vw, 15px);
-      color: var(--text-dim); text-align: center; margin-top: 8px;
+      font-family: var(--mono); font-variant-numeric: tabular-nums;
+      font-size: clamp(12px, 2.5vw, 14px);
+      color: var(--text-muted); text-align: center; margin-top: 10px;
+    }
+    .trust-note {
+      font-family: var(--sans); font-size: 13px;
+      color: var(--text-dim); margin-top: 18px;
+      text-align: center;
     }
 
-    /* Tap hint */
+    /* Slide Prev/Next controls + Tap Hint */
+    .story-nav {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 55; display: flex; align-items: center; gap: 12px;
+      pointer-events: none;
+    }
+    .story-nav-btn {
+      pointer-events: auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 44px; min-height: 44px; padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(14,16,28,0.84);
+      backdrop-filter: blur(8px);
+      color: var(--text); font-family: var(--mono); font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: border-color 0.2s, transform 0.15s, opacity 0.2s;
+    }
+    .story-nav-btn:hover { border-color: var(--arch-color); color: #fff; }
+    .story-nav-btn:active { transform: scale(0.95); }
+    .story-nav-btn[disabled] { opacity: 0.28; cursor: default; pointer-events: none; }
     .tap-hint {
-      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
       font-family: var(--mono); font-size: 11px; color: var(--text-dim);
-      letter-spacing: 0.1em; z-index: 50;
+      letter-spacing: 0.08em; padding: 0 6px;
       animation: tapPulse 2.5s ease-in-out infinite;
     }
-    @keyframes tapPulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+    @keyframes tapPulse { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
 
     /* ====== SLIDE-SPECIFIC ====== */
 
     /* Slide 1: Opening */
     .open-name {
-      font-size: clamp(28px, 7vw, 48px);
-      font-weight: 800; color: #fff;
-      letter-spacing: -0.02em;
+      font-family: var(--sans);
+      font-size: clamp(28px, 7.5vw, 48px);
+      font-weight: 900; color: #fff;
+      letter-spacing: -0.03em; line-height: 1.05;
+      overflow-wrap: break-word;
     }
     .open-date {
       font-family: var(--mono); font-size: 13px;
-      color: var(--text-dim); margin-top: 8px;
+      color: var(--text-muted); margin-top: 10px;
     }
     .open-days {
-      font-family: var(--mono); font-size: clamp(80px, 20vw, 160px);
+      font-family: var(--mono); font-variant-numeric: tabular-nums;
+      font-size: clamp(76px, 20vw, 152px);
       font-weight: 800; line-height: 1;
-      background: linear-gradient(135deg, var(--accent), var(--purple));
+      background: linear-gradient(135deg, #fff 20%, var(--arch-color) 65%, var(--purple));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text; margin: 24px 0 8px;
+      background-clip: text; margin: 18px 0 8px;
     }
     .open-days-label {
       font-family: var(--sans); font-size: clamp(16px, 4vw, 24px);
@@ -189,44 +278,41 @@
 
     /* Slide 3: Clock */
     .clock-bars {
-      display: flex; align-items: flex-end; gap: 3px;
-      height: 100px; width: min(90vw, 420px);
-      margin: 24px 0 20px;
+      display: flex; align-items: flex-end; gap: 4px;
+      height: 108px; width: min(90vw, 440px);
+      margin: 22px 0 14px;
     }
     .clock-bar {
-      flex: 1; border-radius: 2px 2px 0 0;
+      flex: 1; border-radius: 3px 3px 0 0;
       transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
       height: 0;
     }
-    .slide.active .clock-bar { /* height set via JS */ }
     .clock-labels {
-      display: flex; width: min(90vw, 420px);
-      font-family: var(--mono); font-size: 8px; color: var(--text-dim);
+      display: flex; width: min(90vw, 440px);
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim);
     }
     .clock-labels span { flex: 1; text-align: center; }
     .clock-peaks {
-      display: flex; gap: 32px; margin-top: 20px;
+      display: flex; gap: 28px; margin-top: 20px; align-items: center;
     }
     .peak-item { text-align: center; }
     .peak-time {
-      font-family: var(--mono); font-size: clamp(24px, 6vw, 36px);
-      font-weight: 700;
+      font-family: var(--mono); font-variant-numeric: tabular-nums;
+      font-size: clamp(24px, 6vw, 36px); font-weight: 800;
     }
     .peak-label {
-      font-size: 13px; color: var(--text-muted); margin-top: 4px;
+      font-size: 13px; color: var(--text-muted); margin-top: 4px; font-weight: 600;
     }
 
     /* Slide 4: Signature */
     .ratio-visual {
-      display: flex; align-items: center; gap: 12px;
-      margin: 20px 0;
+      display: flex; align-items: center; gap: 14px;
+      margin: 18px 0;
     }
-    .ratio-block {
-      text-align: center;
-    }
+    .ratio-block { text-align: center; }
     .ratio-num {
-      font-family: var(--mono); font-size: clamp(36px, 9vw, 56px);
-      font-weight: 800; line-height: 1;
+      font-family: var(--mono); font-variant-numeric: tabular-nums;
+      font-size: clamp(30px, 8vw, 48px); font-weight: 800; line-height: 1;
     }
     .ratio-label {
       font-family: var(--mono); font-size: 10px;
@@ -234,62 +320,78 @@
       letter-spacing: 0.08em; margin-top: 4px;
     }
     .ratio-sep {
-      font-family: var(--mono); font-size: 28px;
-      color: var(--text-dim); padding: 0 4px;
+      font-family: var(--mono); font-size: 24px;
+      color: var(--text-dim); padding: 0 2px;
     }
 
     /* Slide 5: Multiplier — terminal windows */
     .terminals {
       display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 8px; margin: 24px 0; width: min(340px, 80vw);
+      gap: 8px; margin: 22px 0; width: min(340px, 82vw);
     }
     .term-box {
-      aspect-ratio: 4/3; border-radius: 6px;
-      border: 1px solid rgba(167,139,250,0.3);
-      background: rgba(167,139,250,0.06);
+      aspect-ratio: 4/3; border-radius: 8px;
+      border: 1px solid rgba(196,167,255,0.35);
+      background: rgba(196,167,255,0.08);
       position: relative; overflow: hidden;
       opacity: 0; transform: scale(0.8);
       transition: opacity 0.4s, transform 0.4s;
     }
-    .slide.active .term-box {
-      opacity: 1; transform: scale(1);
-    }
+    .slide.active .term-box { opacity: 1; transform: scale(1); }
     .term-box::after {
       content: ''; position: absolute; top: 6px; left: 6px;
       width: 4px; height: 10px; background: var(--purple);
-      border-radius: 1px;
-      animation: termBlink 1s step-end infinite;
+      border-radius: 1px; animation: termBlink 1s step-end infinite;
     }
     @keyframes termBlink { 0%,50% { opacity: 1; } 51%,100% { opacity: 0; } }
+    .slide.active .term-box:nth-child(1) { transition-delay: 0.35s; }
+    .slide.active .term-box:nth-child(2) { transition-delay: 0.48s; }
+    .slide.active .term-box:nth-child(3) { transition-delay: 0.61s; }
+    .slide.active .term-box:nth-child(4) { transition-delay: 0.74s; }
+    .slide.active .term-box:nth-child(5) { transition-delay: 0.87s; }
+    .slide.active .term-box:nth-child(6) { transition-delay: 1.00s; }
+    .slide.active .term-box:nth-child(7) { transition-delay: 1.13s; }
+    .slide.active .term-box:nth-child(8) { transition-delay: 1.26s; }
 
-    /* Stagger terminal appearance */
-    .slide.active .term-box:nth-child(1) { transition-delay: 0.4s; }
-    .slide.active .term-box:nth-child(2) { transition-delay: 0.55s; }
-    .slide.active .term-box:nth-child(3) { transition-delay: 0.7s; }
-    .slide.active .term-box:nth-child(4) { transition-delay: 0.85s; }
-    .slide.active .term-box:nth-child(5) { transition-delay: 1.0s; }
-    .slide.active .term-box:nth-child(6) { transition-delay: 1.15s; }
-    .slide.active .term-box:nth-child(7) { transition-delay: 1.3s; }
-    .slide.active .term-box:nth-child(8) { transition-delay: 1.45s; }
-
-    /* Slide 6: Chaos */
+    /* Slide 6: How You Actually Work */
     .chaos-stats {
-      display: flex; gap: 16px; margin: 16px 0;
+      display: flex; gap: 10px; margin: 18px 0;
       flex-wrap: wrap; justify-content: center;
     }
     .chaos-stat {
-      font-family: var(--mono); font-size: 12px;
-      padding: 6px 14px; border-radius: 20px;
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.15);
-      color: var(--text-dim);
+      font-family: var(--sans); font-size: 13px; font-weight: 500;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text-muted);
     }
-    .chaos-stat strong { color: var(--red); }
+    .chaos-stat strong { color: #fff; font-family: var(--mono); font-weight: 700; }
+    .work-grid {
+      width: min(480px, 90vw);
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px; margin-top: 20px;
+    }
+    .work-card {
+      padding: 14px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      text-align: left;
+      display: grid; gap: 4px;
+    }
+    .work-card-val {
+      font-family: var(--sans); font-size: 15px; font-weight: 800;
+      color: #fff; line-height: 1.25;
+    }
+    .work-card-sub {
+      font-family: var(--sans); font-size: 12px; color: var(--text-muted);
+      line-height: 1.35;
+    }
     .verdict {
-      font-size: clamp(20px, 5vw, 32px);
+      font-size: clamp(20px, 5vw, 30px);
       font-weight: 800; color: #fff;
-      text-align: center; margin-top: 24px;
-      line-height: 1.4;
+      text-align: center; margin-top: 22px;
+      line-height: 1.35;
     }
     .verdict em {
       font-style: normal;
@@ -298,392 +400,480 @@
       background-clip: text;
     }
 
-    /* Slide 7: Archetype Card */
+    /* Slide 7: Finale Bento Card */
+    .slide-7 {
+      overflow-y: auto;
+      justify-content: flex-start;
+      padding-top: 44px;
+      padding-bottom: 92px;
+    }
+    .slide-7 > .archetype-card { margin-top: auto; }
+    .slide-7 > :last-child { margin-bottom: auto; }
+
     @keyframes cardGlow {
-      0%, 100% { box-shadow: 0 0 60px rgba(107,143,255,0.08), 0 0 30px rgba(167,139,250,0.05); }
-      50% { box-shadow: 0 0 90px rgba(107,143,255,0.15), 0 0 50px rgba(167,139,250,0.1); }
+      0%, 100% { box-shadow: 0 12px 60px var(--arch-glow), 0 0 28px rgba(196,167,255,0.08); }
+      50% { box-shadow: 0 16px 86px var(--arch-glow), 0 0 46px rgba(196,167,255,0.16); }
     }
     @keyframes shimmer {
       0% { transform: translateX(-100%) rotate(15deg); }
-      100% { transform: translateX(200%) rotate(15deg); }
+      100% { transform: translateX(220%) rotate(15deg); }
     }
     .archetype-card {
-      width: min(380px, 85vw);
-      background: linear-gradient(145deg, #0d0d18, #12121f);
-      border: 1px solid rgba(107,143,255,0.25);
-      border-radius: 20px;
-      padding: 36px 28px 28px;
-      text-align: center;
+      width: min(440px, 92vw);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 0%, var(--arch-soft), transparent 70%),
+        linear-gradient(155deg, #101222 0%, #0b0d18 55%, #121426 100%);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      text-align: left;
       position: relative;
       overflow: hidden;
-      animation: cardGlow 3s ease-in-out infinite;
+      animation: cardGlow 3.2s ease-in-out infinite;
     }
     .shimmer-overlay {
-      position: absolute; inset: 0; overflow: hidden; border-radius: 20px; pointer-events: none; z-index: 10;
+      position: absolute; inset: 0; overflow: hidden; border-radius: 22px; pointer-events: none; z-index: 10;
     }
     .shimmer-overlay::after {
       content: ''; position: absolute; top: -50%; left: -50%;
       width: 40%; height: 200%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
-      animation: shimmer 4s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+      animation: shimmer 4.2s ease-in-out infinite;
     }
     .confetti-canvas { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
     .confetti-canvas.hidden { display: none; }
     .archetype-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), var(--purple), transparent);
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--arch-color), var(--purple), transparent);
     }
-    .archetype-card::after {
-      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(107,143,255,0.2), transparent);
+    .bento-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
     }
     .card-label {
-      font-family: var(--mono); font-size: 10px;
-      color: var(--text-dim); letter-spacing: 0.2em;
-      text-transform: uppercase; margin-bottom: 12px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      color: var(--text-muted); letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .bento-hero {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 14px;
     }
     .archetype-glyph {
-      width: 64px; height: 64px; margin: 0 auto 14px;
+      width: 56px; height: 56px; flex-shrink: 0;
       display: grid; place-items: center;
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.035);
-      color: var(--accent);
-      font-family: var(--mono); font-size: 28px; font-weight: 800;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--arch-color);
+      font-family: var(--mono); font-size: 24px; font-weight: 800;
       line-height: 1;
+      box-shadow: 0 0 24px var(--arch-soft);
     }
+    .bento-title-col { min-width: 0; flex: 1; }
     .archetype-name {
-      font-family: var(--sans); font-size: clamp(28px, 7vw, 40px);
-      font-weight: 900; letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #fff 30%, var(--accent) 70%, var(--purple));
+      font-family: var(--sans); font-size: clamp(22px, 6vw, 30px);
+      font-weight: 900; letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #fff 30%, var(--arch-color) 75%, var(--purple));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
-      line-height: 1.15; margin-bottom: 8px;
+      line-height: 1.08;
+      overflow-wrap: break-word;
+    }
+    .card-user {
+      font-family: var(--mono); font-size: 13px; font-weight: 700;
+      color: #fff; margin-top: 4px;
     }
     .archetype-tagline {
-      font-family: var(--mono); font-size: 13px;
-      color: var(--text-muted); font-style: italic;
-      margin-bottom: 24px;
+      font-family: var(--sans); font-size: 13px;
+      color: var(--text-muted); line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .bento-arc {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 8px 12px; border-radius: 11px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-family: var(--mono); font-size: 11px; color: #fff;
+      margin-bottom: 10px;
+    }
+    .bento-arc-label {
+      color: var(--text-dim); text-transform: uppercase;
+      font-size: 10px; letter-spacing: 0.08em;
     }
     .card-stats {
       display: grid; grid-template-columns: 1fr 1fr;
-      gap: 12px; margin-bottom: 24px;
+      gap: 8px; margin-bottom: 10px;
     }
     .card-stat {
-      padding: 12px 8px;
-      background: rgba(255,255,255,0.02);
-      border-radius: 10px; border: 1px solid rgba(255,255,255,0.04);
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.045);
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.09);
     }
     .card-stat-val {
-      font-family: var(--mono); font-size: 20px;
-      font-weight: 700; color: #fff;
+      font-family: var(--mono); font-variant-numeric: tabular-nums;
+      font-size: 18px; font-weight: 800; color: #fff;
+      line-height: 1.15;
     }
     .card-stat-label {
       font-size: 10px; color: var(--text-dim);
-      text-transform: uppercase; letter-spacing: 0.06em;
-      margin-top: 2px;
+      text-transform: uppercase; letter-spacing: 0.07em;
+      margin-top: 3px; font-weight: 600;
     }
-    .card-user {
-      font-size: 14px; font-weight: 600; color: #fff;
+    .bento-skills {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 10px;
     }
-    .card-period {
-      font-family: var(--mono); font-size: 11px;
-      color: var(--text-dim); margin-top: 4px;
-    }
-    .card-brand {
-      font-family: var(--mono); font-size: 10px; margin-top: 12px;
-      letter-spacing: 0.1em;
-      background: linear-gradient(135deg, var(--accent), var(--purple));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    /* Share buttons */
-    .share-row {
-      display: flex; gap: 10px; margin-top: 24px;
-      justify-content: center; flex-wrap: wrap;
-    }
-    .share-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 10px 20px; border-radius: 10px;
-      font-family: var(--mono); font-size: 12px;
-      text-decoration: none; cursor: pointer;
-      border: none; transition: all 0.2s;
-      font-weight: 500;
-    }
-    .share-btn-x {
-      background: #fff; color: #000;
-    }
-    .share-btn-x:hover { background: #e0e0e0; }
-    .share-btn-copy {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      color: var(--text);
-    }
-    .share-btn-copy:hover { border-color: var(--accent); color: var(--accent); }
-    .share-btn-copy.copied { border-color: var(--green); color: var(--green); }
-
-    .slide-7 {
-      overflow-y: auto;
-      justify-content: flex-start;
-    }
-    .slide-7 > .archetype-card { margin-top: auto; }
-    .slide-7 > :last-child { margin-bottom: auto; }
-    .wrapped-badges {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-    .wrapped-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-    .wrapped-badge.agent {
-      border: 1px solid rgba(34,211,238,0.42);
-      background: rgba(34,211,238,0.12);
-      color: #67e8f9;
-    }
-    .wrapped-badge.attested {
-      border: 1px solid rgba(34,197,94,0.36);
-      background: rgba(34,197,94,0.1);
-      color: #bbf7d0;
-    }
-    .wrapped-eras {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-width: min(560px, 90vw);
-      margin-top: 18px;
-    }
-    .wrapped-era-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.035);
-      font-family: var(--mono);
-      font-size: 12px;
+    .bento-skill-pill {
+      font-family: var(--sans); font-size: 11px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--arch-soft);
+      border: 1px solid rgba(255,255,255,0.14);
       color: #fff;
     }
-    .wrapped-era-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--era-color, var(--accent));
-      flex-shrink: 0;
-    }
-    .wrapped-era-pct {
-      color: var(--text-dim);
-      font-size: 10px;
-    }
-    .wrapped-era-arrow {
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--text-dim);
-    }
-    .wrapped-crafts {
-      width: min(440px, 88vw);
-      display: grid;
-      gap: 10px;
-      margin-top: 18px;
-    }
-    .wrapped-craft-row {
-      padding: 10px 12px;
-      border-radius: 10px;
+    .bento-wordle {
+      padding: 8px 11px; border-radius: 10px;
+      background: rgba(0,0,0,0.35);
       border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(255,255,255,0.03);
-      display: grid;
-      gap: 6px;
-      text-align: left;
+      font-family: var(--mono); font-size: 11px;
+      color: var(--text-muted); margin-bottom: 12px;
+      overflow-wrap: anywhere;
     }
-    .wrapped-craft-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fff;
-    }
-    .wrapped-craft-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--mono);
+    .bento-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
       font-size: 11px;
     }
+    .bento-hook {
+      color: var(--text-muted); font-weight: 600;
+    }
+    .bento-hook strong { color: #fff; }
+    .card-brand {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--arch-accent);
+      flex-shrink: 0;
+    }
+
+    /* Share dock */
+    .share-row {
+      width: min(440px, 92vw);
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin-top: 14px;
+    }
+    .share-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 11px 14px; border-radius: 12px;
+      font-family: var(--sans); font-size: 13px; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      transition: all 0.2s;
+      min-height: 44px;
+    }
+    .share-btn-primary {
+      background: linear-gradient(135deg, var(--arch-soft), rgba(196,167,255,0.18));
+      border-color: var(--arch-color);
+      color: #fff;
+    }
+    .share-btn-primary:hover { filter: brightness(1.15); }
+    .share-btn-x {
+      background: #fff; color: #07080f; border-color: #fff;
+    }
+    .share-btn-x:hover { background: #e8e8f0; }
+    .share-btn-copy:hover { border-color: var(--arch-color); color: #fff; }
+    .share-btn-copy.copied, .share-btn-primary.copied {
+      border-color: var(--green); color: var(--green);
+    }
+
+    /* Inline interactive pairing preview */
+    .inline-pair-box {
+      width: min(440px, 92vw);
+      margin-top: 14px; padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(14,16,28,0.78);
+      text-align: left;
+      display: grid; gap: 10px;
+    }
+    .inline-pair-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .inline-pair-sub {
+      font-size: 12px; color: var(--text-muted); font-weight: 400;
+    }
+    .inline-pair-pills {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .pair-pill {
+      min-height: 36px; padding: 6px 11px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+      color: var(--text); font-family: var(--sans); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.16s;
+    }
+    .pair-pill:hover { border-color: var(--arch-color); color: #fff; }
+    .pair-pill.selected {
+      background: var(--arch-soft); border-color: var(--arch-color); color: #fff;
+    }
+    .inline-pair-result {
+      padding: 11px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: grid; gap: 5px;
+    }
+    .inline-pair-score {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 800; font-size: 14px; color: #fff;
+    }
+    .inline-pair-pct {
+      font-family: var(--mono); color: var(--green); font-size: 13px;
+    }
+    .inline-pair-desc {
+      font-size: 12px; color: var(--text-muted); line-height: 1.45;
+    }
+    .inline-pair-link {
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      color: var(--arch-accent); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;
+    }
+    .inline-pair-link:hover { text-decoration: underline; }
+
+    /* Badges & Evolution & Crafts */
+    .wrapped-badges {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; flex-wrap: wrap;
+    }
+    .wrapped-badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 999px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .wrapped-badge.agent {
+      border: 1px solid rgba(56,226,248,0.45);
+      background: rgba(56,226,248,0.14);
+      color: #9ff4ff;
+    }
+    .wrapped-badge.attested {
+      border: 1px solid rgba(52,232,158,0.4);
+      background: rgba(52,232,158,0.12);
+      color: #a7f3d0;
+    }
+    .wrapped-badge.rarity {
+      border: 1px solid rgba(196,167,255,0.4);
+      background: rgba(196,167,255,0.14);
+      color: #e9ddff;
+      text-transform: uppercase;
+    }
+    .wrapped-eras {
+      display: flex; align-items: center; justify-content: center;
+      flex-wrap: wrap; gap: 8px;
+      max-width: min(540px, 92vw); margin-top: 20px;
+    }
+    .wrapped-era-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      font-family: var(--mono); font-size: 12px; color: #fff;
+    }
+    .wrapped-era-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--era-color, var(--arch-color));
+      box-shadow: 0 0 10px var(--era-color, var(--arch-color));
+      flex-shrink: 0;
+    }
+    .wrapped-era-pct { color: var(--text-muted); font-size: 11px; }
+    .wrapped-era-arrow { font-family: var(--mono); font-size: 14px; color: var(--text-dim); }
+
+    .wrapped-crafts {
+      width: min(460px, 90vw);
+      display: grid; gap: 11px; margin-top: 20px;
+    }
+    .wrapped-craft-row {
+      padding: 12px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      display: grid; gap: 8px; text-align: left;
+    }
+    .wrapped-craft-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 14px; font-weight: 700; color: #fff;
+    }
+    .wrapped-craft-meta {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px;
+      color: #fff;
+    }
     .wrapped-craft-short {
-      padding: 2px 7px;
-      border-radius: 999px;
-      border: 1px solid rgba(167,139,250,0.3);
-      background: rgba(167,139,250,0.1);
-      color: #d8b4fe;
-      font-size: 10px;
+      padding: 2px 8px; border-radius: 999px;
+      border: 1px solid rgba(196,167,255,0.35);
+      background: rgba(196,167,255,0.14);
+      color: #e9ddff; font-size: 10px; font-weight: 700;
     }
     .wrapped-craft-bar {
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
+      height: 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.14);
       overflow: hidden;
     }
     .wrapped-craft-bar > span {
-      display: block;
-      height: 100%;
-      width: var(--w);
+      display: block; height: 100%; width: var(--w);
       border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent), var(--purple));
+      background: linear-gradient(90deg, var(--arch-color), var(--purple), var(--cyan));
+      box-shadow: 0 0 12px var(--arch-glow);
     }
-    .physics-stat {
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(107,143,255,0.09);
-      border: 1px solid rgba(107,143,255,0.22);
-      color: var(--text-muted);
+
+    /* Moments cards */
+    .moments-grid {
+      width: min(440px, 90vw);
+      display: grid; gap: 12px; margin-top: 20px;
     }
-    .physics-stat strong { color: #fff; }
+    .moment-card {
+      padding: 16px 18px; border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      text-align: center;
+    }
+    .moment-val {
+      font-family: var(--mono); font-size: clamp(26px, 7vw, 36px);
+      font-weight: 800; color: #fff; line-height: 1.1;
+    }
+    .moment-lbl {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-muted); margin-top: 6px;
+    }
+
+    /* Open Builds Looking for Your Style */
     .complement-matches-slot {
-      width: min(440px, 88vw);
-      margin-top: 16px;
+      width: min(440px, 92vw); margin-top: 14px;
     }
     .complement-matches-slot[hidden] { display: none !important; }
     .complement-matches-card {
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(34,211,238,0.26);
-      background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(107,143,255,0.05));
-      text-align: left;
-      display: grid;
-      gap: 8px;
+      padding: 14px 16px; border-radius: 16px;
+      border: 1px solid rgba(56,226,248,0.34);
+      background: linear-gradient(145deg, rgba(56,226,248,0.10), rgba(107,143,255,0.07));
+      text-align: left; display: grid; gap: 10px;
     }
     .complement-matches-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #67e8f9;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-family: var(--mono); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase; color: #8af1ff;
     }
     .complement-matches-head a {
-      color: var(--accent-bright);
-      text-decoration: none;
-      text-transform: none;
-      letter-spacing: 0;
-      font-size: 11px;
+      color: var(--arch-accent); text-decoration: none;
+      text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700;
     }
-    .complement-matches-list {
-      display: grid;
-      gap: 7px;
-    }
+    .complement-matches-list { display: grid; gap: 8px; }
     .complement-brief-row {
-      display: grid;
-      gap: 4px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.08);
-      background: rgba(6,6,10,0.45);
-      text-decoration: none;
-      color: var(--text);
-      transition: border-color 0.2s;
+      display: grid; gap: 5px; padding: 11px 12px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(7,8,15,0.62);
+      text-decoration: none; color: var(--text);
+      transition: border-color 0.2s, transform 0.15s;
     }
-    .complement-brief-row:hover { border-color: rgba(34,211,238,0.5); }
+    .complement-brief-row:hover { border-color: rgba(56,226,248,0.6); transform: translateY(-1px); }
     .complement-brief-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-family: var(--mono); font-size: 12px;
     }
     .complement-brief-eng { color: #fff; font-weight: 700; }
-    .complement-brief-fit { color: var(--green); font-weight: 700; }
-    .complement-brief-sum {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.4;
+    .complement-brief-fit { color: var(--green); font-weight: 800; }
+    .complement-brief-sum { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+    .complement-brief-cta {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: #8af1ff; margin-top: 2px;
     }
 
     .cta-generate {
-      font-family: var(--mono); font-size: 12px;
-      color: var(--text-dim); margin-top: 20px;
-      text-align: center;
+      font-family: var(--sans); font-size: 13px;
+      color: var(--text-muted); margin-top: 14px; text-align: center;
+      line-height: 1.5;
     }
     .cta-generate a {
-      color: var(--accent); text-decoration: none;
-      border-bottom: 1px solid rgba(107,143,255,0.3);
-    }
-    .reveal-panel {
-      width: min(540px, 90vw); margin: 18px auto 0; padding: 14px 16px;
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
-      background: rgba(255,255,255,0.025); text-align: left;
-    }
-    .reveal-title { font-size: 13px; color: #fff; font-weight: 700; margin-bottom: 4px; }
-    .reveal-copy { font-family: var(--mono); font-size: 10px; color: var(--text-dim); line-height: 1.5; margin-bottom: 8px; }
-    .reveal-command {
-      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
-      align-items: center; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.06);
-    }
-    .reveal-command code {
-      font-family: var(--mono); font-size: 10px; color: #dbe7ff; overflow-wrap: anywhere;
-    }
-    .reveal-command button {
-      min-height: 30px; border: 1px solid rgba(107,143,255,0.35); border-radius: 6px;
-      background: rgba(107,143,255,0.10); color: #8aadff; padding: 0 9px;
-      font-family: var(--mono); font-size: 10px; cursor: pointer;
+      color: var(--arch-accent); text-decoration: none; font-weight: 700;
+      border-bottom: 1px solid rgba(155,182,255,0.35);
     }
 
-    /* Back to dashboard link */
+    /* Collapsed reveal drawer */
+    .reveal-drawer {
+      width: min(440px, 92vw);
+      margin: 14px auto 0;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.035);
+      text-align: left;
+      overflow: hidden;
+    }
+    .reveal-drawer > summary {
+      list-style: none; cursor: pointer;
+      padding: 13px 16px; min-height: 44px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--sans); font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .reveal-drawer > summary::-webkit-details-marker { display: none; }
+    .reveal-drawer > summary::after {
+      content: '+'; font-family: var(--mono); font-size: 16px; color: var(--arch-accent);
+    }
+    .reveal-drawer[open] > summary::after { content: '−'; }
+    .reveal-panel {
+      padding: 0 16px 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .reveal-title { font-size: 13px; color: #fff; font-weight: 700; margin: 12px 0 4px; }
+    .reveal-copy { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+    .reveal-command {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+      align-items: center; padding: 7px 0; border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .reveal-command code {
+      font-family: var(--mono); font-size: 11px; color: #dbe7ff; overflow-wrap: anywhere;
+    }
+    .reveal-command button {
+      min-height: 36px; border: 1px solid rgba(155,182,255,0.38); border-radius: 8px;
+      background: rgba(107,143,255,0.14); color: #b6ccff; padding: 0 11px;
+      font-family: var(--mono); font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Back to home link */
     .back-link {
-      position: fixed; bottom: 32px; right: 24px;
-      font-family: var(--mono); font-size: 11px;
+      position: fixed; bottom: 32px; right: 20px;
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
       color: var(--text-dim); text-decoration: none;
       z-index: 50; letter-spacing: 0.05em;
       transition: color 0.2s;
     }
-    .back-link:hover { color: var(--accent); }
+    .back-link:hover { color: var(--arch-accent); }
 
-    /* iOS safe areas */
-    @supports (padding: env(safe-area-inset-bottom)) {
-      .slide { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
-      .tap-hint { bottom: calc(32px + env(safe-area-inset-bottom)); }
-      .back-link { bottom: calc(16px + env(safe-area-inset-bottom)); }
-    }
-    .share-btn { min-height: 44px; -webkit-tap-highlight-color: transparent; }
     button, a { -webkit-tap-highlight-color: transparent; }
 
-    /* Mobile adjustments */
+    /* Mobile adjustments (placed BEFORE @supports safe-area so safe-area wins on iPhone) */
     @media (max-width: 480px) {
-      .slide { padding: 50px 24px 32px; }
-      .clock-bars { height: 70px; }
+      .slide { padding: 54px 18px 74px; }
+      .clock-bars { height: 74px; }
       .terminals { gap: 6px; }
-      .archetype-card { padding: 28px 20px 24px; }
-      .card-stats { gap: 8px; }
-      .card-stat-val { font-size: 17px; }
-      .share-row { flex-direction: column; align-items: stretch; }
-      .share-btn { justify-content: center; }
-      .back-link { bottom: 12px; right: 12px; }
-      .tap-hint { bottom: 16px; }
+      .archetype-card { padding: 18px 16px 16px; }
+      .card-stats { gap: 7px; }
+      .card-stat-val { font-size: 16px; }
+      .work-grid { grid-template-columns: 1fr; }
+      .share-row { grid-template-columns: 1fr 1fr; }
+      .back-link { display: none; }
+      .story-nav { bottom: 16px; }
+    }
+
+    /* iOS safe areas — placed AFTER @media so env(safe-area-inset-bottom) is never overwritten */
+    @supports (padding: env(safe-area-inset-bottom)) {
+      .slide { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+      .slide-7 { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+      .story-nav { bottom: calc(20px + env(safe-area-inset-bottom)); }
+      .back-link { bottom: calc(28px + env(safe-area-inset-bottom)); }
     }
 
     @media (min-height: 800px) {
-      .slide { gap: 8px; }
+      .slide { gap: 6px; }
     }
   </style>
 </head>
@@ -697,124 +887,169 @@
 
     <!-- SLIDE 1: Opening -->
     <div class="slide slide-1 active" data-slide="0">
-      <div class="slide-label anim">vibestats wrapped</div>
-      <div class="open-days anim d1">48</div>
-      <div class="open-days-label anim d2">days in code</div>
-      <div class="open-name anim d3" style="margin-top:28px">Seth Goldstein</div>
-      <div class="open-date anim d4">Dec 22, 2025 — Feb 8, 2026</div>
+      <div class="story-frame">
+        <div class="slide-label anim">vibestats 2026 wrapped</div>
+        <div class="open-days anim d1">48</div>
+        <div class="open-days-label anim d2">days building with Claude</div>
+        <div class="open-name anim d3" style="margin-top:26px">Seth Goldstein</div>
+        <div class="open-date anim d4">Dec 22, 2025 &mdash; Feb 8, 2026</div>
+      </div>
     </div>
 
     <!-- SLIDE 2: The Pace -->
     <div class="slide slide-2" data-slide="1">
-      <div class="slide-label anim">your pace</div>
-      <div class="big-number anim d1" id="pace-num">360</div>
-      <div class="big-unit anim d2">commits per day</div>
-      <div class="stat-row anim d3">2,659 messages &middot; 7,646 commands &middot; every single day</div>
-      <div class="slide-body anim d4" style="margin-top:24px">
-        That's not a sprint.<br>
-        <strong>That's a lifestyle.</strong>
+      <div class="story-frame">
+        <div class="slide-label anim">your pace</div>
+        <div class="big-number anim d1" id="pace-num">360</div>
+        <div class="big-unit anim d2">commits per day</div>
+        <div class="stat-row anim d3">2,659 messages &middot; 7,646 commands &middot; every single day</div>
+        <div class="slide-body anim d4" style="margin-top:22px">
+          That's not a sprint.<br>
+          <strong>That's a lifestyle.</strong>
+        </div>
       </div>
     </div>
 
     <!-- SLIDE 3: Your Clock -->
     <div class="slide slide-3" data-slide="2">
-      <div class="slide-label anim">your clock</div>
-      <div class="slide-body anim d1" style="margin-bottom:0">
-        <strong>You have two brains.</strong>
-      </div>
-      <div class="clock-bars anim d2" id="clock-bars"></div>
-      <div class="clock-labels" id="clock-labels"></div>
-      <div class="clock-peaks anim d3">
-        <div class="peak-item">
-          <div class="peak-time" style="color:var(--pink)">3pm</div>
-          <div class="peak-label">The Shipper</div>
+      <div class="story-frame">
+        <div class="slide-label anim">prime flow hours</div>
+        <div class="slide-headline anim d1">You have two brains.</div>
+        <div class="clock-bars anim d2" id="clock-bars"></div>
+        <div class="clock-labels" id="clock-labels"></div>
+        <div class="clock-peaks anim d3">
+          <div class="peak-item">
+            <div class="peak-time" style="color:var(--pink)">3pm</div>
+            <div class="peak-label">The Shipper</div>
+          </div>
+          <div style="font-size:20px;color:var(--text-dim)">&amp;</div>
+          <div class="peak-item">
+            <div class="peak-time" style="color:var(--purple)">9pm</div>
+            <div class="peak-label">The Architect</div>
+          </div>
         </div>
-        <div style="font-size:20px;color:var(--text-dim);align-self:center">&</div>
-        <div class="peak-item">
-          <div class="peak-time" style="color:var(--purple)">9pm</div>
-          <div class="peak-label">The Architect</div>
+        <div class="slide-body anim d4" style="margin-top:16px;font-size:15px">
+          Most people get one creative window.<br><strong>You get two.</strong>
         </div>
-      </div>
-      <div class="slide-body anim d4" style="margin-top:16px;font-size:14px">
-        Most people have one creative window.<br>You have two.
       </div>
     </div>
 
-    <!-- SLIDE 4: Your Signature -->
+    <!-- SLIDE 4: What You Build Best -->
     <div class="slide slide-4" data-slide="3">
-      <div class="slide-label anim">your signature</div>
-      <div class="slide-body anim d1" style="margin-bottom:8px">
-        <strong>For every edit you make,<br>you run 3 commands.</strong>
-      </div>
-      <div class="ratio-visual anim d2">
-        <div class="ratio-block">
-          <div class="ratio-num" style="color:var(--cyan)">367K</div>
-          <div class="ratio-label">bash</div>
+      <div class="story-frame">
+        <div class="slide-label anim">what you build best</div>
+        <div class="slide-headline anim d1">Where you spent your energy</div>
+        <div class="ratio-visual anim d2">
+          <div class="ratio-block">
+            <div class="ratio-num" style="color:var(--cyan)">367K</div>
+            <div class="ratio-label">commands</div>
+          </div>
+          <div class="ratio-sep">:</div>
+          <div class="ratio-block">
+            <div class="ratio-num" style="color:var(--arch-color)">124K</div>
+            <div class="ratio-label">edits</div>
+          </div>
+          <div class="ratio-sep">:</div>
+          <div class="ratio-block">
+            <div class="ratio-num" style="color:var(--purple)">42K</div>
+            <div class="ratio-label">writes</div>
+          </div>
         </div>
-        <div class="ratio-sep">:</div>
-        <div class="ratio-block">
-          <div class="ratio-num" style="color:var(--accent)">124K</div>
-          <div class="ratio-label">edits</div>
+        <div class="wrapped-crafts anim d3">
+          <div class="wrapped-craft-row">
+            <div class="wrapped-craft-top">
+              <span>Multi-Agent Systems</span>
+              <span class="wrapped-craft-meta"><span class="wrapped-craft-short">Multi-Agent</span><span>94%</span></span>
+            </div>
+            <div class="wrapped-craft-bar"><span style="--w:94%"></span></div>
+          </div>
+          <div class="wrapped-craft-row">
+            <div class="wrapped-craft-top">
+              <span>Dev Tools &amp; CLIs</span>
+              <span class="wrapped-craft-meta"><span class="wrapped-craft-short">Tools / CLI</span><span>86%</span></span>
+            </div>
+            <div class="wrapped-craft-bar"><span style="--w:86%"></span></div>
+          </div>
+          <div class="wrapped-craft-row">
+            <div class="wrapped-craft-top">
+              <span>0-to-1 Product Launches</span>
+              <span class="wrapped-craft-meta"><span class="wrapped-craft-short">0-to-1 Ship</span><span>81%</span></span>
+            </div>
+            <div class="wrapped-craft-bar"><span style="--w:81%"></span></div>
+          </div>
         </div>
-        <div class="ratio-sep">:</div>
-        <div class="ratio-block">
-          <div class="ratio-num" style="color:var(--purple)">42K</div>
-          <div class="ratio-label">writes</div>
+        <div class="slide-body anim d4" style="margin-top:16px;font-size:15px">
+          You don't just type code. <strong>You orchestrate systems.</strong>
         </div>
-      </div>
-      <div class="slide-body anim d3" style="margin-top:20px">
-        You don't write code.<br>
-        <strong>You orchestrate systems.</strong>
       </div>
     </div>
 
     <!-- SLIDE 5: The Multiplier -->
     <div class="slide slide-5" data-slide="4">
-      <div class="slide-label anim">the multiplier</div>
-      <div class="big-number anim d1" style="background:linear-gradient(135deg,#fff 30%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">55%</div>
-      <div class="slide-body anim d2" style="margin-top:12px">
-        of your messages happened<br>
-        <strong>while you were already<br>in another session.</strong>
-      </div>
-      <div class="terminals anim d3" id="terminals">
-        <div class="term-box"></div><div class="term-box"></div>
-        <div class="term-box"></div><div class="term-box"></div>
-        <div class="term-box"></div><div class="term-box"></div>
-        <div class="term-box"></div><div class="term-box"></div>
-      </div>
-      <div class="slide-body anim d5" style="font-size:14px">
-        Most people use one Claude at a time.<br>
-        <strong>You use eight.</strong>
+      <div class="story-frame">
+        <div class="slide-label anim">how you scale</div>
+        <div class="big-number anim d1" style="background:linear-gradient(135deg,#fff 30%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">55%</div>
+        <div class="slide-body anim d2" style="margin-top:12px">
+          of your messages happened<br>
+          <strong>while you were already<br>in another session.</strong>
+        </div>
+        <div class="terminals anim d3" id="terminals">
+          <div class="term-box"></div><div class="term-box"></div>
+          <div class="term-box"></div><div class="term-box"></div>
+          <div class="term-box"></div><div class="term-box"></div>
+          <div class="term-box"></div><div class="term-box"></div>
+        </div>
+        <div class="slide-body anim d5" style="font-size:15px">
+          Most people run one Claude at a time.<br>
+          <strong>You run eight.</strong>
+        </div>
       </div>
     </div>
 
-    <!-- SLIDE 6: The Chaos Surfer -->
+    <!-- SLIDE 6: How You Actually Work -->
     <div class="slide slide-6" data-slide="5">
-      <div class="slide-label anim">through the storm</div>
-      <div class="big-number anim d1" style="background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;background-clip:text;">91%</div>
-      <div class="big-unit anim d2">satisfied</div>
-      <div class="chaos-stats anim d3">
-        <div class="chaos-stat"><strong>255</strong> command failures</div>
-        <div class="chaos-stat"><strong>149</strong> wrong diagnoses</div>
-        <div class="chaos-stat"><strong>110</strong> environment fires</div>
-      </div>
-      <div class="slide-body anim d4" style="font-size:13px;max-width:400px;margin-top:12px">
-        You closed <strong>$250K from USV</strong> after 3 panicked npm publishes
-        and a demo where the AI farmer couldn't save a contact.
-      </div>
-      <div class="verdict anim d5">
-        You don't avoid chaos.<br><em>You surf it.</em>
+      <div class="story-frame">
+        <div class="slide-label anim">how you actually work</div>
+        <div class="big-number anim d1" style="background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">91%</div>
+        <div class="big-unit anim d2">of your builds landed cleanly</div>
+        <div class="chaos-stats anim d3">
+          <div class="chaos-stat"><strong>255</strong> command resets</div>
+          <div class="chaos-stat"><strong>149</strong> plan pivots</div>
+          <div class="chaos-stat"><strong>110</strong> env fires</div>
+        </div>
+        <div class="slide-body anim d4" style="font-size:14px;max-width:420px;margin-top:10px">
+          You closed <strong>$250K from USV</strong> after 3 panicked npm publishes
+          and a demo where the AI farmer couldn't save a contact.
+        </div>
+        <div class="verdict anim d5">
+          You don't avoid chaos.<br><em>You ship right through it.</em>
+        </div>
       </div>
     </div>
 
-    <!-- SLIDE 7: Archetype Card -->
+    <!-- SLIDE 7: Finale Bento Card -->
     <div class="slide slide-7" data-slide="6">
       <div class="archetype-card anim d1" id="archetype-card">
         <div class="shimmer-overlay"></div>
-        <div class="card-label">your vibecoding personality</div>
-        <div class="archetype-glyph">||</div>
-        <div class="archetype-name">THE ORCHESTRATOR</div>
-        <div class="archetype-tagline">"You don't code — you conduct."</div>
+        <div class="bento-head">
+          <span class="card-label">2026 builder card</span>
+          <div class="wrapped-badges">
+            <span class="wrapped-badge attested">Verified from Claude Code</span>
+            <span class="wrapped-badge rarity">Top 6%</span>
+          </div>
+        </div>
+        <div class="bento-hero">
+          <div class="archetype-glyph">||</div>
+          <div class="bento-title-col">
+            <div class="archetype-name">THE ORCHESTRATOR</div>
+            <div class="card-user">Seth Goldstein &middot; 48 days</div>
+          </div>
+        </div>
+        <div class="archetype-tagline">"You don't code &mdash; you conduct."</div>
+        <div class="bento-arc">
+          <span class="bento-arc-label">2026 evolution</span>
+          <span>Shipper &rarr; Orchestrator</span>
+        </div>
         <div class="card-stats">
           <div class="card-stat">
             <div class="card-stat-val">14,859</div>
@@ -826,78 +1061,150 @@
           </div>
           <div class="card-stat">
             <div class="card-stat-val">8</div>
-            <div class="card-stat-label">parallel agents</div>
+            <div class="card-stat-label">agents at once</div>
           </div>
           <div class="card-stat">
             <div class="card-stat-val">91%</div>
-            <div class="card-stat-label">through chaos</div>
+            <div class="card-stat-label">finish rate</div>
           </div>
         </div>
-        <div class="card-user">Seth Goldstein</div>
-        <div class="card-period">48 days &middot; Dec 22 '25 — Feb 8 '26</div>
-        <div class="card-brand">vibestats.io</div>
+        <div class="bento-skills">
+          <span class="bento-skill-pill">Multi-Agent</span>
+          <span class="bento-skill-pill">Dev Tools &amp; CLIs</span>
+          <span class="bento-skill-pill">Prime flow: 3pm &amp; 9pm</span>
+        </div>
+        <div class="bento-wordle">vibestats 2026 &middot; THE ORCHESTRATOR [▆▇█▇▆▅█]</div>
+        <div class="bento-footer">
+          <span class="bento-hook">Best match: <strong>The Shipper</strong> &middot; How would you pair?</span>
+          <span class="card-brand">vibestats.io</span>
+        </div>
       </div>
 
-      <div class="share-row anim d3">
+      <div class="share-row anim d2">
+        <button type="button" class="share-btn share-btn-primary" id="save-card" onclick="saveCard()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Copy Card Image
+        </button>
         <a class="share-btn share-btn-x" id="share-x" href="#" target="_blank" rel="noopener">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          Share
+          Post to X
         </a>
-        <button class="share-btn" id="save-card" onclick="saveCard()" style="background:linear-gradient(135deg,rgba(107,143,255,0.15),rgba(167,139,250,0.1));border:1px solid rgba(107,143,255,0.35);color:#8aadff">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          Save card
-        </button>
-        <button class="share-btn share-btn-copy" id="copy-link" onclick="copyLink()">
-          Copy link
+        <button type="button" class="share-btn share-btn-copy" id="copy-link" onclick="copyLink()" style="grid-column:1/-1">
+          Copy Invite Link
         </button>
       </div>
 
-      <div class="cta-generate anim d4">
-        See how you'd pair with an Orchestrator<br>
-        <a href="/?compareArchetype=orchestrator">Compare archetypes &rarr;</a>
-      </div>
-      <div class="reveal-panel anim d5">
-        <div class="reveal-title">What are you?</div>
-        <div class="reveal-copy">Claude Code already has your build fingerprint. Use the no-npm local helper after /insights; raw sessions stay on your machine.</div>
-        <div class="reveal-command">
-          <code>/insights</code>
-          <button type="button" data-copy="/insights">Copy</button>
+      <div class="inline-pair-box anim d3" id="sample-pair-box">
+        <div class="inline-pair-head">
+          <span>See how you'd pair with an Orchestrator</span>
+          <span class="inline-pair-sub">1-tap check</span>
         </div>
-        <div class="reveal-command">
-          <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- status</code>
-          <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- status">Copy status</button>
-        </div>
-        <div class="reveal-command">
-          <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal</code>
-          <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal">Copy</button>
-        </div>
-        <div class="reveal-command">
-          <code>curl -fsSL https://vibestats.io/cli.sh | sh -s --</code>
-          <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s --">Copy claim</button>
-        </div>
-        <div class="reveal-command">
-          <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command</code>
-          <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command">Copy install</button>
+        <div class="inline-pair-pills" data-pair-target="orchestrator" data-pair-handle=""></div>
+        <div class="inline-pair-result" id="sample-pair-result">
+          <div class="inline-pair-score">
+            <span>Pick your style above to test chemistry</span>
+            <span class="inline-pair-pct">94% max</span>
+          </div>
+          <div class="inline-pair-desc">Tap any style to preview how you two build together, or bring your real Claude Code stats.</div>
+          <a class="inline-pair-link" href="/?compareArchetype=orchestrator">Open full pairing &rarr;</a>
         </div>
       </div>
+
+      <details class="reveal-drawer anim d4">
+        <summary>What are you? Get your 2026 Wrapped &rarr;</summary>
+        <div class="reveal-panel">
+          <div class="reveal-title">Get your own card from Claude Code</div>
+          <div class="reveal-copy">Claude Code already knows how you build. Run <code>/insights</code>, then run a command below on your Mac &mdash; your raw chats and code never leave your laptop.</div>
+          <div class="reveal-command">
+            <code>/insights</code>
+            <button type="button" data-copy="/insights">Copy</button>
+          </div>
+          <div class="reveal-command">
+            <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- status</code>
+            <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- status">Copy status</button>
+          </div>
+          <div class="reveal-command">
+            <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal</code>
+            <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal">Copy</button>
+          </div>
+          <div class="reveal-command">
+            <code>curl -fsSL https://vibestats.io/cli.sh | sh -s --</code>
+            <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s --">Copy claim</button>
+          </div>
+          <div class="reveal-command">
+            <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command</code>
+            <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command">Copy install</button>
+          </div>
+        </div>
+      </details>
     </div>
 
   </div>
 
   <canvas class="confetti-canvas hidden" id="confetti-canvas"></canvas>
-  <div class="tap-hint" id="tap-hint">tap to continue</div>
+  <div class="story-nav" id="story-nav">
+    <button type="button" class="story-nav-btn" id="prev-slide-btn" aria-label="Previous slide">&lsaquo;</button>
+    <div class="tap-hint" id="tap-hint">tap or swipe</div>
+    <button type="button" class="story-nav-btn" id="next-slide-btn" aria-label="Next slide">&rsaquo;</button>
+  </div>
   <a class="back-link" href="/" id="back-link">vibestats.io</a>
 
   <script src="/lib/html2canvas.min.js"></script>
   <script src="/lib/scoring-core.js"></script>
+  <script src="/lib/compat.js"></script>
   <script src="/api/archetype-identity"></script>
   <script>
-    // This is a fixed Orchestrator sample. Keep its displayed name/tagline/title
-    // synced to the shared identity source so a public rename propagates here too;
-    // the hardcoded HTML above remains the offline fallback if the endpoint fails.
+    const HUMAN_CRAFT_LABELS = {
+      'agent-orchestration': 'Multi-Agent Systems',
+      'mcp-and-tooling': 'Dev Tools & CLIs',
+      'realtime-voice-media': 'Voice & Media Apps',
+      'frontend-ui-craft': 'Frontend & UI',
+      'backend-apis-data': 'APIs & Databases',
+      'systems-and-infra': 'Cloud & Deploys',
+      'mobile-and-desktop': 'iOS & Native Apps',
+      'ai-evals-and-ml': 'AI & Model Evals',
+      'protocols-and-crypto': 'Auth & Signing',
+      'testing-and-verification': 'Testing & QA',
+      'security-and-privacy': 'Privacy & Security',
+      'zero-to-one-shipping': '0-to-1 Launches',
+      'architecture-and-refactoring': 'System Architecture',
+      'growth-and-viral-loops': 'Growth & Sharing',
+    };
+
+    const BEST_COMPLEMENT_FOR = {
+      orchestrator: 'shipper',
+      shipper: 'architect',
+      architect: 'builder',
+      debugger: 'shipper',
+      polyglot: 'architect',
+      sprinter: 'architect',
+      deepdiver: 'orchestrator',
+      builder: 'deepdiver',
+    };
+
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (!/^[0-9a-fA-F]{6}$/.test(clean)) return 'rgba(107,143,255,' + alpha + ')';
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    }
+
+    function applyArchetypeAura(color) {
+      const c = /^#[0-9a-fA-F]{6}$/.test(String(color || '')) ? color : '#6B8FFF';
+      const root = document.documentElement.style;
+      root.setProperty('--arch-color', c);
+      root.setProperty('--arch-accent', c);
+      root.setProperty('--arch-glow', hexToRgba(c, 0.25));
+      root.setProperty('--arch-soft', hexToRgba(c, 0.12));
+    }
+
+    // Sync fixed Orchestrator sample to shared archetype identity source.
     (function syncSampleIdentity() {
       const a = window.VIBESTATS_ARCHETYPES && window.VIBESTATS_ARCHETYPES.orchestrator;
       if (!a) return;
+      applyArchetypeAura(a.color);
       const nameEl = document.querySelector('.archetype-name');
       if (nameEl && a.name) nameEl.textContent = a.name;
       const glyphEl = document.querySelector('.archetype-glyph');
@@ -911,6 +1218,17 @@
     let current = 0;
     let transitioning = false;
 
+    function updateNavButtons() {
+      const prevBtn = document.getElementById('prev-slide-btn');
+      const nextBtn = document.getElementById('next-slide-btn');
+      const hint = document.getElementById('tap-hint');
+      if (prevBtn) prevBtn.disabled = current <= 0;
+      if (nextBtn) nextBtn.disabled = current >= TOTAL_SLIDES - 1;
+      if (hint) {
+        hint.style.display = current >= TOTAL_SLIDES - 1 ? 'none' : '';
+      }
+    }
+
     // Build progress bar (re-run after hydration)
     function buildProgress() {
       const progressEl = document.getElementById('progress');
@@ -919,8 +1237,13 @@
         const seg = document.createElement('div');
         seg.className = 'progress-seg' + (i === 0 ? ' active' : '');
         seg.dataset.index = i;
+        seg.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(i);
+        });
         progressEl.appendChild(seg);
       }
+      updateNavButtons();
     }
     buildProgress();
 
@@ -930,6 +1253,7 @@
         if (i < current) seg.classList.add('done');
         if (i === current) seg.classList.add('active');
       });
+      updateNavButtons();
     }
 
     function goToSlide(index) {
@@ -952,22 +1276,22 @@
         // Build clock bars when sample slide 3 becomes active (absent in hydrated decks)
         if (index === 2 && document.getElementById('clock-bars')) buildClockBars();
 
-        // Update tap hint
-        const hint = document.getElementById('tap-hint');
-        if (index === TOTAL_SLIDES - 1) {
-          hint.style.display = 'none';
-        } else {
-          hint.style.display = '';
-        }
-
         transitioning = false;
-      }, 300);
+      }, 280);
     }
+
+    document.getElementById('prev-slide-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToSlide(current - 1);
+    });
+    document.getElementById('next-slide-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      goToSlide(current + 1);
+    });
 
     // Tap/click to advance
     document.getElementById('slides').addEventListener('click', (e) => {
-      // Don't advance if clicking share buttons or links
-      if (e.target.closest('.share-btn, .share-row, .cta-generate, .reveal-panel, .complement-matches-card, button, a')) return;
+      if (e.target.closest('.share-btn, .share-row, .cta-generate, .reveal-drawer, .reveal-panel, .complement-matches-card, .inline-pair-box, .story-nav, button, a, summary, details')) return;
 
       const rect = document.getElementById('slides').getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -984,6 +1308,7 @@
     // Keyboard navigation
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === ' ') {
+        if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.tagName === 'SUMMARY')) return;
         e.preventDefault();
         goToSlide(current + 1);
       } else if (e.key === 'ArrowLeft') {
@@ -1014,13 +1339,13 @@
 
     function buildClockBars() {
       const container = document.getElementById('clock-bars');
+      if (!container) return;
       if (container.children.length > 0) {
-        // Re-animate existing bars
         Array.from(container.children).forEach((bar, h) => {
           const pct = (hourData[h] || 0) / maxH;
           setTimeout(() => {
             bar.style.height = (pct * 100) + '%';
-          }, h * 30);
+          }, h * 25);
         });
         return;
       }
@@ -1030,31 +1355,31 @@
         const bar = document.createElement('div');
         bar.className = 'clock-bar';
 
-        // Color: pink for afternoon peak, purple for night peak, dim for others
         let color;
         if (h >= 11 && h <= 17) {
-          color = `rgba(255,121,198,${0.3 + pct * 0.7})`;
+          color = 'rgba(255,121,198,' + (0.38 + pct * 0.62) + ')';
         } else if (h >= 20 || h <= 1) {
-          color = `rgba(167,139,250,${0.3 + pct * 0.7})`;
+          color = 'rgba(196,167,255,' + (0.38 + pct * 0.62) + ')';
         } else {
-          color = `rgba(255,255,255,${0.05 + pct * 0.15})`;
+          color = 'rgba(255,255,255,' + (0.14 + pct * 0.25) + ')';
         }
         bar.style.background = color;
 
         setTimeout(() => {
           bar.style.height = (pct * 100) + '%';
-        }, 400 + h * 30);
+        }, 320 + h * 25);
 
         container.appendChild(bar);
       }
 
-      // Labels
       const labels = document.getElementById('clock-labels');
-      for (let h = 0; h < 24; h++) {
-        const span = document.createElement('span');
-        span.style.flex = '1';
-        span.textContent = h % 6 === 0 ? (h === 0 ? '12a' : h === 6 ? '6a' : h === 12 ? '12p' : '6p') : '';
-        labels.appendChild(span);
+      if (labels) {
+        for (let h = 0; h < 24; h++) {
+          const span = document.createElement('span');
+          span.style.flex = '1';
+          span.textContent = h % 6 === 0 ? (h === 0 ? '12a' : h === 6 ? '6a' : h === 12 ? '12p' : '6p') : '';
+          labels.appendChild(span);
+        }
       }
     }
 
@@ -1065,7 +1390,7 @@
     const tweetText = `I'm THE ORCHESTRATOR
 
 360 commits/day. 8 parallel Claude Code sessions.
-91% satisfaction through the chaos.
+91% finish rate across the chaos.
 
 48 days. 17,271 commits. 127,605 messages.
 One person. Two machines.
@@ -1094,29 +1419,70 @@ Card: ${wrappedUrl}
       textarea.remove();
     }
 
-    document.querySelectorAll('[data-copy]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const idle = button.textContent;
-        try {
-          await copyText(button.getAttribute('data-copy') || '');
-          button.textContent = 'Copied';
-        } catch (e) {
-          button.textContent = 'Copy failed';
-        }
-        setTimeout(() => { button.textContent = idle; }, 1400);
+    function bindCopyButtons(root) {
+      (root || document).querySelectorAll('[data-copy]').forEach((button) => {
+        if (button.dataset.copyBound === '1') return;
+        button.dataset.copyBound = '1';
+        button.addEventListener('click', async () => {
+          const idle = button.textContent;
+          try {
+            await copyText(button.getAttribute('data-copy') || '');
+            button.textContent = 'Copied';
+          } catch (e) {
+            button.textContent = 'Copy failed';
+          }
+          setTimeout(() => { button.textContent = idle; }, 1400);
+        });
       });
-    });
+    }
+    bindCopyButtons(document);
 
     // Copy link
     function copyLink() {
       copyText(wrappedCompareUrl).then(() => {
         const btn = document.getElementById('copy-link');
         btn.classList.add('copied');
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copied invite!';
         setTimeout(() => {
           btn.classList.remove('copied');
-          btn.textContent = 'Copy link';
+          btn.textContent = 'Copy Invite Link';
         }, 2000);
+      });
+    }
+
+    // Inline 1-tap pairing preview using window.VibeCompat
+    function initPairPicker(container, resultEl, targetArchetype, targetHandle) {
+      if (!container || !resultEl) return;
+      const shortNames = window.VIBESTATS_ARCHETYPE_SHORT_NAMES || {
+        orchestrator: 'Orchestrator', shipper: 'Shipper', architect: 'Architect', debugger: 'Debugger',
+        polyglot: 'Polyglot', sprinter: 'Sprinter', deepdiver: 'Deep Diver', builder: 'Builder',
+      };
+      const keys = Object.keys(shortNames);
+      container.innerHTML = keys.map((k) =>
+        `<button type="button" class="pair-pill" data-pick-arch="${escW(k)}">${escW(shortNames[k])}</button>`
+      ).join('');
+
+      container.querySelectorAll('.pair-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.pair-pill').forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          const picked = btn.getAttribute('data-pick-arch');
+          const compat = window.VibeCompat;
+          const fit = compat && typeof compat.profileCompatibility === 'function'
+            ? compat.profileCompatibility(picked, targetArchetype, targetHandle || targetArchetype)
+            : { name: 'Strong Complement', score: 88, dynamic: 'Complementary build rhythm and execution style.' };
+          const href = targetHandle
+            ? `/compare?a=${encodeURIComponent(picked)}&b=${encodeURIComponent(targetHandle)}`
+            : `/compare?a=${encodeURIComponent(picked)}&b=${encodeURIComponent(targetArchetype)}`;
+          resultEl.innerHTML = `
+            <div class="inline-pair-score">
+              <span>${escW(fit.name || 'Builder Match')}</span>
+              <span class="inline-pair-pct">${Math.round(Number(fit.score) || 85)}% chemistry</span>
+            </div>
+            <div class="inline-pair-desc">${escW(fit.dynamic || '')}</div>
+            <a class="inline-pair-link" href="${escW(href)}">Open full pairing &rarr;</a>
+          `;
+        });
       });
     }
 
@@ -1130,7 +1496,8 @@ Card: ${wrappedUrl}
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       const ctx = canvas.getContext('2d');
-      const colors = ['#6B8FFF', '#a78bfa', '#ffffff', '#8aadff', '#ff79c6', '#22d3ee'];
+      const archColor = getComputedStyle(document.documentElement).getPropertyValue('--arch-color').trim() || '#6B8FFF';
+      const colors = [archColor, '#c4a7ff', '#ffffff', '#34e89e', '#ff79c6', '#38e2f8'];
       const particles = [];
       for (let i = 0; i < 100; i++) {
         particles.push({
@@ -1175,41 +1542,66 @@ Card: ${wrappedUrl}
     const origGoToSlide = goToSlide;
     goToSlide = function(index) {
       origGoToSlide(index);
-      if (index === TOTAL_SLIDES - 1) setTimeout(launchConfetti, 400);
+      if (index === TOTAL_SLIDES - 1) setTimeout(launchConfetti, 360);
     };
 
-    // Save card as image
+    // 1-Tap Copy Card Image to Clipboard (with PNG download fallback)
     async function saveCard() {
       const card = document.getElementById('archetype-card');
+      const btn = document.getElementById('save-card');
+      const idleHtml = btn ? btn.innerHTML : 'Copy Card Image';
       if (!card || typeof html2canvas === 'undefined') {
         alert('Take a screenshot to save your card!');
         return;
       }
       try {
-        const btn = document.getElementById('save-card');
-        if (btn) { btn.textContent = 'Saving...'; btn.disabled = true; }
+        if (btn) { btn.textContent = 'Rendering...'; btn.disabled = true; }
         const c = await html2canvas(card, {
-          backgroundColor: '#06060a', scale: 2, useCORS: true, logging: false,
+          backgroundColor: '#07080f', scale: 2, useCORS: true, logging: false,
         });
-        const link = document.createElement('a');
-        link.download = 'vibestats-orchestrator.png';
-        link.href = c.toDataURL('image/png');
-        link.click();
+        let copiedImage = false;
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+          try {
+            const blob = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+            if (blob) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              copiedImage = true;
+            }
+          } catch (clipErr) {
+            copiedImage = false;
+          }
+        }
+        if (!copiedImage) {
+          const link = document.createElement('a');
+          link.download = 'vibestats-2026-wrapped.png';
+          link.href = c.toDataURL('image/png');
+          link.click();
+        }
         if (btn) {
-          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Saved!';
+          btn.classList.add('copied');
+          btn.textContent = copiedImage ? 'Copied image! Paste in Slack/iMessage' : 'Saved PNG!';
           setTimeout(() => {
-            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Save card';
+            btn.classList.remove('copied');
+            btn.innerHTML = idleHtml;
             btn.disabled = false;
-          }, 3000);
+          }, 2600);
         }
       } catch (err) {
         console.error('Save failed:', err);
+        if (btn) { btn.innerHTML = idleHtml; btn.disabled = false; }
         alert('Take a screenshot to save your card!');
       }
     }
 
-    // Init
+    // Init sample picker + progress
+    initPairPicker(
+      document.querySelector('#sample-pair-box .inline-pair-pills'),
+      document.getElementById('sample-pair-result'),
+      'orchestrator',
+      '',
+    );
     updateProgress();
+
     // ========================================
     // K2 — PERSONAL WRAPPED (?handle= hydration)
     // Builds a deck from the PUBLIC derived payload only. /api/u already applies
@@ -1236,13 +1628,33 @@ Card: ${wrappedUrl}
       return keys.reduce((sum, k) => sum + (Number(mix[k]) || 0), 0) / total;
     }
 
+    function humanParallelLabel(label) {
+      const text = String(label || '').trim().toLowerCase();
+      if (!text) return '';
+      if (text.includes('5+')) return '5+ agents at once';
+      if (text.includes('3-4') || text.includes('3–4')) return '3–4 builds at once';
+      if (text.includes('2')) return '2 builds side-by-side';
+      if (text.includes('single')) return 'One deep build at a time';
+      return label;
+    }
+
+    function humanFlowLabel(chrono) {
+      const c = String(chrono || '').trim().toLowerCase();
+      if (c === 'morning') return 'Prime flow: Mornings';
+      if (c === 'afternoon') return 'Prime flow: Afternoons';
+      if (c === 'evening') return 'Prime flow: Evenings';
+      if (c === 'night') return 'Prime flow: Late Nights';
+      if (c === 'flexible') return 'Prime flow: All Day';
+      return c ? ('Prime flow: ' + c) : '';
+    }
+
     function addSampleFooter() {
       if (document.getElementById('wrapped-own-footer')) return;
       const footer = document.createElement('a');
       footer.id = 'wrapped-own-footer';
       footer.href = '/';
       footer.textContent = 'This is a sample — reveal your own →';
-      footer.style.cssText = 'position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:60;font-family:var(--mono,monospace);font-size:12px;color:#8aadff;background:rgba(10,12,20,0.85);border:1px solid rgba(107,143,255,0.35);border-radius:999px;padding:8px 16px;text-decoration:none';
+      footer.style.cssText = 'position:fixed;top:24px;right:16px;z-index:110;font-family:var(--mono,monospace);font-size:11px;font-weight:700;color:#9bb6ff;background:rgba(14,16,28,0.88);border:1px solid rgba(107,143,255,0.4);border-radius:999px;padding:7px 13px;text-decoration:none';
       document.body.appendChild(footer);
     }
 
@@ -1278,23 +1690,26 @@ Card: ${wrappedUrl}
         if (!briefs.length) return;
         slot.innerHTML = `<div class="complement-matches-card">
           <div class="complement-matches-head">
-            <span>Live 2027 Complement Matches</span>
-            <a href="/match?archetype=${encodeURIComponent(archKey)}">Explore /match &rarr;</a>
+            <span>Open Builds Looking for Your Style</span>
+            <a href="/match?archetype=${encodeURIComponent(archKey)}">Browse all &rarr;</a>
           </div>
           <div class="complement-matches-list">
             ${briefs.map((b) => {
-              const engagement = escW(b.engagement_label || b.engagement_type || b.goal_label || 'Complement Brief');
-              const fit = b.fit_score != null ? `${Math.round(Number(b.fit_score) || 0)}%` : '';
-              const summary = escW(b.summary || b.headline || b.complement_reason || 'Derived complement brief');
-              const href = b.match_url && String(b.match_url).startsWith('/')
-                ? escW(b.match_url)
+              const engagement = escW(b.engagement_label || b.engagement_type || b.goal_label || 'Open Build');
+              const ownerHandle = b.owner && b.owner.gh_handle ? (' @' + escW(b.owner.gh_handle)) : '';
+              const fit = b.fit_score != null ? `${Math.round(Number(b.fit_score) || 0)}% Match` : '';
+              const summary = escW(b.summary || b.headline || b.complement_reason || 'Looking for a builder who complements this style.');
+              const rawUrl = b.compare_url || b.match_url || '';
+              const href = rawUrl && String(rawUrl).startsWith('/')
+                ? escW(rawUrl)
                 : `/match?archetype=${encodeURIComponent(archKey)}`;
               return `<a class="complement-brief-row" href="${href}">
                 <div class="complement-brief-top">
-                  <span class="complement-brief-eng">${engagement}</span>
+                  <span class="complement-brief-eng">${engagement}${ownerHandle}</span>
                   ${fit ? `<span class="complement-brief-fit">${escW(fit)}</span>` : ''}
                 </div>
                 <div class="complement-brief-sum">${summary}</div>
+                <div class="complement-brief-cta">Try a 45-Min Build &rarr;</div>
               </a>`;
             }).join('')}
           </div>
@@ -1319,6 +1734,8 @@ Card: ${wrappedUrl}
       const A = archetypesMap[up && up.archetype];
       if (!up || !A) { addSampleFooter(); return; }
 
+      applyArchetypeAura(A.color || '#6B8FFF');
+
       const handle = escW(data.user && data.user.gh_handle || rawHandle);
       const arch = up.archetype;
       const rawSignature = String(up.raw_meta && up.raw_meta.signature || '');
@@ -1328,8 +1745,9 @@ Card: ${wrappedUrl}
       const isAttested = Boolean(attestation && attestation.verified === true);
       const rawFp = String(attestation && attestation.key_fingerprint || '');
       const shortFp = rawFp.length > 18 ? rawFp.slice(0, 18) + '…' : rawFp;
+      const rarity = data.rarity || null;
       const badgesHtml = (isAgent || isAttested)
-        ? `<div class="wrapped-badges">${isAgent ? '<span class="wrapped-badge agent">[AGENT]</span>' : ''}${isAttested ? `<span class="wrapped-badge attested" title="${escW(shortFp)}">CLI Attested</span>` : ''}</div>`
+        ? `<div class="wrapped-badges">${isAgent ? '<span class="wrapped-badge agent">[AGENT]</span>' : ''}${isAttested ? `<span class="wrapped-badge attested" title="${escW(shortFp ? ('Signed key ' + shortFp) : 'Signed locally on your Mac')}">Verified from Claude Code</span>` : ''}</div>`
         : '';
 
       const activity = up.activity || {};
@@ -1339,52 +1757,74 @@ Card: ${wrappedUrl}
       const physics = up.physics_signals || null;
       const eras = Array.isArray(up.eras_2026) ? up.eras_2026.slice(0, 12) : [];
       const craftDomains = Array.isArray(up.craft_domains) ? up.craft_domains.slice(0, 6) : [];
-      const rarity = data.rarity || null;
       const pairUrl = `https://vibestats.io/?compareTo=${encodeURIComponent(rawHandle)}&compareArchetype=${encodeURIComponent(arch)}`;
       const wordleReceipt = buildWordleReceipt(up, arch, rawSignature);
+      const bestCompKey = BEST_COMPLEMENT_FOR[arch] || 'shipper';
+      const bestCompName = 'The ' + (shortNamesMap[bestCompKey] || 'Shipper');
       const slides = [];
 
+      // Slide 1: Opening
       slides.push(`<div class="slide slide-1 active" data-slide="${slides.length}">
-        <div class="slide-label anim">vibestats 2026 wrapped</div>
-        <div class="open-name anim d1" style="font-size:44px">@${handle}</div>
-        ${badgesHtml ? `<div class="anim d1">${badgesHtml}</div>` : ''}
-        <div class="open-days-label anim d2" style="margin-top:14px">${escW(activity.days || 'a builder in motion')}</div>
-        <div class="open-date anim d3">${escW(activity.cadence || '')}${activity.depth ? ' &middot; ' + escW(activity.depth) : ''}</div>
+        <div class="story-frame">
+          <div class="slide-label anim">vibestats 2026 wrapped</div>
+          <div class="open-name anim d1">@${handle}</div>
+          ${badgesHtml ? `<div class="anim d1" style="margin-top:12px">${badgesHtml}</div>` : ''}
+          <div class="open-days-label anim d2" style="margin-top:20px">${escW(activity.days || 'a builder in motion')}</div>
+          <div class="open-date anim d3">${escW(activity.cadence || '')}${activity.depth ? ' &middot; ' + escW(activity.depth) : ''}</div>
+        </div>
       </div>`);
 
+      // Slide 2: Builder Style
       slides.push(`<div class="slide slide-2" data-slide="${slides.length}">
-        <div class="slide-label anim">your personality</div>
-        <div class="archetype-glyph anim d1" style="font-size:54px;color:${escW(A.color || '#6B8FFF')}">${escW(A.glyph || 'VS')}</div>
-        <div class="big-unit anim d2" style="font-size:46px;font-weight:900;color:${escW(A.color || '#6B8FFF')}">${escW(A.name || arch)}</div>
-        ${signature ? `<div class="slide-body anim d3"><strong>${signature}</strong></div>` : ''}
-        ${rarity && rarity.tier ? `<div class="stat-row anim d4">${escW(rarity.tier)} signature combo</div>` : ''}
-        <div class="slide-body anim d5" style="font-style:italic">"${escW(A.tagline || '')}"</div>
+        <div class="story-frame">
+          <div class="slide-label anim">your builder style</div>
+          <div class="archetype-glyph anim d1" style="width:72px;height:72px;font-size:32px;margin-bottom:16px;color:${escW(A.color || '#6B8FFF')}">${escW(A.glyph || 'VS')}</div>
+          <div class="slide-headline anim d2" style="color:${escW(A.color || '#6B8FFF')}">${escW(A.name || arch)}</div>
+          ${signature ? `<div class="slide-body anim d3" style="margin-top:12px"><strong>${signature}</strong></div>` : ''}
+          ${rarity && rarity.tier ? `<div class="stat-row anim d4">${escW(rarity.tier)} builder combo</div>` : ''}
+          <div class="slide-body anim d5" style="margin-top:14px">"${escW(A.tagline || '')}"</div>
+        </div>
       </div>`);
 
+      // Slide 3: 2026 Evolution
+      let arcSummary = '';
       if (eras.length) {
+        const meaningfulEras = eras.filter((e) => Number(e.share_pct || 0) >= 5);
+        const endEraObj = meaningfulEras.length ? meaningfulEras[meaningfulEras.length - 1] : eras[eras.length - 1];
+        const distinctEras = new Set(eras.map((e) => e.archetype));
+        const endArchKey = endEraObj.archetype !== eras[0].archetype
+          ? endEraObj.archetype
+          : (archKey !== eras[0].archetype ? archKey : endEraObj.archetype);
         const firstShort = shortNamesMap[eras[0].archetype] || (archetypesMap[eras[0].archetype] && archetypesMap[eras[0].archetype].short) || eras[0].archetype;
-        const lastShort = shortNamesMap[eras[eras.length - 1].archetype] || (archetypesMap[eras[eras.length - 1].archetype] && archetypesMap[eras[eras.length - 1].archetype].short) || eras[eras.length - 1].archetype;
-        const arcTitle = eras.length >= 2 && eras[0].archetype !== eras[eras.length - 1].archetype
-          ? `From ${firstShort} to ${lastShort}.`
-          : 'Your 2026 build chapters.';
+        const lastShort = shortNamesMap[endArchKey] || (archetypesMap[endArchKey] && archetypesMap[endArchKey].short) || endArchKey;
+        const shifted = distinctEras.size >= 2 && eras[0].archetype !== endArchKey;
+        arcSummary = shifted ? `${firstShort} → ${lastShort}` : `${lastShort} mode`;
+        const arcSub = shifted
+          ? `Started as ${firstShort}, evolved into ${lastShort}.`
+          : `Steady ${lastShort} energy across ${eras.length} months.`;
         slides.push(`<div class="slide slide-3" data-slide="${slides.length}">
-          <div class="slide-label anim">2026 build arc</div>
-          <div class="big-unit anim d1" style="font-size:34px;font-weight:900;color:#fff;text-align:center">${escW(arcTitle)}</div>
-          <div class="wrapped-eras anim d2">
-            ${eras.map((era, idx) => {
-              const eArch = archetypesMap[era.archetype] || {};
-              const eShort = shortNamesMap[era.archetype] || eArch.short || era.archetype;
-              return `${idx > 0 ? '<span class="wrapped-era-arrow" aria-hidden="true">&rarr;</span>' : ''}<div class="wrapped-era-pill" style="--era-color:${escW(eArch.color || '#6B8FFF')}">
-                <span class="wrapped-era-dot"></span>
-                <span>${escW(era.period)} &middot; ${escW(eShort)}</span>
-                ${era.share_pct ? `<span class="wrapped-era-pct">${escW(era.share_pct)}%</span>` : ''}
-              </div>`;
-            }).join('')}
+          <div class="story-frame">
+            <div class="slide-label anim">your 2026 evolution</div>
+            <div class="slide-headline anim d1">How your style shifted</div>
+            <div class="slide-body anim d2" style="margin-top:10px;font-size:15px">${escW(arcSub)}</div>
+            <div class="wrapped-eras anim d3">
+              ${eras.map((era, idx) => {
+                const eArch = archetypesMap[era.archetype] || {};
+                const eShort = shortNamesMap[era.archetype] || eArch.short || era.archetype;
+                return `${idx > 0 ? '<span class="wrapped-era-arrow" aria-hidden="true">&rarr;</span>' : ''}<div class="wrapped-era-pill" style="--era-color:${escW(eArch.color || '#6B8FFF')}">
+                  <span class="wrapped-era-dot"></span>
+                  <span>${escW(era.period)} &middot; ${escW(eShort)}</span>
+                  ${era.share_pct ? `<span class="wrapped-era-pct">${escW(era.share_pct)}%</span>` : ''}
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="trust-note anim d4">Private by default &middot; your code stays on your Mac</div>
           </div>
-          <div class="slide-body anim d3" style="font-size:13px;margin-top:16px">derived monthly archetype shifts &middot; raw /insights stays local</div>
         </div>`);
       }
 
+      // Slide 4: How You Actually Work
+      let workHighlightChip = '';
       if (sig || physics) {
         const landed = sig && sig.outcome_mix
           ? Math.round(wrappedShare(sig.outcome_mix, ['fully', 'mostly']) * 100)
@@ -1393,91 +1833,194 @@ Card: ${wrappedUrl}
         const recovery = physics && physics.recovery_rate_pct != null ? Number(physics.recovery_rate_pct) : null;
         const fr = (sig && sig.friction_taxonomy) || {};
         const human = (Number(fr.collaboration) || 0) > ((Number(fr.code) || 0) + (Number(fr.tooling) || 0) + (Number(fr.platform) || 0));
-        const receipt = (landed != null && landed >= 60)
-          ? 'You finish what you start.'
-          : (recovery != null && recovery >= 65)
-          ? 'You recover through friction.'
-          : (partner != null && partner >= 60)
-          ? 'You build with Claude, not at it.'
-          : 'Your sessions tell a story.';
-        const physicsChips = [];
-        if (physics && physics.finish_rate_pct != null) physicsChips.push(`<div class="physics-stat"><strong>${escW(physics.finish_rate_pct)}%</strong> session finish</div>`);
-        else if (sig && sig.outcome_mix && landed != null) physicsChips.push(`<div class="chaos-stat"><strong>${landed}%</strong> of sessions landed</div>`);
-        if (recovery != null) physicsChips.push(`<div class="physics-stat"><strong>${escW(recovery)}%</strong> friction recovery</div>`);
-        if (physics && physics.parallel_label) physicsChips.push(`<div class="physics-stat"><strong>${escW(physics.parallel_label)}</strong></div>`);
-        if (physics && physics.chronotype) physicsChips.push(`<div class="physics-stat"><strong>${escW(physics.chronotype)}</strong> chronotype</div>`);
-        if (sig && sig.helpfulness_mix && partner != null) physicsChips.push(`<div class="chaos-stat"><strong>${partner}%</strong> Claude essential or very helpful</div>`);
-        if (Object.keys(fr).length) physicsChips.push(`<div class="chaos-stat">friction runs <strong>${human ? 'human' : 'machine'}</strong>, not ${human ? 'machine' : 'human'}</div>`);
+
+        const finishPct = physics && physics.finish_rate_pct != null ? Number(physics.finish_rate_pct) : landed;
+        const headlineText = finishPct != null
+          ? `You finish ${finishPct}% of what you start`
+          : (recovery != null ? `You bounce back from ${recovery}% of bugs` : 'How your sessions play out');
+
+        const workCards = [];
+        if (finishPct != null) {
+          const finishSub = finishPct >= 85 ? 'Ships almost every build' : finishPct >= 65 ? 'Lands most sessions cleanly' : 'Explores wide across ideas';
+          workCards.push(`<div class="work-card"><div class="work-card-val">${escW(finishPct)}% finish rate</div><div class="work-card-sub">${finishSub}</div></div>`);
+        }
+        if (recovery != null) {
+          workCards.push(`<div class="work-card"><div class="work-card-val">${escW(recovery)}% bounce-back</div><div class="work-card-sub">Recovers cleanly when bugs hit</div></div>`);
+        }
+        if (physics && physics.parallel_label) {
+          const pLabel = humanParallelLabel(physics.parallel_label);
+          workCards.push(`<div class="work-card"><div class="work-card-val">${escW(pLabel)}</div><div class="work-card-sub">Typical session concurrency</div></div>`);
+        }
+        if (physics && physics.chronotype) {
+          const fLabel = humanFlowLabel(physics.chronotype);
+          workHighlightChip = fLabel;
+          workCards.push(`<div class="work-card"><div class="work-card-val">${escW(fLabel)}</div><div class="work-card-sub">Sharpest shipping window</div></div>`);
+        }
+        if (partner != null) {
+          workCards.push(`<div class="work-card"><div class="work-card-val">${escW(partner)}% high-leverage AI</div><div class="work-card-sub">Sessions where Claude moved the needle</div></div>`);
+        }
+        if (Object.keys(fr).length) {
+          workCards.push(`<div class="work-card"><div class="work-card-val">${human ? 'Mid-build pivots' : 'Tricky edge cases'}</div><div class="work-card-sub">${human ? 'Stalls happen when goals shift, not broken code' : 'Most stalls are real bugs & environment fixes'}</div></div>`);
+        }
 
         slides.push(`<div class="slide slide-6" data-slide="${slides.length}">
-          <div class="slide-label anim">closing &amp; recovery physics</div>
-          <div class="big-unit anim d1" style="font-size:34px;font-weight:900;color:#fff;text-align:center">${escW(receipt)}</div>
-          <div class="chaos-stats anim d2">${physicsChips.join('')}</div>
-          <div class="slide-body anim d4" style="font-size:13px">counts-only signals &middot; raw /insights stays local</div>
+          <div class="story-frame">
+            <div class="slide-label anim">how you actually work</div>
+            <div class="slide-headline anim d1">${escW(headlineText)}</div>
+            <div class="work-grid anim d2">${workCards.slice(0, 4).join('')}</div>
+            <div class="trust-note anim d3">Summary stats only &middot; raw chats never leave your Mac</div>
+          </div>
         </div>`);
       }
 
+      // Slide 5: What You Build Best
       if (craftDomains.length) {
         slides.push(`<div class="slide slide-4" data-slide="${slides.length}">
-          <div class="slide-label anim">verified craft domains</div>
-          <div class="big-unit anim d1" style="font-size:30px;font-weight:900;color:#fff;text-align:center">Where your sessions ship</div>
-          <div class="wrapped-crafts anim d2">
-            ${craftDomains.slice(0, 5).map((d) => {
-              const cScore = Math.max(0, Math.min(100, Math.round(Number(d.score) || 0)));
-              return `<div class="wrapped-craft-row">
-                <div class="wrapped-craft-top">
-                  <span>${escW(d.label || d.id)}</span>
-                  <span class="wrapped-craft-meta">
-                    ${d.short ? `<span class="wrapped-craft-short">${escW(d.short)}</span>` : ''}
-                    <span>${cScore}%</span>
-                  </span>
-                </div>
-                <div class="wrapped-craft-bar"><span style="--w:${cScore}%"></span></div>
-              </div>`;
-            }).join('')}
+          <div class="story-frame">
+            <div class="slide-label anim">what you build best</div>
+            <div class="slide-headline anim d1">Where you spent your energy</div>
+            <div class="wrapped-crafts anim d2">
+              ${craftDomains.slice(0, 5).map((d) => {
+                const cScore = Math.max(0, Math.min(100, Math.round(Number(d.score) || 0)));
+                const humanLabel = HUMAN_CRAFT_LABELS[d.id] || d.label || d.id;
+                return `<div class="wrapped-craft-row" title="${escW(d.label || d.id)}">
+                  <div class="wrapped-craft-top">
+                    <span>${escW(humanLabel)}</span>
+                    <span class="wrapped-craft-meta">
+                      ${d.short ? `<span class="wrapped-craft-short">${escW(d.short)}</span>` : ''}
+                      <span>${cScore}%</span>
+                    </span>
+                  </div>
+                  <div class="wrapped-craft-bar"><span style="--w:${cScore}%"></span></div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="trust-note anim d3">Auto-detected from your finished builds</div>
           </div>
-          <div class="slide-body anim d3" style="font-size:12px;margin-top:14px">closed 14-domain taxonomy &middot; zero free text</div>
         </div>`);
       }
 
+      // Slide 6: Standout Moments
       if (moments.length) {
         slides.push(`<div class="slide slide-5" data-slide="${slides.length}">
-          <div class="slide-label anim">your receipts</div>
-          ${moments.map((m, i) => `<div class="anim d${i + 1}" style="margin:10px 0;text-align:center">
-            <div style="font-size:34px;font-weight:900">${escW(m.value)}</div>
-            <div style="font-family:var(--mono,monospace);font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#8888a0">${escW(m.label)}</div>
-          </div>`).join('')}
+          <div class="story-frame">
+            <div class="slide-label anim">standout moments</div>
+            <div class="slide-headline anim d1">Your 2026 receipts</div>
+            <div class="moments-grid anim d2">
+              ${moments.map((m) => `<div class="moment-card">
+                <div class="moment-val">${escW(m.value)}</div>
+                <div class="moment-lbl">${escW(m.label)}</div>
+              </div>`).join('')}
+            </div>
+          </div>
         </div>`);
       }
 
+      // Slide 7: Finale Bento Card
       const stats = [];
       if (metrics.sessions != null) stats.push(['' + metrics.sessions, 'sessions']);
       if (metrics.commitsPerDay != null) stats.push([metrics.commitsPerDay + '/day', 'commits']);
       if (metrics.languages != null) stats.push(['' + metrics.languages, 'languages']);
       if (metrics.days != null) stats.push([metrics.days + 'd', 'tracked']);
-      const statCells = (stats.length ? stats : [[escW(activity.days || 'derived'), 'activity'], [escW(activity.cadence || 'private'), 'cadence']])
+      if (!stats.length) {
+        stats.push([activity.days || 'derived', 'activity']);
+        stats.push([activity.cadence || 'private', 'cadence']);
+      }
+      if (physics && physics.finish_rate_pct != null && stats.length < 4) {
+        stats.push([physics.finish_rate_pct + '%', 'finish rate']);
+      }
+      if (physics && physics.recovery_rate_pct != null && stats.length < 4) {
+        stats.push([physics.recovery_rate_pct + '%', 'bounce-back']);
+      }
+      const statCells = stats.slice(0, 4)
         .map(([v, l]) => `<div class="card-stat"><div class="card-stat-val">${escW(v)}</div><div class="card-stat-label">${escW(l)}</div></div>`).join('');
+
+      const bentoSkills = craftDomains.slice(0, 3).map((d) =>
+        `<span class="bento-skill-pill">${escW(d.short || HUMAN_CRAFT_LABELS[d.id] || d.label)}</span>`
+      );
+      if (workHighlightChip && bentoSkills.length < 3) {
+        bentoSkills.push(`<span class="bento-skill-pill">${escW(workHighlightChip)}</span>`);
+      }
+
       const tweet = `My Claude Code wrapped: ${rawSignature || (A.name || arch)}\n${wordleReceipt}\n\nSee how you'd pair with me:\n${pairUrl}\n\n#vibestats`;
+
       slides.push(`<div class="slide slide-7" data-slide="${slides.length}">
         <div class="archetype-card anim d1" id="archetype-card">
           <div class="shimmer-overlay"></div>
-          <div class="card-label">your vibecoding personality</div>
-          <div class="archetype-glyph">${escW(A.glyph || 'VS')}</div>
-          <div class="archetype-name">${escW(A.name || arch)}</div>
+          <div class="bento-head">
+            <span class="card-label">2026 builder card</span>
+            <div class="wrapped-badges">
+              ${isAgent ? '<span class="wrapped-badge agent">[AGENT]</span>' : ''}
+              ${isAttested ? `<span class="wrapped-badge attested" title="${escW(shortFp ? ('Signed key ' + shortFp) : 'Signed locally on your Mac')}">Verified from Claude Code</span>` : ''}
+              ${rarity && rarity.tier ? `<span class="wrapped-badge rarity">${escW(rarity.tier)}</span>` : ''}
+            </div>
+          </div>
+          <div class="bento-hero">
+            <div class="archetype-glyph" style="color:${escW(A.color || '#6B8FFF')}">${escW(A.glyph || 'VS')}</div>
+            <div class="bento-title-col">
+              <div class="archetype-name">${escW(A.name || arch)}</div>
+              <div class="card-user">@${handle}</div>
+            </div>
+          </div>
           <div class="archetype-tagline">${signature ? signature : '"' + escW(A.tagline || '') + '"'}</div>
+          ${arcSummary ? `<div class="bento-arc"><span class="bento-arc-label">2026 evolution</span><span>${escW(arcSummary)}</span></div>` : ''}
           <div class="card-stats">${statCells}</div>
-          <div class="card-user">@${handle}</div>
-          ${badgesHtml}
-          <div class="card-brand">vibestats.io</div>
+          ${bentoSkills.length ? `<div class="bento-skills">${bentoSkills.join('')}</div>` : ''}
+          <div class="bento-wordle">${escW(wordleReceipt)}</div>
+          <div class="bento-footer">
+            <span class="bento-hook">Best match: <strong>${escW(bestCompName)}</strong> &middot; How would you pair?</span>
+            <span class="card-brand">vibestats.io</span>
+          </div>
         </div>
-        <div class="share-row anim d3">
-          <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(pairUrl)}" target="_blank" rel="noopener" onclick="trackWrapped('wrapped_share','${escW(arch)}')">Share</a>
-          <button type="button" class="share-btn" onclick="trackWrapped('wrapped_share','${escW(arch)}');saveCard()">Save card</button>
-          <button type="button" class="share-btn share-btn-copy" id="copy-wordle-receipt" data-wordle-receipt="${escW(wordleReceipt)}">Copy Wordle Receipt</button>
-          <button type="button" class="share-btn share-btn-copy" id="copy-hydrated-link">Copy link</button>
+
+        <div class="share-row anim d2">
+          <button type="button" class="share-btn share-btn-primary" id="save-card" onclick="trackWrapped('wrapped_share','${escW(arch)}');saveCard()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy Card Image
+          </button>
+          <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(pairUrl)}" target="_blank" rel="noopener" onclick="trackWrapped('wrapped_share','${escW(arch)}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            Post to X
+          </a>
+          <button type="button" class="share-btn share-btn-copy" id="copy-wordle-receipt" data-wordle-receipt="${escW(wordleReceipt)}">Copy Wordle Bars</button>
+          <button type="button" class="share-btn share-btn-copy" id="copy-hydrated-link">Copy Invite Link</button>
         </div>
+
+        <div class="inline-pair-box anim d3" id="hydrated-pair-box">
+          <div class="inline-pair-head">
+            <span>How would you pair with @${handle}?</span>
+            <span class="inline-pair-sub">1-tap check</span>
+          </div>
+          <div class="inline-pair-pills" data-pair-target="${escW(arch)}" data-pair-handle="${handle}"></div>
+          <div class="inline-pair-result" id="hydrated-pair-result">
+            <div class="inline-pair-score">
+              <span>Pick your style above</span>
+              <span class="inline-pair-pct">Instant score</span>
+            </div>
+            <div class="inline-pair-desc">Tap your builder style to see your chemistry with @${handle} right now.</div>
+            <a class="inline-pair-link" href="${escW(pairUrl)}">Or compare your real Claude Code stats &rarr;</a>
+          </div>
+        </div>
+
         <div class="complement-matches-slot anim d4" id="complement-matches-slot" hidden></div>
-        <div class="cta-generate anim d4">See how you'd pair with @${handle}<br><a href="${escW(pairUrl)}">Pick your type &rarr;</a></div>
+
+        <div class="cta-generate anim d4">See how you'd pair with @${handle} &middot; <a href="${escW(pairUrl)}">Bring your own stats &rarr;</a></div>
+
+        <details class="reveal-drawer anim d5">
+          <summary>Get your own 2026 Wrapped from Claude Code &rarr;</summary>
+          <div class="reveal-panel">
+            <div class="reveal-title">Reveal your card locally</div>
+            <div class="reveal-copy">Run <code>/insights</code> in Claude Code, then paste a command below on your Mac. Raw sessions stay on your laptop.</div>
+            <div class="reveal-command">
+              <code>/insights</code>
+              <button type="button" data-copy="/insights">Copy</button>
+            </div>
+            <div class="reveal-command">
+              <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal</code>
+              <button type="button" data-copy="curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal">Copy</button>
+            </div>
+          </div>
+        </details>
       </div>`);
 
       document.getElementById('slides').innerHTML = slides.join('\n');
@@ -1486,8 +2029,14 @@ Card: ${wrappedUrl}
       buildProgress();
       trackWrapped('wrapped_view', arch);
       document.title = `@${data.user && data.user.gh_handle || rawHandle} wrapped | vibestats`;
-      const hint = document.getElementById('tap-hint');
-      if (hint) hint.style.display = '';
+
+      initPairPicker(
+        document.querySelector('#hydrated-pair-box .inline-pair-pills'),
+        document.getElementById('hydrated-pair-result'),
+        arch,
+        rawHandle,
+      );
+      bindCopyButtons(document.getElementById('slides'));
 
       const wordleBtn = document.getElementById('copy-wordle-receipt');
       if (wordleBtn) {
@@ -1496,13 +2045,13 @@ Card: ${wrappedUrl}
           try {
             await copyText(wordleReceipt);
             wordleBtn.classList.add('copied');
-            wordleBtn.textContent = 'Receipt copied!';
+            wordleBtn.textContent = 'Bars copied!';
           } catch (e) {
             wordleBtn.textContent = 'Copy failed';
           }
           setTimeout(() => {
             wordleBtn.classList.remove('copied');
-            wordleBtn.textContent = 'Copy Wordle Receipt';
+            wordleBtn.textContent = 'Copy Wordle Bars';
           }, 1800);
         });
       }
@@ -1514,13 +2063,13 @@ Card: ${wrappedUrl}
           try {
             await copyText(location.href);
             linkBtn.classList.add('copied');
-            linkBtn.textContent = 'Copied';
+            linkBtn.textContent = 'Copied!';
           } catch (e) {
             linkBtn.textContent = 'Copy failed';
           }
           setTimeout(() => {
             linkBtn.classList.remove('copied');
-            linkBtn.textContent = 'Copy link';
+            linkBtn.textContent = 'Copy Invite Link';
           }, 1800);
         });
       }

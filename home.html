@@ -20,9 +20,12 @@
       --surface-2: #14141e;
       --border: #252535;
       --text: #E0E0E0;
-      --text-muted: #8888a0;
-      --text-dim: #555568;
+      --text-muted: #adadc4;
+      --text-dim: #8888a4;
       --accent: #6B8FFF;
+      --arch-color: #6B8FFF;
+      --arch-accent: #22d3ee;
+      --arch-glow: rgba(107,143,255,0.22);
       --green: #22c55e;
       --red: #ef4444;
       --amber: #f59e0b;
@@ -441,15 +444,15 @@
       background: linear-gradient(to bottom, rgba(6,6,10,0.9), transparent);
     }
     .progress-seg {
-      flex: 1; height: 3px; border-radius: 2px;
-      background: rgba(255,255,255,0.12);
+      flex: 1; height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.2);
       transition: background 0.3s;
     }
-    .progress-seg.done { background: rgba(255,255,255,0.7); }
-    .progress-seg.active { background: rgba(255,255,255,0.25); }
+    .progress-seg.done { background: var(--arch-color, rgba(255,255,255,0.78)); }
+    .progress-seg.active { background: rgba(255,255,255,0.28); }
     .progress-seg.active::after {
-      content: ''; display: block; height: 100%; border-radius: 2px;
-      background: rgba(255,255,255,0.8);
+      content: ''; display: block; height: 100%; border-radius: 999px;
+      background: var(--arch-color, rgba(255,255,255,0.92));
       animation: progressFill 5s linear forwards;
     }
     @keyframes progressFill { from { width: 0; } to { width: 100%; } }
@@ -458,12 +461,15 @@
     .slide {
       position: absolute; inset: 0;
       display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 60px 32px 40px;
+      align-items: center; justify-content: safe center;
+      padding: 60px 32px 64px;
       opacity: 0; visibility: hidden;
       transition: opacity 0.5s ease, transform 0.5s ease;
-      transform: scale(0.97); cursor: pointer; overflow: hidden;
+      transform: scale(0.97); cursor: pointer;
+      overflow-x: hidden; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
+    .slide > * { flex-shrink: 0; }
     .slide.active { opacity: 1; visibility: visible; transform: scale(1); }
     .slide.exiting {
       opacity: 0; transform: scale(1.02);
@@ -534,29 +540,36 @@
 
     /* Archetype card */
     .archetype-card {
-      width: min(380px, 88vw);
-      background: linear-gradient(145deg, #0d0d18, #12121f);
-      border: 1px solid rgba(107,143,255,0.25);
-      border-radius: 20px; padding: 28px 24px 20px;
+      width: min(410px, 90vw);
+      background:
+        radial-gradient(120% 75% at 50% 0%, rgba(107,143,255,0.14), transparent 62%),
+        linear-gradient(145deg, #0d0d18, #121222);
+      background:
+        radial-gradient(120% 75% at 50% 0%, color-mix(in srgb, var(--arch-color, #6B8FFF) 20%, transparent), transparent 62%),
+        linear-gradient(145deg, #0d0d18, #121222);
+      border: 1px solid rgba(107,143,255,0.34);
+      border-color: color-mix(in srgb, var(--arch-color, #6B8FFF) 44%, rgba(255,255,255,0.14));
+      border-radius: 22px; padding: 28px 24px 22px;
       text-align: center; position: relative; overflow: hidden;
     }
     .archetype-card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
     }
     .archetype-card::after {
       content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(107,143,255,0.2), transparent);
+      background: linear-gradient(90deg, transparent, var(--arch-color, rgba(107,143,255,0.35)), transparent);
+      opacity: 0.45;
     }
     .card-label {
       font-family: var(--mono); font-size: 10px; color: var(--text-dim);
       letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 12px;
     }
     .archetype-glyph {
-      width: 64px; height: 64px; margin: 0 auto 14px;
+      width: 68px; height: 68px; margin: 0 auto 14px;
       display: grid; place-items: center;
       border-radius: 18px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.045);
       font-family: var(--mono); font-size: 28px; font-weight: 800;
       line-height: 1; letter-spacing: 0;
     }
@@ -567,15 +580,24 @@
       background-clip: text; line-height: 1.15; margin-bottom: 8px;
     }
     .archetype-tagline {
-      font-family: var(--mono); font-size: 13px;
-      color: var(--text-muted); font-style: italic; margin-bottom: 24px;
+      font-family: var(--sans); font-size: 14px; line-height: 1.45;
+      color: var(--text-muted); font-style: italic; margin-bottom: 18px;
+    }
+    .card-verified-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 14px;
+      border: 1px solid rgba(52,232,158,0.36);
+      background: rgba(52,232,158,0.1);
+      color: #6ee7b7;
+      font-family: var(--mono); font-size: 10px; font-weight: 600;
+      letter-spacing: 0.03em; cursor: help;
     }
     .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
     .card-stat {
-      padding: 10px 8px; background: rgba(255,255,255,0.02);
-      border-radius: 10px; border: 1px solid rgba(255,255,255,0.04);
+      padding: 11px 10px; background: rgba(255,255,255,0.035);
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.07);
     }
-    .card-stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; color: #fff; }
+    .card-stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
     .card-stat-label {
       font-size: 10px; color: var(--text-dim);
       text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px;
@@ -584,73 +606,89 @@
     .card-period { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-top: 4px; }
     .card-brand {
       font-family: var(--mono); font-size: 10px; margin-top: 12px; letter-spacing: 0.1em;
-      background: linear-gradient(135deg, var(--accent), var(--purple));
+      background: linear-gradient(135deg, var(--arch-color, var(--accent)), var(--arch-accent, var(--purple)));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       background-clip: text;
     }
 
     /* Score breakdown */
     .score-breakdown {
-      display: flex; flex-direction: column; gap: 5px;
+      display: flex; flex-direction: column; gap: 7px;
       width: 100%; margin-top: 16px; padding-top: 14px;
-      border-top: 1px solid rgba(255,255,255,0.04);
+      border-top: 1px solid rgba(255,255,255,0.07);
     }
     .score-row {
       display: flex; align-items: center; gap: 8px;
     }
     .score-name {
-      font-family: var(--mono); font-size: 9px; color: var(--text-dim);
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim);
       width: 72px; text-align: right; text-transform: uppercase;
       letter-spacing: 0.04em;
     }
     .score-track {
-      flex: 1; height: 4px; background: rgba(255,255,255,0.04);
-      border-radius: 2px; overflow: hidden;
+      flex: 1; height: 7px; background: rgba(255,255,255,0.12);
+      border-radius: 999px; overflow: hidden;
     }
     .score-fill {
-      height: 100%; border-radius: 2px;
+      height: 100%; border-radius: 999px;
       transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .score-pct {
-      font-family: var(--mono); font-size: 9px; color: var(--text-dim);
-      width: 28px; text-align: right;
+      font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+      width: 30px; text-align: right; font-variant-numeric: tabular-nums;
     }
-    .score-row.primary .score-name { color: var(--text-muted); font-weight: 600; }
-    .score-row.primary .score-pct { color: var(--text-muted); font-weight: 600; }
+    .score-row.primary .score-name { color: #fff; font-weight: 700; }
+    .score-row.primary .score-pct { color: #fff; font-weight: 700; }
 
     /* DNA Barcode */
     .dna-barcode {
       display: flex; align-items: flex-end; gap: 2px; justify-content: center;
       height: 32px; margin-top: 14px; padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.04);
+      border-top: 1px solid rgba(255,255,255,0.07);
     }
     .dna-bar {
       width: 6px; border-radius: 2px 2px 0 0; min-height: 3px;
       transition: height 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sub-archetype {
-      font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+      font-family: var(--mono); font-size: 11px; color: var(--text-muted);
       margin-bottom: 4px;
     }
 
-    .share-row { display: flex; gap: 10px; margin-top: 24px; justify-content: center; flex-wrap: wrap; }
+    .share-row { display: flex; gap: 10px; margin-top: 22px; justify-content: center; flex-wrap: wrap; max-width: min(480px, 92vw); }
     .share-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 10px 20px; border-radius: 10px; font-family: var(--mono);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 12px; font-family: var(--mono);
       font-size: 12px; text-decoration: none; cursor: pointer;
-      border: none; transition: all 0.2s; font-weight: 500;
+      border: none; transition: all 0.2s; font-weight: 600;
     }
+    .share-btn-pair-cta {
+      flex-basis: 100%;
+      min-height: 48px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--arch-color, #6B8FFF), var(--arch-accent, #22d3ee));
+      color: #06060a;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 12px 34px -12px var(--arch-glow, rgba(107,143,255,0.65));
+    }
+    .share-btn-pair-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .share-btn-x { background: #fff; color: #000; }
-    .share-btn-x:hover { background: #e0e0e0; }
+    .share-btn-x:hover { background: #e4e4ec; }
     .share-btn-copy {
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: var(--text);
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: var(--text);
     }
-    .share-btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+    .share-btn-copy:hover { border-color: var(--arch-color, var(--accent)); color: #fff; }
     .share-btn-save {
-      background: linear-gradient(135deg, rgba(107,143,255,0.15), rgba(167,139,250,0.1));
-      border: 1px solid rgba(107,143,255,0.35); color: var(--accent-bright, #8aadff);
+      background: rgba(107,143,255,0.14);
+      background: color-mix(in srgb, var(--arch-color, #6B8FFF) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--arch-color, #6B8FFF) 44%, rgba(255,255,255,0.16));
+      color: #e6ecff;
     }
-    .share-btn-save:hover { border-color: var(--accent); }
+    .share-btn-save:hover { border-color: var(--arch-color, var(--accent)); color: #fff; }
     .share-btn-restart {
       background: transparent; border: 1px solid var(--border); color: var(--text-dim);
     }
@@ -666,13 +704,16 @@
     .slide[data-archetype] > :last-child { margin-bottom: auto; }
 
     .private-mirror-panel {
-      width: min(480px, 88vw);
-      margin-top: 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(245,158,11,0.32);
-      background: linear-gradient(145deg, rgba(245,158,11,0.08), rgba(13,13,20,0.92));
-      padding: 12px 14px;
+      width: min(480px, 90vw);
+      margin-top: 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(251,191,36,0.34);
+      background:
+        radial-gradient(120% 85% at 0% 0%, rgba(251,191,36,0.14), transparent 58%),
+        linear-gradient(155deg, #15111b, #0c0c14);
+      padding: 16px 18px;
       text-align: left;
+      box-shadow: 0 18px 48px -28px rgba(251,191,36,0.35);
     }
     .private-mirror-summary {
       display: flex;
@@ -681,60 +722,97 @@
       gap: 10px;
       cursor: pointer;
       list-style: none;
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 13px;
       font-weight: 700;
-      color: #fcd34d;
+      color: #fde68a;
     }
     .private-mirror-summary::-webkit-details-marker { display: none; }
     .private-mirror-badge {
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(245,158,11,0.4);
-      background: rgba(245,158,11,0.14);
-      color: #fde68a;
-      font-size: 9px;
+      border: 1px solid rgba(251,191,36,0.45);
+      background: rgba(251,191,36,0.16);
+      color: #fef3c7;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
       letter-spacing: 0.08em;
       flex-shrink: 0;
     }
     .private-mirror-grid {
       display: grid;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.07);
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.09);
+    }
+    .pm-hero-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .pm-stat-card {
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: rgba(255,250,240,0.045);
+      border: 1px solid rgba(251,191,36,0.2);
+    }
+    .pm-stat-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .pm-stat-label {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+      margin-top: 3px;
+    }
+    .pm-stat-note {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
     }
     .private-mirror-item {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(6,6,10,0.55);
-      border: 1px solid rgba(255,255,255,0.06);
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(6,6,10,0.62);
+      border: 1px solid rgba(255,255,255,0.08);
     }
     .private-mirror-kicker {
       font-family: var(--mono);
-      font-size: 9px;
-      letter-spacing: 0.08em;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 3px;
+      color: #fcd34d;
+      margin-bottom: 4px;
     }
     .private-mirror-val {
-      font-size: 12px;
+      font-family: var(--sans);
+      font-size: 13px;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
     }
-    .private-mirror-val strong { color: #fff; font-family: var(--mono); }
+    .private-mirror-val strong { color: #fff; font-weight: 700; }
 
     .selective-disclosure-panel {
-      width: min(480px, 88vw);
+      width: min(480px, 90vw);
       margin-top: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(107,143,255,0.28);
-      background: rgba(13,13,20,0.88);
-      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(15,16,26,0.92);
+      padding: 16px 18px;
       text-align: left;
       display: grid;
-      gap: 9px;
+      gap: 10px;
     }
     .sd-head {
       display: flex;
@@ -744,77 +822,148 @@
       flex-wrap: wrap;
     }
     .sd-title {
-      font-family: var(--mono);
-      font-size: 11px;
+      font-family: var(--sans);
+      font-size: 14px;
       font-weight: 700;
-      color: #c8d5ff;
+      color: #fff;
     }
     .sd-note {
-      font-family: var(--mono);
-      font-size: 10px;
-      color: var(--text-dim);
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--text-muted);
       line-height: 1.45;
     }
     .sd-toggle {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11px;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.03);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
       color: var(--text);
       cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .sd-toggle:has(input:checked) {
+      border-color: rgba(107,143,255,0.45);
+      background: rgba(107,143,255,0.12);
+      color: #fff;
+    }
+    .sd-toggle-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .sd-toggle input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 15px;
-      height: 15px;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.18);
+      position: relative;
+      flex-shrink: 0;
       cursor: pointer;
+      transition: background 0.2s;
+    }
+    .sd-toggle input[type="checkbox"]::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    .sd-toggle input[type="checkbox"]:checked {
+      background: var(--arch-color, var(--accent));
+    }
+    .sd-toggle input[type="checkbox"]:checked::after {
+      transform: translateX(16px);
     }
     .sd-toggle em {
       font-style: normal;
       color: var(--text-dim);
-      font-size: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
     }
     .sd-craft-group {
-      padding-top: 6px;
-      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
       display: grid;
-      gap: 7px;
+      gap: 8px;
     }
     .sd-craft-heading {
       font-family: var(--mono);
       font-size: 10px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       color: var(--text-dim);
     }
     .sd-craft-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
     }
     .sd-craft-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
+      gap: 7px;
+      min-height: 36px;
+      padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(167,139,250,0.3);
-      background: rgba(167,139,250,0.08);
-      font-family: var(--mono);
-      font-size: 11px;
-      color: #e9d5ff;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.04);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
       cursor: pointer;
+      transition: all 0.2s;
+    }
+    .sd-craft-pill:has(input:checked) {
+      border-color: rgba(167,139,250,0.5);
+      background: rgba(167,139,250,0.14);
+      color: #f3e8ff;
     }
     .sd-craft-pill input[type="checkbox"] {
-      accent-color: var(--purple);
-      width: 13px;
-      height: 13px;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      background: transparent;
+      display: grid;
+      place-items: center;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sd-craft-pill input[type="checkbox"]:checked {
+      border-color: var(--purple);
+      background: var(--purple);
+    }
+    .sd-craft-pill input[type="checkbox"]:checked::after {
+      content: '✓';
+      font-size: 10px;
+      font-weight: 900;
+      color: #06060a;
+      line-height: 1;
     }
     .sd-craft-pill strong {
+      font-family: var(--mono);
       color: #fff;
-      font-size: 10px;
+      font-size: 11px;
     }
 
     .profile-save-status {
@@ -926,8 +1075,8 @@
 
     /* Animated card glow */
     @keyframes cardGlow {
-      0%, 100% { box-shadow: 0 0 60px rgba(107,143,255,0.08), 0 0 30px rgba(167,139,250,0.05); }
-      50% { box-shadow: 0 0 90px rgba(107,143,255,0.15), 0 0 50px rgba(167,139,250,0.1); }
+      0%, 100% { box-shadow: 0 0 60px var(--arch-glow, rgba(107,143,255,0.16)), 0 0 28px rgba(0,0,0,0.35); }
+      50% { box-shadow: 0 0 95px var(--arch-glow, rgba(107,143,255,0.28)), 0 0 46px rgba(0,0,0,0.45); }
     }
     @keyframes shimmer {
       0% { transform: translateX(-100%) rotate(15deg); }
@@ -1033,16 +1182,10 @@
     }
     @keyframes tapPulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.8; } }
 
-    /* iOS safe areas */
-    @supports (padding: env(safe-area-inset-bottom)) {
-      .upload-page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
-      .slide { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
-      .tap-hint { bottom: calc(32px + env(safe-area-inset-bottom)); }
-    }
-
     /* Touch targets: 44px minimum (Apple HIG) */
     .share-btn { min-height: 44px; }
     .demo-btn { min-height: 44px; }
+    .copy-command { min-height: 40px; }
     .drop-zone { -webkit-tap-highlight-color: transparent; }
     button, a { -webkit-tap-highlight-color: transparent; }
 
@@ -1054,8 +1197,8 @@
         justify-content: center;
       }
       .auth-pill {
-        min-height: 36px;
-        padding: 7px 10px;
+        min-height: 40px;
+        padding: 8px 11px;
         font-size: 11px;
       }
       .upload-logo {
@@ -1063,7 +1206,7 @@
         margin-bottom: 30px;
       }
       .slide { padding: 50px 24px 32px; }
-      .archetype-card { padding: 28px 20px 24px; }
+      .archetype-card { padding: 26px 18px 22px; }
       .share-row { flex-direction: column; align-items: stretch; }
       .share-btn { justify-content: center; }
       .upload-page { padding: 24px; }
@@ -1073,6 +1216,14 @@
       .hero-actions { align-items: stretch; flex-direction: column; width: min(500px, 90vw); }
       .hero-actions .demo-btn,
       .hero-actions .copy-command { width: 100%; justify-content: center; }
+    }
+
+    /* iOS safe areas (placed after mobile media query so env() padding is never clobbered) */
+    @supports (padding: env(safe-area-inset-bottom)) {
+      .upload-page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+      .slide { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+      .slide[data-archetype] { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+      .tap-hint { bottom: calc(32px + env(safe-area-inset-bottom)); }
     }
   </style>
 </head>
@@ -1419,20 +1570,20 @@
     const LANGUAGE_USAGE_KEY = ['language', 'usage'].join('_');
 
     const CRAFT_DOMAIN_LABELS = {
-      'agent-orchestration': { label: 'Agent Orchestration', short: 'Multi-Agent' },
-      'mcp-and-tooling': { label: 'MCP & Dev Tooling', short: 'MCP / CLI' },
-      'realtime-voice-media': { label: 'Realtime Voice & Media', short: 'Voice / Media' },
-      'frontend-ui-craft': { label: 'Frontend & UI Craft', short: 'Frontend / UI' },
-      'backend-apis-data': { label: 'Backend APIs & Data', short: 'APIs / SQL' },
-      'systems-and-infra': { label: 'Systems & Infra', short: 'Systems / Ops' },
-      'mobile-and-desktop': { label: 'Mobile & Native Apps', short: 'iOS / Native' },
-      'ai-evals-and-ml': { label: 'AI Evals & ML', short: 'Evals / ML' },
-      'protocols-and-crypto': { label: 'Protocols & Cryptography', short: 'Protocols / Crypto' },
-      'testing-and-verification': { label: 'Testing & Verification', short: 'Verification' },
-      'security-and-privacy': { label: 'Security & Privacy', short: 'Privacy / Auth' },
-      'zero-to-one-shipping': { label: '0-to-1 Product Shipping', short: '0-to-1 Ship' },
-      'architecture-and-refactoring': { label: 'Architecture & Refactoring', short: 'Architecture' },
-      'growth-and-viral-loops': { label: 'Growth & Social Loops', short: 'Viral Loops' },
+      'agent-orchestration': { label: 'Multi-Agent Workflows', short: 'Multi-Agent' },
+      'mcp-and-tooling': { label: 'Tools & CLIs', short: 'Tools / CLI' },
+      'realtime-voice-media': { label: 'Voice & Media', short: 'Voice / Media' },
+      'frontend-ui-craft': { label: 'UI & Design', short: 'UI / Design' },
+      'backend-apis-data': { label: 'APIs & Databases', short: 'APIs / Data' },
+      'systems-and-infra': { label: 'Systems & Infra', short: 'Systems / Infra' },
+      'mobile-and-desktop': { label: 'Mobile & Desktop', short: 'Mobile / Desktop' },
+      'ai-evals-and-ml': { label: 'AI & Evals', short: 'AI / Evals' },
+      'protocols-and-crypto': { label: 'Auth & Signing', short: 'Auth / Signing' },
+      'testing-and-verification': { label: 'Tests & QA', short: 'Tests / QA' },
+      'security-and-privacy': { label: 'Security & Privacy', short: 'Security' },
+      'zero-to-one-shipping': { label: '0-to-1 Shipping', short: '0-to-1 Ship' },
+      'architecture-and-refactoring': { label: 'Architecture', short: 'Architecture' },
+      'growth-and-viral-loops': { label: 'Growth & Sharing', short: 'Growth' },
     };
 
     function scoreArchetypes(data) {
@@ -1625,6 +1776,40 @@
       };
     }
 
+    function mirrorFinishTakeaway(pct) {
+      if (pct >= 90) return 'you finish almost everything you start';
+      if (pct >= 75) return 'you finish what you start';
+      if (pct >= 55) return 'you ship most of what you start';
+      return 'you explore wide across experiments';
+    }
+
+    function mirrorRecoveryTakeaway(pct) {
+      if (pct >= 80) return "bugs don't derail you";
+      if (pct >= 60) return 'you usually find a way out when builds jam';
+      return 'you pivot fast from dead ends';
+    }
+
+    function mirrorPrimeFlowLabel(chrono, peakWindow) {
+      const map = {
+        morning: 'Mornings (6am–12pm)',
+        afternoon: 'Afternoons (12pm–6pm)',
+        evening: 'Evenings (6pm–12am)',
+        night: 'Late nights (12am–6am)',
+        flexible: 'Whenever inspiration hits',
+      };
+      if (peakWindow && !/^(morning|afternoon|evening|night|flexible)\s+peak$/i.test(peakWindow)) {
+        return peakWindow;
+      }
+      return map[chrono] || peakWindow || 'Whenever inspiration hits';
+    }
+
+    function mirrorParallelLabel(n) {
+      const count = Number(n);
+      if (!Number.isFinite(count) || count <= 1) return 'One build at a time';
+      if (count === 2) return 'Runs 2 builds side-by-side';
+      return `Runs ${count}+ agents at once`;
+    }
+
     function buildTwoTierPanelsHtml(insights, options = {}) {
       if (!insights || !insights.hasTwoTier || options.demo) return '';
       const mirror = insights.localMirror || {};
@@ -1632,44 +1817,67 @@
       const finishPct = mirror.finish_rate_pct != null ? mirror.finish_rate_pct : ps.finish_rate_pct;
       const recoveryPct = mirror.recovery_rate_pct != null ? mirror.recovery_rate_pct : ps.recovery_rate_pct;
       const maxParallel = mirror.max_parallel_sessions != null ? mirror.max_parallel_sessions : ps.parallel_peak;
-      const closingLine = [
-        finishPct != null ? `<strong>${safeHtml(finishPct)}%</strong> landed` : '',
-        recoveryPct != null ? `<strong>${safeHtml(recoveryPct)}%</strong> recovered from friction` : '',
-      ].filter(Boolean).join(' &middot; ') || 'Local session outcomes computed on device';
+      const chrono = mirror.chronotype || ps.chronotype || '';
+      const primeLabel = mirrorPrimeFlowLabel(chrono, mirror.peak_window);
+      const peakRateSuffix = mirror.peak_land_rate_pct != null ? ` (${mirror.peak_land_rate_pct}% finish rate)` : '';
+      const dangerLabel = mirror.danger_window || '';
+      const dangerRateSuffix = mirror.danger_land_rate_pct != null ? ` (${mirror.danger_land_rate_pct}%)` : '';
+      const primeFlowHtml = dangerLabel
+        ? `<strong>Prime Flow: ${safeHtml(primeLabel)}</strong>${safeHtml(peakRateSuffix)} &middot; slows down ${safeHtml(dangerLabel)}${safeHtml(dangerRateSuffix)}`
+        : `<strong>Prime Flow: ${safeHtml(primeLabel)}</strong>${safeHtml(peakRateSuffix)}`;
       const diagnosisLine = safeHtml(
-        mirror.diagnosis_line || 'Friction patterns stay local to this browser tab and are never uploaded.',
+        mirror.diagnosis_line || 'Your friction patterns stay on your Mac and are never uploaded.',
       );
-      const steeringLine = [
-        safeHtml(mirror.style_label || 'Iterative builder steering'),
-        maxParallel != null ? `<strong>${safeHtml(maxParallel)}x</strong> parallel` : '',
+      const steeringParts = [
+        mirror.style_label ? `<strong>${safeHtml(mirror.style_label)}</strong>` : 'Steady builder',
+        maxParallel != null ? safeHtml(mirrorParallelLabel(maxParallel)) : '',
       ].filter(Boolean).join(' &middot; ');
-      const peakWindow = safeHtml(mirror.peak_window || (ps.chronotype ? `${ps.chronotype} peak` : 'flexible peak'));
-      const dangerWindow = safeHtml(mirror.danger_window || 'late-session fatigue cliff');
       const crafts = Array.isArray(insights.craftDomains) ? insights.craftDomains : [];
       const erasCount = Array.isArray(insights.eras2026) ? insights.eras2026.length : 0;
+
+      const heroStatsHtml = (finishPct != null || recoveryPct != null) ? `
+        <div class="pm-hero-row">
+          ${finishPct != null ? `
+            <div class="pm-stat-card">
+              <div class="pm-stat-num">${safeHtml(finishPct)}%</div>
+              <div class="pm-stat-label">${safeHtml(finishPct)}% Finish Rate</div>
+              <div class="pm-stat-note">${safeHtml(mirrorFinishTakeaway(finishPct))}</div>
+            </div>
+          ` : ''}
+          ${recoveryPct != null ? `
+            <div class="pm-stat-card">
+              <div class="pm-stat-num">${safeHtml(recoveryPct)}%</div>
+              <div class="pm-stat-label">${safeHtml(recoveryPct)}% Bounce-Back</div>
+              <div class="pm-stat-note">${safeHtml(mirrorRecoveryTakeaway(recoveryPct))}</div>
+            </div>
+          ` : ''}
+        </div>
+      ` : `
+        <div class="private-mirror-item">
+          <div class="private-mirror-kicker">How You Actually Work</div>
+          <div class="private-mirror-val">Session insights computed locally on your Mac</div>
+        </div>
+      `;
 
       const mirrorHtml = `
         <details class="private-mirror-panel anim d3" id="private-mirror-panel" open>
           <summary class="private-mirror-summary">
-            <span>Private Mirror (Local Only &mdash; Never Uploaded)</span>
+            <span>&#128274; For Your Eyes Only &middot; Stays on Your Mac</span>
             <span class="private-mirror-badge">LOCAL ONLY</span>
           </summary>
           <div class="private-mirror-grid">
+            ${heroStatsHtml}
             <div class="private-mirror-item">
-              <div class="private-mirror-kicker">Closing &amp; Recovery Physics</div>
-              <div class="private-mirror-val">${closingLine}</div>
+              <div class="private-mirror-kicker">Prime Flow</div>
+              <div class="private-mirror-val">${primeFlowHtml}</div>
             </div>
             <div class="private-mirror-item">
-              <div class="private-mirror-kicker">Shadow Friction Diagnosis</div>
+              <div class="private-mirror-kicker">Where sessions stall</div>
               <div class="private-mirror-val">${diagnosisLine}</div>
             </div>
             <div class="private-mirror-item">
-              <div class="private-mirror-kicker">Editorial Steering Style &amp; Concurrency</div>
-              <div class="private-mirror-val">${steeringLine}</div>
-            </div>
-            <div class="private-mirror-item">
-              <div class="private-mirror-kicker">Circadian Peak vs. Fatigue Cliff</div>
-              <div class="private-mirror-val"><strong>${peakWindow}</strong> vs <strong>${dangerWindow}</strong></div>
+              <div class="private-mirror-kicker">How you steer Claude</div>
+              <div class="private-mirror-val">${steeringParts}</div>
             </div>
           </div>
         </details>`;
@@ -1677,20 +1885,20 @@
       const disclosureHtml = `
         <div class="selective-disclosure-panel anim d4" id="selective-disclosure-controls">
           <div class="sd-head">
-            <div class="sd-title">Selective Disclosure (Choose What Publishes)</div>
+            <div class="sd-title">Choose What Shows on Your Card</div>
           </div>
-          <div class="sd-note">Choose which derived layers publish when creating a share link or claiming your profile. Private Mirror never uploads.</div>
+          <div class="sd-note">Pick what appears if you create a share link or save your profile. Private insights never leave your Mac.</div>
           <label class="sd-toggle">
+            <span class="sd-toggle-text">Show my 2026 evolution${erasCount ? ` <em>(${erasCount} months)</em>` : ''}</span>
             <input type="checkbox" id="sd-publish-eras" data-sd-toggle="eras" checked>
-            <span>Publish 2026 Monthly Eras${erasCount ? ` <em>(${erasCount})</em>` : ''}</span>
           </label>
           <label class="sd-toggle">
+            <span class="sd-toggle-text">Show my finish rate</span>
             <input type="checkbox" id="sd-publish-physics" data-sd-toggle="physics" checked>
-            <span>Publish Behavioral Physics (finish &amp; recovery %)</span>
           </label>
           ${crafts.length ? `
             <div class="sd-craft-group">
-              <div class="sd-craft-heading">Detected Craft Domains</div>
+              <div class="sd-craft-heading">What You Build Best</div>
               <div class="sd-craft-pills">
                 ${crafts.map((domain) => {
                   const def = CRAFT_DOMAIN_LABELS[domain.id] || { label: domain.id, short: domain.id };
@@ -2081,17 +2289,25 @@
           ];
       const tweetText = tweetVariants[Math.floor(Math.random() * tweetVariants.length)];
 
+      const attestTitle = insights.attestation
+        ? `Signed locally with ${insights.attestation.alg} (${insights.attestation.key_fingerprint})`
+        : 'Computed directly from your Claude Code sessions';
+      const verifiedChipHtml = insights.attestation || options.localPreview
+        ? `<div class="card-verified-chip" title="${safeHtml(attestTitle)}">&#10003; Verified from Claude Code</div>`
+        : '';
+      const pairCtaLabel = comparisonIntent() ? 'See Our Pairing &rarr;' : 'See How Friends Pair With Me &rarr;';
+
       slides.push(`
-        <div class="slide" data-slide="6" data-archetype="${archetype}" style="background:radial-gradient(ellipse at 50% 50%,rgba(107,143,255,0.1),rgba(167,139,250,0.05) 50%,transparent 80%)">
-          <div class="archetype-card anim d1" id="archetype-card" style="--card-gradient:${a.borderGradient}">
+        <div class="slide" data-slide="6" data-archetype="${archetype}" style="--arch-color:${a.color};--arch-accent:${a.accent};--arch-glow:${a.color}38;background:radial-gradient(ellipse at 50% 35%,${a.color}24,${a.accent}12 48%,transparent 78%)">
+          <div class="archetype-card anim d1" id="archetype-card" style="--card-gradient:${a.borderGradient};--arch-color:${a.color};--arch-accent:${a.accent};--arch-glow:${a.color}38">
             <style>.archetype-card::before{background:${a.borderGradient}}</style>
             <div class="shimmer-overlay"></div>
-            <div class="card-label">your vibecoding personality</div>
-            <div class="archetype-glyph" style="color:${a.color};box-shadow:0 0 34px ${a.color}24">${a.glyph || 'VS'}</div>
+            <div class="card-label">your builder style</div>
+            <div class="archetype-glyph" style="color:${a.color};box-shadow:0 0 36px ${a.color}36;border-color:${a.color}44">${a.glyph || 'VS'}</div>
             <div class="archetype-name" style="background:${a.gradient};-webkit-background-clip:text;background-clip:text">${a.name}</div>
             ${getSubArchetype(scores, archetype)}<div class="archetype-tagline">"${a.tagline}"</div>
-            ${rarity ? `<div style="font-family:var(--mono);font-size:11px;color:${ARCHETYPES[archetype].gradient.match(/#[0-9a-fA-F]{6}/)?.[0] || 'var(--accent)'};margin-bottom:16px;padding:4px 14px;border:1px solid rgba(107,143,255,0.2);border-radius:20px;display:inline-block">${rarity}% of the vibestats sample are ${ARCHETYPES[archetype].name.replace('THE ', '')}s</div>` : ''}
-            ${signature ? `<div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin:${rarity ? '-8px' : '0'} 0 16px">1 of 56 Claude Code signature combos</div>` : ''}
+            ${verifiedChipHtml}
+            ${rarity ? `<div style="font-family:var(--mono);font-size:11px;color:${a.color};margin-bottom:14px;padding:4px 14px;border:1px solid ${a.color}40;background:${a.color}12;border-radius:20px;display:inline-block">${rarity}% of builders are ${ARCHETYPES[archetype].name.replace('THE ', '')}s</div>` : ''}
             <div class="card-stats">
               <div class="card-stat">
                 <div class="card-stat-val">${fmt(insights.sessions)}</div>
@@ -2114,24 +2330,24 @@
             <div class="card-period">${insights.days} days &middot; ${insights.dateRange}</div>
             ${buildScoreBreakdown(scores, archetype)}
             ${buildDnaBarcode(scores)}<div class="card-brand">vibestats.io</div>
-            ${communityTotal ? `<div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-top:6px;letter-spacing:0.05em">sample of ${communityTotal.toLocaleString()} &middot; early launch data</div>` : ''}
+            ${communityTotal ? `<div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-top:6px;letter-spacing:0.05em">${communityTotal.toLocaleString()} builders mapped</div>` : ''}
           </div>
-          <div class="share-row anim d3">
+          <div class="share-row anim d3" style="--arch-color:${a.color};--arch-accent:${a.accent};--arch-glow:${a.color}55">
+            <a class="share-btn share-btn-pair-cta" href="${compareHref}" style="text-decoration:none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              ${pairCtaLabel}
+            </a>
+            <button class="share-btn share-btn-save" onclick="saveCard(this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Copy card image
+            </button>
             <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareClickUrl)}" target="_blank" rel="noopener">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              Share
+              Post to X
             </a>
-            <button class="share-btn share-btn-save" onclick="saveCard()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-              Save card
-            </button>
             <button class="share-btn share-btn-copy" onclick="copyShareLink(this, '${shareClickUrl}')">
               Copy link
             </button>
-            <a class="share-btn share-btn-copy" href="${compareHref}" style="text-decoration:none">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Compare
-            </a>
             <button class="share-btn share-btn-restart" onclick="location.reload()">
               Try again
             </button>
@@ -2156,6 +2372,16 @@
       slidesEl.innerHTML = slideHTML.join('');
       totalSlides = slideHTML.length;
       currentSlide = 0;
+
+      // Sync archetype aura variables onto #wrapped-page so progress bar and chrome match
+      const wrappedPage = document.getElementById('wrapped-page');
+      const finalArchSlide = slidesEl.querySelector('.slide[data-archetype]');
+      const finalArch = finalArchSlide ? ARCHETYPES[finalArchSlide.dataset.archetype] : null;
+      if (wrappedPage && finalArch) {
+        wrappedPage.style.setProperty('--arch-color', finalArch.color || '#6B8FFF');
+        wrappedPage.style.setProperty('--arch-accent', finalArch.accent || '#22d3ee');
+        wrappedPage.style.setProperty('--arch-glow', `${finalArch.color || '#6B8FFF'}38`);
+      }
 
       // Build progress bar
       const progress = document.getElementById('progress');
@@ -3544,37 +3770,55 @@
     }
 
     // ========================================
-    // SAVE CARD AS IMAGE
+    // SAVE / COPY CARD AS IMAGE
     // ========================================
-    async function saveCard() {
+    async function saveCard(btnEl) {
       const card = document.getElementById('archetype-card');
       if (!card || typeof html2canvas === 'undefined') {
-        // Fallback: screenshot instruction
         alert('Take a screenshot to save your card!');
         return;
       }
+      const btn = btnEl || document.querySelector('.share-btn-save');
+      const idleHtml = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Copy card image';
       try {
-        const btn = event.target.closest('.share-btn-save');
-        if (btn) { btn.textContent = 'Saving...'; btn.disabled = true; }
+        if (btn) { btn.textContent = 'Rendering...'; btn.disabled = true; }
         const canvas = await html2canvas(card, {
           backgroundColor: '#06060a',
           scale: 2,
           useCORS: true,
           logging: false,
         });
-        const link = document.createElement('a');
-        link.download = 'vibestats-card.png';
-        link.href = canvas.toDataURL('image/png');
-        link.click();
+        let copiedToClipboard = false;
+        if (navigator.clipboard && typeof window.ClipboardItem !== 'undefined') {
+          try {
+            const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+            if (blob) {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              copiedToClipboard = true;
+            }
+          } catch {
+            copiedToClipboard = false;
+          }
+        }
+        if (!copiedToClipboard) {
+          const link = document.createElement('a');
+          link.download = 'vibestats-card.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }
         if (btn) {
-          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Saved!';
+          btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> ${copiedToClipboard ? 'Copied image!' : 'Saved PNG!'}`;
           setTimeout(() => {
-            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Save card';
+            btn.innerHTML = idleHtml;
             btn.disabled = false;
-          }, 3000);
+          }, 2600);
         }
       } catch (err) {
         console.error('Save failed:', err);
+        if (btn) {
+          btn.innerHTML = idleHtml;
+          btn.disabled = false;
+        }
         alert('Take a screenshot to save your card!');
       }
     }
@@ -3725,6 +3969,20 @@
       return val.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
     }
 
+    function extractMirrorWindow(val) {
+      if (!val) return { label: '', landRatePct: null };
+      if (typeof val === 'string') return { label: cleanMirrorString(val, 80), landRatePct: null };
+      if (typeof val === 'object') {
+        const label = cleanMirrorString(val.label || val.id || '', 80);
+        const rateRaw = val.land_rate_pct;
+        const landRatePct = rateRaw != null && Number.isFinite(Number(rateRaw))
+          ? Math.min(100, Math.max(0, Math.round(Number(rateRaw))))
+          : null;
+        return { label, landRatePct };
+      }
+      return { label: '', landRatePct: null };
+    }
+
     function boundedLocalMirror(input, fallbackPhysics = null) {
       if (!input || typeof input !== 'object') {
         if (!fallbackPhysics) return null;
@@ -3732,7 +3990,7 @@
           ...(fallbackPhysics.finish_rate_pct != null ? { finish_rate_pct: fallbackPhysics.finish_rate_pct } : {}),
           ...(fallbackPhysics.recovery_rate_pct != null ? { recovery_rate_pct: fallbackPhysics.recovery_rate_pct } : {}),
           ...(fallbackPhysics.parallel_peak != null ? { max_parallel_sessions: fallbackPhysics.parallel_peak } : {}),
-          ...(fallbackPhysics.chronotype ? { peak_window: `${fallbackPhysics.chronotype} peak` } : {}),
+          ...(fallbackPhysics.chronotype ? { chronotype: fallbackPhysics.chronotype } : {}),
         };
       }
       const out = {};
@@ -3750,7 +4008,7 @@
       );
       if (diag) out.diagnosis_line = diag;
       const style = cleanMirrorString(
-        input.style_label ?? input.steering?.style_label ?? input.editorial_style?.style_label ?? '',
+        input.style_label ?? input.editorial_taste?.style_label ?? input.steering?.style_label ?? input.editorial_style?.style_label ?? '',
         100,
       );
       if (style) out.style_label = style;
@@ -3761,16 +4019,23 @@
       if (parRaw != null && Number.isFinite(Number(parRaw))) {
         out.max_parallel_sessions = Math.min(64, Math.max(1, Math.round(Number(parRaw))));
       }
-      const peak = cleanMirrorString(
-        input.peak_window ?? input.circadian?.peak_window ?? (fallbackPhysics?.chronotype ? `${fallbackPhysics.chronotype} peak` : ''),
-        80,
+      const chrono = cleanMirrorString(
+        input.chronotype ?? input.circadian_cliff?.chronotype ?? input.circadian?.chronotype ?? fallbackPhysics?.chronotype ?? '',
+        24,
+      ).toLowerCase();
+      if (['night', 'morning', 'afternoon', 'evening', 'flexible'].includes(chrono)) {
+        out.chronotype = chrono;
+      }
+      const peakWin = extractMirrorWindow(
+        input.peak_window ?? input.circadian_cliff?.peak_window ?? input.circadian?.peak_window ?? '',
       );
-      if (peak) out.peak_window = peak;
-      const danger = cleanMirrorString(
-        input.danger_window ?? input.circadian?.danger_window ?? input.fatigue_cliff?.danger_window ?? '',
-        80,
+      if (peakWin.label) out.peak_window = peakWin.label;
+      if (peakWin.landRatePct != null) out.peak_land_rate_pct = peakWin.landRatePct;
+      const dangerWin = extractMirrorWindow(
+        input.danger_window ?? input.circadian_cliff?.danger_window ?? input.circadian?.danger_window ?? input.fatigue_cliff?.danger_window ?? '',
       );
-      if (danger) out.danger_window = danger;
+      if (dangerWin.label) out.danger_window = dangerWin.label;
+      if (dangerWin.landRatePct != null) out.danger_land_rate_pct = dangerWin.landRatePct;
       return Object.keys(out).length ? out : null;
     }
 

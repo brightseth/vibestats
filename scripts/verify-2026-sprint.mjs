@@ -590,7 +590,7 @@ async function runGateC() {
     assert.ok(!flatBrief.includes(forbidden), `Gate C: malicious prose "${forbidden}" must be stripped from /api/needs`);
   }
   assert.match(cleanedBrief.summary, /^Seeking a Shipper \(sprint contractor\) with verified /);
-  assert.match(cleanedBrief.trial_build_prompt, /^45-min paid-sprint scoping & verification build:/);
+  assert.match(cleanedBrief.trial_build_prompt, /^45-min sprint test build:/);
 
   // 4. Reject invalid enums with statusCode 400 (unit + HTTP handler)
   const invalidPayloads = [
@@ -1263,11 +1263,33 @@ async function runGateE() {
 
         const bodyText = await page.evaluate(() => document.body.textContent || '');
         assert.ok(bodyText.includes('[AGENT]'), `${vp.name}: u.html renders [AGENT] badge`);
-        assert.ok(bodyText.includes('Ed25519 Attested'), `${vp.name}: u.html renders Ed25519 Attested pill`);
-        assert.ok(bodyText.includes('2026 Build Eras') && bodyText.includes('2026-11'), `${vp.name}: u.html renders 2026 Build Eras`);
-        assert.ok(bodyText.includes('Verified Craft Domains') && bodyText.includes('Agent Orchestration'), `${vp.name}: u.html renders Verified Craft Domains`);
+        assert.ok(bodyText.includes('Verified from Claude Code'), `${vp.name}: u.html renders Verified from Claude Code pill`);
+        assert.ok(bodyText.includes('2026 Evolution') && bodyText.includes('2026-11'), `${vp.name}: u.html renders 2026 Evolution`);
+        assert.ok(bodyText.includes('What They Build Best') && bodyText.includes('AI Agents & Swarms'), `${vp.name}: u.html renders What They Build Best`);
         assert.ok(bodyText.includes('86%') && bodyText.includes('morning'), `${vp.name}: u.html renders Behavioral Physics`);
         assert.ok(!bodyText.includes(String(RAW_COUNT_CANARY)), `${vp.name}: u.html leaks 0 raw-count canary`);
+      });
+
+      // ----------------------------------------------------------------------
+      // 2b. u.html Owner README badge dynamic hydration (Orchestrator != Deep Diver)
+      // ----------------------------------------------------------------------
+      await withCleanPage('u.html owner dynamic README badge', async (page) => {
+        await page.route('**/api/me', (route) =>
+          route.fulfill({
+            status: 200,
+            contentType: 'application/json; charset=utf-8',
+            body: JSON.stringify({ user: { gh_handle: 'tester', avatar_url: '' } }),
+          }),
+        );
+        await page.goto(`${origin}/u.html?handle=tester`, { waitUntil: 'networkidle' });
+        await page.waitForSelector('#readme-panel.visible img', { state: 'attached', timeout: 6_000 });
+
+        const imgSrc = await page.getAttribute('#readme-panel.visible img', 'src');
+        assert.ok(imgSrc && imgSrc.startsWith('data:image/svg+xml;charset=utf-8,'), `${vp.name}: README badge preview uses dynamic inline SVG data URI`);
+        const decodedSvg = decodeURIComponent(imgSrc.slice('data:image/svg+xml;charset=utf-8,'.length));
+        assert.ok(decodedSvg.includes('@tester'), `${vp.name}: dynamic README badge SVG includes @tester`);
+        assert.ok(decodedSvg.includes('ORCHESTRATOR') && decodedSvg.includes('91%'), `${vp.name}: dynamic README badge SVG hydrates Orchestrator 91%`);
+        assert.ok(!/deep\s*diver/i.test(decodedSvg), `${vp.name}: dynamic README badge SVG does not show stale Deep Diver`);
       });
 
       // ----------------------------------------------------------------------
@@ -1279,7 +1301,7 @@ async function runGateE() {
         await page.waitForFunction(
           () => {
             const slot = document.getElementById('complement-matches-slot');
-            return slot && slot.hidden === false && slot.textContent.includes('Live 2027 Complement Matches');
+            return slot && slot.hidden === false && slot.textContent.includes('Open Builds Looking for Your Style');
           },
           { timeout: 6_000 },
         );
@@ -1287,11 +1309,11 @@ async function runGateE() {
         const fullText = await page.evaluate(() => document.body.textContent || '');
         const fullHtml = await page.content();
 
-        assert.ok(fullText.includes('2026 build arc'), `${vp.name}: wrapped renders 2026 Build Arc slide`);
-        assert.ok(fullText.includes('closing & recovery physics'), `${vp.name}: wrapped renders Closing & Recovery Physics slide`);
-        assert.ok(fullText.includes('verified craft domains') && fullText.includes('Agent Orchestration'), `${vp.name}: wrapped renders Craft Domains slide`);
-        assert.ok(fullText.includes('Copy Wordle Receipt'), `${vp.name}: wrapped renders Wordle receipt button`);
-        assert.ok(fullText.includes('Live 2027 Complement Matches'), `${vp.name}: wrapped renders Live Complement Matches from /api/needs`);
+        assert.ok(fullText.includes('your 2026 evolution'), `${vp.name}: wrapped renders 2026 Evolution slide`);
+        assert.ok(fullText.includes('how you actually work'), `${vp.name}: wrapped renders How You Actually Work slide`);
+        assert.ok(fullText.includes('what you build best') && fullText.includes('Multi-Agent Systems'), `${vp.name}: wrapped renders What You Build Best slide`);
+        assert.ok(fullText.includes('Copy Wordle Bars'), `${vp.name}: wrapped renders Wordle bars button`);
+        assert.ok(fullText.includes('Open Builds Looking for Your Style'), `${vp.name}: wrapped renders Open Builds from /api/needs`);
 
         const receiptAttr = await page.getAttribute('#copy-wordle-receipt', 'data-wordle-receipt');
         assert.match(receiptAttr || '', /^vibestats 2026 · .+ \[[▁▂▃▄▅▆▇█]{7}\]$/, `${vp.name}: Wordle sparkline format valid`);
@@ -1320,18 +1342,18 @@ async function runGateE() {
         assert.ok(goalsText.includes('Co-founder'), `${vp.name}: match.html renders Co-founder pill`);
 
         const craftsText = await page.locator('#crafts').textContent();
-        assert.ok(craftsText.includes('Verification') && craftsText.includes('Multi-Agent'), `${vp.name}: match.html renders Craft filter pills`);
+        assert.ok(craftsText.includes('Testing & QA') && craftsText.includes('AI Agents'), `${vp.name}: match.html renders Craft filter pills`);
 
         const agentToggleText = await page.locator('.agent-toggle').textContent();
-        assert.ok(agentToggleText.includes('Include [AGENT] profiles'), `${vp.name}: match.html renders Include [AGENT] profiles toggle`);
+        assert.ok(agentToggleText.includes('Include AI Agents'), `${vp.name}: match.html renders Include AI Agents toggle`);
 
         const diagnoseText = await page.locator('#diagnose-panel').textContent();
-        assert.ok(diagnoseText.includes('Diagnose My Missing Half'), `${vp.name}: match.html renders Diagnose Missing Half panel`);
+        assert.ok(diagnoseText.includes("Post What You're Building Next"), `${vp.name}: match.html renders Post What You're Building Next panel`);
 
         const briefsText = await page.locator('#briefs-list').textContent();
-        assert.ok(briefsText.includes('@seeker-one') && briefsText.includes('45-Min Trial Build Brief'), `${vp.name}: match.html renders Live Complement Briefs`);
+        assert.ok(briefsText.includes('@seeker-one') && briefsText.includes('Try a 45-Min Build Together'), `${vp.name}: match.html renders Live Open Build Notes`);
 
-        // Toggle "Include [AGENT] profiles" and verify [AGENT] candidate renders cleanly
+        // Toggle "Include AI Agents" and verify [AGENT] candidate renders cleanly
         await page.locator('#include-agents').check();
         await page.waitForFunction(
           () => document.getElementById('list')?.textContent?.includes('@autonomous-bot'),
@@ -1342,7 +1364,7 @@ async function runGateE() {
       // ----------------------------------------------------------------------
       // 5. compare-template.html?a=orchestrator&b=shipper&mode=sprint-contractor&crafts=testing-and-verification
       // ----------------------------------------------------------------------
-      await withCleanPage('compare-template.html 45-Minute Trial Build Brief', async (page) => {
+      await withCleanPage('compare-template.html Try a 45-Min Build Together', async (page) => {
         await page.goto(
           `${origin}/compare-template.html?a=orchestrator&b=shipper&mode=sprint-contractor&crafts=testing-and-verification`,
           { waitUntil: 'networkidle' },
@@ -1350,10 +1372,10 @@ async function runGateE() {
         await page.waitForSelector('#trial-brief-card.visible', { state: 'visible', timeout: 6_000 });
 
         const briefCardText = await page.locator('#trial-brief-card').textContent();
-        assert.ok(briefCardText.includes('45-Minute Trial Build Brief'), `${vp.name}: compare-template.html renders 45-Minute Trial Build Brief callout`);
-        assert.ok(briefCardText.includes('Sprint contractor'), `${vp.name}: compare-template.html renders mode pill`);
-        assert.ok(briefCardText.includes('Verification'), `${vp.name}: compare-template.html renders craft pill`);
-        assert.ok(briefCardText.includes('testing & verification'), `${vp.name}: compare-template.html renders deterministic 45-min prompt`);
+        assert.ok(briefCardText.includes('Try a 45-Min Build Together'), `${vp.name}: compare-template.html renders Try a 45-Min Build Together callout`);
+        assert.ok(briefCardText.includes('1–2 wk Sprint'), `${vp.name}: compare-template.html renders mode pill`);
+        assert.ok(briefCardText.includes('Testing & QA'), `${vp.name}: compare-template.html renders craft pill`);
+        assert.ok(briefCardText.includes('45-min sprint test build') && briefCardText.includes('Testing & QA'), `${vp.name}: compare-template.html renders deterministic 45-min prompt`);
       });
 
       await context.close();

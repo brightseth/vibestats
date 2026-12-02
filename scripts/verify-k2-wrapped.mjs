@@ -3,12 +3,38 @@
 // without a handle; VISITOR MODE MUST NOT leak raw counts (the API omits them — this
 // asserts the page can't resurrect them). Run: node scripts/verify-k2-wrapped.mjs
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, extname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
-const PW_MODULE = process.env.PW_MODULE || '/Users/sethgoldstein/.npm/_npx/705bc6b22212b352/node_modules/playwright/index.js';
-const PW_CHROMIUM = process.env.PW_CHROMIUM || '/Users/sethgoldstein/Library/Caches/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-mac-arm64/chrome-headless-shell';
+const PW_CANDIDATES = [
+  process.env.PW_MODULE,
+  process.env.PW_CORE_PATH,
+  '/Users/sethgoldstein/.npm/_npx/705bc6b22212b352/node_modules/playwright/index.js',
+  '/tmp/pw-verify/node_modules/playwright-core/index.js',
+].filter(Boolean);
+
+const CHROME_CANDIDATES = [
+  process.env.PW_CHROMIUM,
+  process.env.CHROME_PATH,
+  '/Users/sethgoldstein/Library/Caches/ms-playwright/chromium_headless_shell-1223/chrome-headless-shell-mac-arm64/chrome-headless-shell',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+].filter(Boolean);
+
+async function loadChromium() {
+  for (const modPath of PW_CANDIDATES) {
+    if (existsSync(modPath)) {
+      const imported = await import(pathToFileURL(resolve(modPath)).href);
+      const pw = imported.default ?? imported;
+      if (pw?.chromium) return pw.chromium;
+    }
+  }
+  const imported = await import('playwright-core');
+  return (imported.default ?? imported).chromium;
+}
+
+const PW_CHROMIUM = CHROME_CANDIDATES.find((p) => existsSync(p));
 const PORT = 3042;
 const ROOT = process.cwd();
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css' };
@@ -19,7 +45,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((r) => server.listen(PORT, r));
 
-const { chromium } = (await import(PW_MODULE)).default ?? await import(PW_MODULE);
+const chromium = await loadChromium();
 const browser = await chromium.launch({ executablePath: PW_CHROMIUM });
 const KEYS = ['orchestrator', 'shipper', 'architect', 'debugger', 'polyglot', 'sprinter', 'deepdiver', 'builder'];
 const archJs = 'window.VIBESTATS_ARCHETYPES=' + JSON.stringify(Object.fromEntries(KEYS.map((k) => [k, { name: 'THE ' + k.toUpperCase(), tagline: 'tag', glyph: '>>', color: '#6B8FFF' }]))) + ';';
