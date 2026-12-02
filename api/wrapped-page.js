@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { archetypeMap } from '../lib/archetype-identity.js';
+import { decorateCraftDomains } from '../lib/craft-domains.js';
+import { sanitizeEras2026 } from '../lib/insights-derived.js';
 import { profileShareCacheControl, sendPrivateMethodNotAllowed } from './_lib/cache.js';
 import { sql } from './_lib/db.js';
 import { metricVisibility } from './_lib/public-profile.js';
@@ -60,21 +62,26 @@ export default async function handler(req, res) {
     if (!user || user.privacy === 'private') {
       return sendHtml(res, WRAPPED_HTML, 'private, no-store');
     }
-    const uploads = await sql()`
-      select archetype, scores, metrics, raw_meta, uploaded_at
-      from uploads where user_id = ${user.id}
-      order by uploaded_at desc limit 1
-    `;
+    const [uploads, settingsRows] = await Promise.all([
+      sql()`
+        select archetype, scores, metrics, raw_meta, uploaded_at
+        from uploads where user_id = ${user.id}
+        order by uploaded_at desc limit 1
+      `,
+      sql()`
+        select show_raw_counts, show_languages from profile_settings where user_id = ${user.id} limit 1
+      `,
+    ]);
     const latest = uploads[0];
     if (!latest?.archetype || !ARCHETYPES[latest.archetype]) {
       return sendHtml(res, WRAPPED_HTML, 'private, no-store');
     }
-    const settingsRows = await sql()`
-      select show_raw_counts, show_languages from profile_settings where user_id = ${user.id} limit 1
-    `;
     const visibility = metricVisibility(settingsRows[0] || {}, { isOwner: false });
     const signature = signatureFromUpload(latest);
     const arch = ARCHETYPES[latest.archetype];
+    const isAgent = latest.raw_meta?.subject_type === 'agent';
+    const eras = sanitizeEras2026(latest.metrics?.eras_2026);
+    const crafts = decorateCraftDomains(latest.metrics?.craft_domains);
 
     const imageParams = new URLSearchParams({ a: latest.archetype, n: `@${user.gh_handle}` });
     if (signature?.label) imageParams.set('sig', signature.label);
@@ -84,10 +91,16 @@ export default async function handler(req, res) {
       imageParams.set(`m${index + 1}l`, String(moment.label || ''));
     });
 
+    const eraLine = eras?.length >= 2
+      ? `${ARCHETYPES[eras[0].archetype]?.short || eras[0].archetype} -> ${ARCHETYPES[eras[eras.length - 1].archetype]?.short || eras[eras.length - 1].archetype} in 2026. `
+      : '';
+    const craftLine = crafts.length
+      ? `Verified craft: ${crafts.slice(0, 2).map((c) => c.short).join(', ')}. `
+      : '';
     const momentLine = moments.length ? `${moments.map((m) => m.value).join(' · ')}. ` : '';
     const html = injectWrappedMeta(WRAPPED_HTML, {
-      title: `@${user.gh_handle}'s vibestats wrapped`,
-      description: `${signature?.label || arch.short}. ${momentLine}See how you'd pair: pick your type, instant chemistry, no signup. Raw /insights stays local.`,
+      title: `@${user.gh_handle}${isAgent ? ' [AGENT]' : ''}'s vibestats wrapped`,
+      description: `${signature?.label || arch.short}. ${eraLine}${craftLine}${momentLine}See how you'd pair: pick your type, instant chemistry, no signup. Raw /insights stays local.`,
       url: `https://vibestats.io/wrapped?handle=${encodeURIComponent(user.gh_handle)}`,
       image: `https://vibestats.io/api/og?${imageParams.toString()}`,
     });

@@ -655,6 +655,168 @@
       background: transparent; border: 1px solid var(--border); color: var(--text-dim);
     }
     .share-btn-restart:hover { border-color: var(--text-muted); color: var(--text-muted); }
+    .slide[data-archetype] {
+      overflow-y: auto;
+      justify-content: flex-start;
+      padding-top: 76px;
+      padding-bottom: 92px;
+      cursor: default;
+    }
+    .slide[data-archetype] > .archetype-card { margin-top: auto; }
+    .slide[data-archetype] > :last-child { margin-bottom: auto; }
+
+    .private-mirror-panel {
+      width: min(480px, 88vw);
+      margin-top: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(245,158,11,0.32);
+      background: linear-gradient(145deg, rgba(245,158,11,0.08), rgba(13,13,20,0.92));
+      padding: 12px 14px;
+      text-align: left;
+    }
+    .private-mirror-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      list-style: none;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #fcd34d;
+    }
+    .private-mirror-summary::-webkit-details-marker { display: none; }
+    .private-mirror-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(245,158,11,0.4);
+      background: rgba(245,158,11,0.14);
+      color: #fde68a;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+    }
+    .private-mirror-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .private-mirror-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(6,6,10,0.55);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .private-mirror-kicker {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+    .private-mirror-val {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .private-mirror-val strong { color: #fff; font-family: var(--mono); }
+
+    .selective-disclosure-panel {
+      width: min(480px, 88vw);
+      margin-top: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(107,143,255,0.28);
+      background: rgba(13,13,20,0.88);
+      padding: 12px 14px;
+      text-align: left;
+      display: grid;
+      gap: 9px;
+    }
+    .sd-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sd-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #c8d5ff;
+    }
+    .sd-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+    .sd-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .sd-toggle input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+    .sd-toggle em {
+      font-style: normal;
+      color: var(--text-dim);
+      font-size: 10px;
+    }
+    .sd-craft-group {
+      padding-top: 6px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      gap: 7px;
+    }
+    .sd-craft-heading {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+    }
+    .sd-craft-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sd-craft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(167,139,250,0.3);
+      background: rgba(167,139,250,0.08);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #e9d5ff;
+      cursor: pointer;
+    }
+    .sd-craft-pill input[type="checkbox"] {
+      accent-color: var(--purple);
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+    }
+    .sd-craft-pill strong {
+      color: #fff;
+      font-size: 10px;
+    }
+
     .profile-save-status {
       display: none;
       width: 100%;
@@ -1026,6 +1188,7 @@
   </div>
 
   <script src="/lib/html2canvas.min.js"></script>
+  <script src="/lib/scoring-core.js"></script>
   <script src="/lib/compat.js"></script>
   <script src="/api/archetype-identity"></script>
   <script>
@@ -1249,117 +1412,44 @@
       }
     }
 
-    // Non-code languages (don't count toward polyglot archetype)
-    const NON_CODE_LANGS = new Set(['markdown', 'json', 'toml', 'yaml', 'yml', 'xml', 'csv', 'txt', 'ini', 'conf', 'env']);
+    // Non-code languages (shared with universal VibeScoring core)
+    const NON_CODE_LANGS = (window.VibeScoring && window.VibeScoring.NON_CODE_LANGS)
+      || new Set(['markdown', 'md', 'json', 'toml', 'yaml', 'yml', 'xml', 'csv', 'txt', 'ini', 'conf', 'env']);
     const TOOL_USAGE_KEY = ['tool', 'usage'].join('_');
     const LANGUAGE_USAGE_KEY = ['language', 'usage'].join('_');
 
+    const CRAFT_DOMAIN_LABELS = {
+      'agent-orchestration': { label: 'Agent Orchestration', short: 'Multi-Agent' },
+      'mcp-and-tooling': { label: 'MCP & Dev Tooling', short: 'MCP / CLI' },
+      'realtime-voice-media': { label: 'Realtime Voice & Media', short: 'Voice / Media' },
+      'frontend-ui-craft': { label: 'Frontend & UI Craft', short: 'Frontend / UI' },
+      'backend-apis-data': { label: 'Backend APIs & Data', short: 'APIs / SQL' },
+      'systems-and-infra': { label: 'Systems & Infra', short: 'Systems / Ops' },
+      'mobile-and-desktop': { label: 'Mobile & Native Apps', short: 'iOS / Native' },
+      'ai-evals-and-ml': { label: 'AI Evals & ML', short: 'Evals / ML' },
+      'protocols-and-crypto': { label: 'Protocols & Cryptography', short: 'Protocols / Crypto' },
+      'testing-and-verification': { label: 'Testing & Verification', short: 'Verification' },
+      'security-and-privacy': { label: 'Security & Privacy', short: 'Privacy / Auth' },
+      'zero-to-one-shipping': { label: '0-to-1 Product Shipping', short: '0-to-1 Ship' },
+      'architecture-and-refactoring': { label: 'Architecture & Refactoring', short: 'Architecture' },
+      'growth-and-viral-loops': { label: 'Growth & Social Loops', short: 'Viral Loops' },
+    };
+
     function scoreArchetypes(data) {
-      const m = data.metrics || {};
-      const tools = m[TOOL_USAGE_KEY] || {};
-      const allLangs = Object.keys(m[LANGUAGE_USAGE_KEY] || {});
-      const langs = allLangs.filter(l => !NON_CODE_LANGS.has(l.toLowerCase()));
-      const totalTools = Object.values(tools).reduce((s, v) => s + v, 0) || 1;
-      const sessions = m.total_sessions || 1;
-      const messages = m.total_messages || 0;
-      const commits = m.commits || 0;
-      const days = parseDays(data);
-
-      const msgsPerSession = messages / sessions;
-      const commitsPerSession = commits / sessions;
-      const sessionsPerDay = sessions / Math.max(days, 1);
-      const bashRate = (tools.bash || 0) / totalTools;
-      const readRate = (tools.read || 0) / totalTools;
-      const editRate = (tools.edit || 0) / totalTools;
-      const writeRate = (tools.write || 0) / totalTools;
-      const grepRate = (tools.grep || 0) / totalTools;
-      const bashEditRatio = (tools.bash || 0) / Math.max(tools.edit || 1, 1);
-      const readWriteRatio = (tools.read || 0) / Math.max((tools.write || 0) + (tools.edit || 0), 1);
-      const writeEditRate = ((tools.write || 0) + (tools.edit || 0)) / totalTools;
-      const mcRate = m.multi_clauding_rate || 0;
-      const frictionRate = (m.buggy_code_events || 0) / sessions;
-
-      // Raw signal strength per archetype (each 0–100, using sigmoid curves)
-      // Primary signal (50%) + secondary (30%) + tertiary/anti-correlation (20%)
-      const raw = {};
-
-      // ORCHESTRATOR: multi-clauding is THE differentiator
-      raw.orchestrator =
-        sig(mcRate, 0.15, 12) * 50 +
-        sig(bashEditRatio, 2.5, 1) * 30 +
-        sig(sessions, 400, 0.005) * 20;
-
-      // SHIPPER: commits per session is THE differentiator
-      raw.shipper =
-        sig(commitsPerSession, 1.0, 2.5) * 50 +
-        sig(commits / Math.max(days, 1), 8, 0.2) * 30 +
-        sig(writeRate, 0.06, 25) * 20;
-
-      // ARCHITECT: read:write ratio is THE differentiator
-      raw.architect =
-        sig(readWriteRatio, 2.5, 1.5) * 50 +
-        sig(readRate, 0.25, 8) * 30 +
-        sig(msgsPerSession, 10, 0.15) * 20;
-
-      // DEBUGGER: grep rate is THE differentiator
-      raw.debugger =
-        sig(grepRate, 0.05, 35) * 50 +
-        sig(frictionRate, 0.03, 40) * 30 +
-        sig(bashRate, 0.4, 5) * 20;
-
-      // POLYGLOT: language count is THE differentiator
-      raw.polyglot =
-        sig(langs.length, 5, 0.8) * 60 +
-        sig(langs.length, 3, 1.5) * 40;
-
-      // SPRINTER: many sessions/day + shorter sessions (anti-deep diver)
-      raw.sprinter =
-        sig(sessionsPerDay, 6, 0.4) * 50 +
-        sig(messages, 4000, 0.0004) * 25 +
-        (1 - sig(msgsPerSession, 12, 0.2)) * 25;
-
-      // DEEP DIVER: deep sessions + few sessions/day (anti-sprinter)
-      raw.deepdiver =
-        sig(msgsPerSession, 12, 0.25) * 50 +
-        (1 - sig(sessionsPerDay, 5, 0.4)) * 30 +
-        sig(msgsPerSession, 20, 0.15) * 20;
-
-      // BUILDER: high write+edit rate + low read:write (anti-architect)
-      raw.builder =
-        sig(writeEditRate, 0.2, 10) * 50 +
-        (1 - sig(readWriteRatio, 2.0, 1)) * 30 +
-        sig((tools.write || 0) + (tools.edit || 0), 1500, 0.001) * 20;
-
-      // Primary signal strengths for percentile (sigmoid output = 0-1)
-      const primarySignals = {
-        orchestrator: sig(mcRate, 0.15, 12),
-        shipper: sig(commitsPerSession, 1.0, 2.5),
-        architect: sig(readWriteRatio, 2.5, 1.5),
-        debugger: sig(grepRate, 0.05, 35),
-        polyglot: sig(langs.length, 5, 0.8),
-        sprinter: sig(sessionsPerDay, 6, 0.4),
-        deepdiver: sig(msgsPerSession, 12, 0.25),
-        builder: sig(writeEditRate, 0.2, 10),
+      if (window.VibeScoring && typeof window.VibeScoring.scoreArchetypes === 'function') {
+        return window.VibeScoring.scoreArchetypes(data);
+      }
+      return {
+        orchestrator: 0, shipper: 0, architect: 0, debugger: 0,
+        polyglot: 0, sprinter: 0, deepdiver: 0, builder: 92,
+        _percentiles: { builder: 10 },
       };
-
-      // Normalize: power-amplify differences so top archetype stands out
-      const maxRaw = Math.max(...Object.values(raw));
-      const scores = {};
-      for (const k of Object.keys(raw)) {
-        const ratio = maxRaw > 0 ? raw[k] / maxRaw : 0;
-        scores[k] = Math.round(Math.pow(ratio, 1.5) * 92);
-      }
-
-      // Attach percentile: top N% based on primary signal strength
-      scores._percentiles = {};
-      for (const k of Object.keys(primarySignals)) {
-        scores._percentiles[k] = Math.max(1, Math.round((1 - primarySignals[k]) * 100));
-      }
-
-      return scores;
     }
 
     function parseDays(data) {
+      if (window.VibeScoring && typeof window.VibeScoring.parseDays === 'function') {
+        return window.VibeScoring.parseDays(data);
+      }
       try {
         const range = (data.meta && data.meta.date_range) || '';
         const parts = range.split(' to ');
@@ -1369,7 +1459,6 @@
           return Math.max(1, Math.ceil((d2 - d1) / 86400000));
         }
       } catch(e) {}
-      // Fallback: estimate from session count
       return Math.max(1, Math.ceil((data.metrics?.total_sessions || 100) / 20));
     }
 
@@ -1516,7 +1605,107 @@
         isEmerging: sessions < 50,
         // Depth layer: carried from the CLI preview so browser claims keep "How you build".
         facetSignals: boundedLocalFacetSignals(m.facet_signals),
+        physicsSignals: boundedLocalPhysicsSignals(m.physics_signals || data.physics_signals),
+        craftDomains: boundedLocalCraftDomains(m.craft_domains || data.craft_domains),
+        eras2026: boundedLocalEras2026(m.eras_2026 || data.eras_2026),
+        localMirror: boundedLocalMirror(
+          data.local_mirror || m.local_mirror,
+          boundedLocalPhysicsSignals(m.physics_signals || data.physics_signals),
+        ),
+        hasTwoTier: Boolean(
+          data.local_mirror
+          || m.local_mirror
+          || m.physics_signals
+          || data.physics_signals
+          || (Array.isArray(m.craft_domains || data.craft_domains) && (m.craft_domains || data.craft_domains).length)
+          || (Array.isArray(m.eras_2026 || data.eras_2026) && (m.eras_2026 || data.eras_2026).length)
+        ),
+        subjectType: (data.raw_meta && data.raw_meta.subject_type === 'agent') ? 'agent' : 'human',
+        attestation: boundedLocalAttestation(data.raw_meta && data.raw_meta.attestation),
       };
+    }
+
+    function buildTwoTierPanelsHtml(insights, options = {}) {
+      if (!insights || !insights.hasTwoTier || options.demo) return '';
+      const mirror = insights.localMirror || {};
+      const ps = insights.physicsSignals || {};
+      const finishPct = mirror.finish_rate_pct != null ? mirror.finish_rate_pct : ps.finish_rate_pct;
+      const recoveryPct = mirror.recovery_rate_pct != null ? mirror.recovery_rate_pct : ps.recovery_rate_pct;
+      const maxParallel = mirror.max_parallel_sessions != null ? mirror.max_parallel_sessions : ps.parallel_peak;
+      const closingLine = [
+        finishPct != null ? `<strong>${safeHtml(finishPct)}%</strong> landed` : '',
+        recoveryPct != null ? `<strong>${safeHtml(recoveryPct)}%</strong> recovered from friction` : '',
+      ].filter(Boolean).join(' &middot; ') || 'Local session outcomes computed on device';
+      const diagnosisLine = safeHtml(
+        mirror.diagnosis_line || 'Friction patterns stay local to this browser tab and are never uploaded.',
+      );
+      const steeringLine = [
+        safeHtml(mirror.style_label || 'Iterative builder steering'),
+        maxParallel != null ? `<strong>${safeHtml(maxParallel)}x</strong> parallel` : '',
+      ].filter(Boolean).join(' &middot; ');
+      const peakWindow = safeHtml(mirror.peak_window || (ps.chronotype ? `${ps.chronotype} peak` : 'flexible peak'));
+      const dangerWindow = safeHtml(mirror.danger_window || 'late-session fatigue cliff');
+      const crafts = Array.isArray(insights.craftDomains) ? insights.craftDomains : [];
+      const erasCount = Array.isArray(insights.eras2026) ? insights.eras2026.length : 0;
+
+      const mirrorHtml = `
+        <details class="private-mirror-panel anim d3" id="private-mirror-panel" open>
+          <summary class="private-mirror-summary">
+            <span>Private Mirror (Local Only &mdash; Never Uploaded)</span>
+            <span class="private-mirror-badge">LOCAL ONLY</span>
+          </summary>
+          <div class="private-mirror-grid">
+            <div class="private-mirror-item">
+              <div class="private-mirror-kicker">Closing &amp; Recovery Physics</div>
+              <div class="private-mirror-val">${closingLine}</div>
+            </div>
+            <div class="private-mirror-item">
+              <div class="private-mirror-kicker">Shadow Friction Diagnosis</div>
+              <div class="private-mirror-val">${diagnosisLine}</div>
+            </div>
+            <div class="private-mirror-item">
+              <div class="private-mirror-kicker">Editorial Steering Style &amp; Concurrency</div>
+              <div class="private-mirror-val">${steeringLine}</div>
+            </div>
+            <div class="private-mirror-item">
+              <div class="private-mirror-kicker">Circadian Peak vs. Fatigue Cliff</div>
+              <div class="private-mirror-val"><strong>${peakWindow}</strong> vs <strong>${dangerWindow}</strong></div>
+            </div>
+          </div>
+        </details>`;
+
+      const disclosureHtml = `
+        <div class="selective-disclosure-panel anim d4" id="selective-disclosure-controls">
+          <div class="sd-head">
+            <div class="sd-title">Selective Disclosure (Choose What Publishes)</div>
+          </div>
+          <div class="sd-note">Choose which derived layers publish when creating a share link or claiming your profile. Private Mirror never uploads.</div>
+          <label class="sd-toggle">
+            <input type="checkbox" id="sd-publish-eras" data-sd-toggle="eras" checked>
+            <span>Publish 2026 Monthly Eras${erasCount ? ` <em>(${erasCount})</em>` : ''}</span>
+          </label>
+          <label class="sd-toggle">
+            <input type="checkbox" id="sd-publish-physics" data-sd-toggle="physics" checked>
+            <span>Publish Behavioral Physics (finish &amp; recovery %)</span>
+          </label>
+          ${crafts.length ? `
+            <div class="sd-craft-group">
+              <div class="sd-craft-heading">Detected Craft Domains</div>
+              <div class="sd-craft-pills">
+                ${crafts.map((domain) => {
+                  const def = CRAFT_DOMAIN_LABELS[domain.id] || { label: domain.id, short: domain.id };
+                  return `<label class="sd-craft-pill">
+                    <input type="checkbox" data-sd-craft="${safeHtml(domain.id)}" checked>
+                    <span>${safeHtml(def.label)}</span>
+                    <strong>${safeHtml(domain.score)}%</strong>
+                  </label>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>`;
+
+      return mirrorHtml + disclosureHtml;
     }
 
     // ========================================
@@ -1947,6 +2136,7 @@
               Try again
             </button>
           </div>
+          ${buildTwoTierPanelsHtml(insights, options)}
           <div class="profile-save-status anim d4" id="profile-save-status"></div>
         </div>
       `);
@@ -1980,7 +2170,7 @@
       if (!window.__vibestatsSlideshowBound) {
         window.__vibestatsSlideshowBound = true;
         slidesEl.addEventListener('click', (e) => {
-          if (e.target.closest('.share-btn, .share-row, a, button')) return;
+          if (e.target.closest('.share-btn, .share-row, a, button, input, label, summary, details, #private-mirror-panel, #selective-disclosure-controls, #profile-save-status')) return;
           const rect = slidesEl.getBoundingClientRect();
           const x = e.clientX - rect.left;
           if (x < rect.width * 0.3 && currentSlide > 0) goTo(currentSlide - 1);
@@ -2446,9 +2636,49 @@
       return /^VIBE-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(code) ? code : '';
     }
 
+    function readSelectiveDisclosure() {
+      const root = document.getElementById('selective-disclosure-controls');
+      if (!root) {
+        return {
+          publishEras: true,
+          publishPhysics: true,
+          allowedCraftIds: null,
+        };
+      }
+      const erasBox = root.querySelector('[data-sd-toggle="eras"]');
+      const physicsBox = root.querySelector('[data-sd-toggle="physics"]');
+      const craftBoxes = Array.from(root.querySelectorAll('[data-sd-craft]'));
+      const allowedCraftIds = craftBoxes.length
+        ? new Set(
+            craftBoxes
+              .filter((el) => el.checked)
+              .map((el) => el.getAttribute('data-sd-craft'))
+              .filter(Boolean),
+          )
+        : null;
+      return {
+        publishEras: erasBox ? Boolean(erasBox.checked) : true,
+        publishPhysics: physicsBox ? Boolean(physicsBox.checked) : true,
+        allowedCraftIds,
+      };
+    }
+
     function derivedUploadPayload(archetype, scores, insights, options = {}) {
       const signature = buildVibeSignature(scores, archetype);
       const moments = buildBehavioralMoments(insights);
+      const disclosure = readSelectiveDisclosure();
+      const publishedPhysics = disclosure.publishPhysics && insights.physicsSignals
+        ? insights.physicsSignals
+        : null;
+      const publishedEras = disclosure.publishEras && Array.isArray(insights.eras2026) && insights.eras2026.length
+        ? insights.eras2026
+        : null;
+      const publishedCrafts = Array.isArray(insights.craftDomains) && insights.craftDomains.length
+        ? insights.craftDomains
+            .filter((item) => !disclosure.allowedCraftIds || disclosure.allowedCraftIds.has(item.id))
+            .map(({ id, score, recent_weight }) => ({ id, score, recent_weight }))
+        : [];
+      // Privacy invariant: Private Mirror (local_mirror / localMirror) is NEVER included in any upload or reveal payload.
       const payload = {
         archetype,
         scores,
@@ -2459,11 +2689,15 @@
           msgsPerSession: insights.msgsPerSession,
           days: insights.days,
           ...(insights.facetSignals ? { facet_signals: insights.facetSignals } : {}),
+          ...(publishedPhysics ? { physics_signals: publishedPhysics } : {}),
+          ...(publishedCrafts.length ? { craft_domains: publishedCrafts } : {}),
+          ...(publishedEras ? { eras_2026: publishedEras } : {}),
         },
         raw_meta: {
           dateRange: insights.dateRange,
           source: 'browser',
           version: 'wave-1',
+          ...(insights.subjectType === 'agent' ? { subject_type: 'agent' } : {}),
           ...(signature ? {
             signature: signature.label,
             signatureCombo: signature.combo,
@@ -2471,6 +2705,7 @@
             signatureFingerprint: signature.fingerprint,
           } : {}),
           ...(moments.length ? { moments } : {}),
+          ...(insights.attestation ? { attestation: insights.attestation } : {}),
         },
       };
       const claimCode = cleanClaimCode(options.claimCode);
@@ -2979,8 +3214,20 @@
       });
     }
 
+    function wireSelectiveDisclosurePendingSync(archetype, scores, insights, options = {}) {
+      const root = document.getElementById('selective-disclosure-controls');
+      if (!root || root.dataset.boundSync === '1') return;
+      root.dataset.boundSync = '1';
+      root.addEventListener('change', () => {
+        if (!currentUser && identityStatus.profile_save_available && !options.demo) {
+          stashPendingProfileSave(archetype, scores, insights, { claimCode: options.claimCode });
+        }
+      });
+    }
+
     async function saveProfileUpload(archetype, scores, insights, options = {}) {
       await authReady;
+      wireSelectiveDisclosurePendingSync(archetype, scores, insights, options);
       if (options.localPreview) {
         renderLocalPreviewClaim(archetype, scores, insights, options);
         return;
@@ -3413,14 +3660,155 @@
       return any ? out : null;
     }
 
+    function boundedLocalPhysicsSignals(input) {
+      if (!input || typeof input !== 'object') return null;
+      const out = {};
+      if (input.finish_rate_pct != null && Number.isFinite(Number(input.finish_rate_pct))) {
+        out.finish_rate_pct = Math.min(100, Math.max(0, Math.round(Number(input.finish_rate_pct))));
+      }
+      if (input.recovery_rate_pct != null && Number.isFinite(Number(input.recovery_rate_pct))) {
+        out.recovery_rate_pct = Math.min(100, Math.max(0, Math.round(Number(input.recovery_rate_pct))));
+      }
+      if (input.parallel_peak != null && Number.isFinite(Number(input.parallel_peak))) {
+        out.parallel_peak = Math.min(16, Math.max(1, Math.round(Number(input.parallel_peak))));
+      }
+      if (input.mcp_share_pct != null && Number.isFinite(Number(input.mcp_share_pct))) {
+        out.mcp_share_pct = Math.min(100, Math.max(0, Math.round(Number(input.mcp_share_pct))));
+      }
+      const chrono = typeof input.chronotype === 'string' ? input.chronotype.trim().toLowerCase() : '';
+      if (['night', 'morning', 'afternoon', 'evening', 'flexible'].includes(chrono)) {
+        out.chronotype = chrono;
+      }
+      return Object.keys(out).length ? out : null;
+    }
+
+    function boundedLocalCraftDomains(input) {
+      if (!Array.isArray(input) || !input.length) return null;
+      const seen = new Set();
+      const out = [];
+      for (const item of input) {
+        if (!item || typeof item !== 'object') continue;
+        const id = typeof item.id === 'string' ? item.id.trim() : '';
+        if (!CRAFT_DOMAIN_LABELS[id] || seen.has(id)) continue;
+        const n = Number(item.score);
+        if (!Number.isFinite(n) || Math.round(n) < 1) continue;
+        const score = Math.min(100, Math.round(n));
+        const rw = Number(item.recent_weight ?? item.recentWeight ?? 60);
+        const recentWeight = Number.isFinite(rw) && Math.round(rw) >= 1 ? Math.min(100, Math.round(rw)) : 60;
+        seen.add(id);
+        out.push({ id, score, recent_weight: recentWeight });
+        if (out.length >= 8) break;
+      }
+      return out.length ? out : null;
+    }
+
+    function boundedLocalEras2026(input) {
+      if (!Array.isArray(input) || !input.length) return null;
+      const seen = new Set();
+      const out = [];
+      for (const item of input) {
+        if (!item || typeof item !== 'object') continue;
+        const period = typeof item.period === 'string' ? item.period.trim() : '';
+        const arch = typeof item.archetype === 'string' ? item.archetype.trim().toLowerCase() : '';
+        if (!/^202\d-(?:0[1-9]|1[0-2]|Q[1-4])$/.test(period) || !ARCHETYPES[arch] || seen.has(period)) continue;
+        const sp = Number(item.share_pct);
+        const sharePct = Number.isFinite(sp) && Math.round(sp) >= 1 ? Math.min(100, Math.round(sp)) : 1;
+        seen.add(period);
+        out.push({ period, archetype: arch, share_pct: sharePct });
+        if (out.length >= 12) break;
+      }
+      return out.length ? out : null;
+    }
+
+    function cleanMirrorString(val, maxLen = 200) {
+      if (typeof val !== 'string') return '';
+      return val.replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+    }
+
+    function boundedLocalMirror(input, fallbackPhysics = null) {
+      if (!input || typeof input !== 'object') {
+        if (!fallbackPhysics) return null;
+        return {
+          ...(fallbackPhysics.finish_rate_pct != null ? { finish_rate_pct: fallbackPhysics.finish_rate_pct } : {}),
+          ...(fallbackPhysics.recovery_rate_pct != null ? { recovery_rate_pct: fallbackPhysics.recovery_rate_pct } : {}),
+          ...(fallbackPhysics.parallel_peak != null ? { max_parallel_sessions: fallbackPhysics.parallel_peak } : {}),
+          ...(fallbackPhysics.chronotype ? { peak_window: `${fallbackPhysics.chronotype} peak` } : {}),
+        };
+      }
+      const out = {};
+      const finRaw = input.finish_rate_pct ?? input.closing_physics?.finish_rate_pct ?? fallbackPhysics?.finish_rate_pct;
+      if (finRaw != null && Number.isFinite(Number(finRaw))) {
+        out.finish_rate_pct = Math.min(100, Math.max(0, Math.round(Number(finRaw))));
+      }
+      const recRaw = input.recovery_rate_pct ?? input.closing_physics?.recovery_rate_pct ?? fallbackPhysics?.recovery_rate_pct;
+      if (recRaw != null && Number.isFinite(Number(recRaw))) {
+        out.recovery_rate_pct = Math.min(100, Math.max(0, Math.round(Number(recRaw))));
+      }
+      const diag = cleanMirrorString(
+        input.diagnosis_line ?? input.shadow_friction?.diagnosis_line ?? input.friction?.diagnosis_line ?? '',
+        220,
+      );
+      if (diag) out.diagnosis_line = diag;
+      const style = cleanMirrorString(
+        input.style_label ?? input.steering?.style_label ?? input.editorial_style?.style_label ?? '',
+        100,
+      );
+      if (style) out.style_label = style;
+      const parRaw = input.max_parallel_sessions
+        ?? input.concurrency?.max_parallel_sessions
+        ?? input.steering?.max_parallel_sessions
+        ?? fallbackPhysics?.parallel_peak;
+      if (parRaw != null && Number.isFinite(Number(parRaw))) {
+        out.max_parallel_sessions = Math.min(64, Math.max(1, Math.round(Number(parRaw))));
+      }
+      const peak = cleanMirrorString(
+        input.peak_window ?? input.circadian?.peak_window ?? (fallbackPhysics?.chronotype ? `${fallbackPhysics.chronotype} peak` : ''),
+        80,
+      );
+      if (peak) out.peak_window = peak;
+      const danger = cleanMirrorString(
+        input.danger_window ?? input.circadian?.danger_window ?? input.fatigue_cliff?.danger_window ?? '',
+        80,
+      );
+      if (danger) out.danger_window = danger;
+      return Object.keys(out).length ? out : null;
+    }
+
+    function boundedLocalAttestation(input) {
+      if (!input || typeof input !== 'object') return null;
+      const alg = String(input.alg || '');
+      if (alg !== 'Ed25519-canonical-v1') return null;
+      const fp = String(input.key_fingerprint || '');
+      const day = String(input.signed_day || '');
+      if (!/^ed25519:[0-9a-f]{20}$/.test(fp) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+      const out = {
+        alg,
+        key_fingerprint: fp,
+        signed_day: day,
+      };
+      if (input.verified === true) out.verified = true;
+      if (typeof input.public_key === 'string' && /^[A-Za-z0-9_-]{16,256}$/.test(input.public_key)) {
+        out.public_key = input.public_key;
+      }
+      if (typeof input.signature === 'string' && /^[A-Za-z0-9_-]{16,256}$/.test(input.signature)) {
+        out.signature = input.signature;
+      }
+      if (typeof input.payload_sha256 === 'string' && /^[0-9a-f]{64}$/.test(input.payload_sha256)) {
+        out.payload_sha256 = input.payload_sha256;
+      }
+      return out;
+    }
+
     function localPreviewFromHash() {
       const params = new URLSearchParams(location.hash.replace(/^#/, ''));
-      const encoded = params.get('vibestatsPreview');
+      const encoded = params.get('vibestatsPreview') || params.get('preview');
       if (!encoded) return null;
       try {
         const preview = decodeBase64UrlJson(encoded);
-        if (preview?.version !== 'vibestats.local_preview.v1') throw new Error('unsupported preview version');
-        const raw = preview.insights || {};
+        if (preview?.version && !['vibestats.local_preview.v1', 'vibestats.local_preview.v2'].includes(preview.version)) {
+          throw new Error('unsupported preview version');
+        }
+        const raw = preview?.insights || preview || {};
         const metrics = raw.metrics || {};
         const rawUser = String(raw.meta?.user || '').replace(/\s+/g, ' ').trim().slice(0, 80);
         const legacyCliLabel = ['Local', 'terminal', 'reveal'].join(' ');
@@ -3440,17 +3828,44 @@
           [TOOL_USAGE_KEY]: boundedLocalMap(metrics[TOOL_USAGE_KEY], 12, 5000000),
           [LANGUAGE_USAGE_KEY]: boundedLocalMap(metrics[LANGUAGE_USAGE_KEY], 20, 5000000),
         };
+        if (metrics.parallel_session_rate != null) localMetrics.parallel_session_rate = boundedLocalRate(metrics.parallel_session_rate);
+        if (metrics.mcp_session_rate != null) localMetrics.mcp_session_rate = boundedLocalRate(metrics.mcp_session_rate);
+        if (metrics.recovery_rate != null) localMetrics.recovery_rate = boundedLocalRate(metrics.recovery_rate);
+        if (metrics.mcp_tool_calls != null) localMetrics.mcp_tool_calls = boundedLocalNumber(metrics.mcp_tool_calls, 5000000);
+        if (metrics.delegate_tool_calls != null) localMetrics.delegate_tool_calls = boundedLocalNumber(metrics.delegate_tool_calls, 5000000);
+        if (metrics.distinct_projects != null) localMetrics.distinct_projects = boundedLocalNumber(metrics.distinct_projects, 10000);
+        if (metrics.test_runs != null) localMetrics.test_runs = boundedLocalNumber(metrics.test_runs, 5000000);
+        if (metrics.active_days != null) localMetrics.active_days = boundedLocalNumber(metrics.active_days, 5000);
+
         const localFacetSignals = boundedLocalFacetSignals(metrics.facet_signals);
         if (localFacetSignals) localMetrics.facet_signals = localFacetSignals;
+        const localPhysics = boundedLocalPhysicsSignals(metrics.physics_signals || raw.physics_signals);
+        if (localPhysics) localMetrics.physics_signals = localPhysics;
+        const localCrafts = boundedLocalCraftDomains(metrics.craft_domains || raw.craft_domains);
+        if (localCrafts) localMetrics.craft_domains = localCrafts;
+        const localEras = boundedLocalEras2026(metrics.eras_2026 || raw.eras_2026);
+        if (localEras) localMetrics.eras_2026 = localEras;
+
+        const rawMirrorInput = preview?.local_mirror || raw.local_mirror || metrics.local_mirror || null;
+        const localMirror = rawMirrorInput ? boundedLocalMirror(rawMirrorInput, localPhysics) : null;
+        const rawMeta = {};
+        if (raw.raw_meta?.subject_type === 'agent' || preview?.subject_type === 'agent') {
+          rawMeta.subject_type = 'agent';
+        }
+        const localAttestation = boundedLocalAttestation(raw.raw_meta?.attestation || preview?.attestation);
+        if (localAttestation) rawMeta.attestation = localAttestation;
+
         const localMeta = {};
         if (user) localMeta.user = user;
         if (dateRange) localMeta.date_range = dateRange;
+        // Shareable hash strips claim_code AND local_mirror so copying preview URL never leaks Private Mirror.
         const sharePreview = {
           version: 'vibestats.local_preview.v1',
           source: 'cli',
           insights: {
             meta: localMeta,
             metrics: localMetrics,
+            ...(Object.keys(rawMeta).length ? { raw_meta: rawMeta } : {}),
           },
         };
         const shareHash = `#vibestatsPreview=${encodeBase64UrlJson(sharePreview)}`;
@@ -3459,13 +3874,15 @@
         }
         return {
           _vibestats: {
-            claim_code: cleanClaimCode(preview.claim_code),
+            claim_code: cleanClaimCode(preview?.claim_code),
           },
           meta: {
             user,
             date_range: dateRange,
           },
           metrics: localMetrics,
+          ...(localMirror ? { local_mirror: localMirror } : {}),
+          ...(Object.keys(rawMeta).length ? { raw_meta: rawMeta } : {}),
         };
       } catch (err) {
         showError(`Could not open private preview: ${err.message}`);

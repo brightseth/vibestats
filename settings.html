@@ -133,6 +133,30 @@
       align-items: center;
       width: min(560px, 100%);
     }
+    .intent-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      width: min(560px, 100%);
+    }
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mode-chip input {
+      width: 14px;
+      height: 14px;
+    }
     .cli-controls {
       display: grid;
       grid-template-columns: 1fr auto auto;
@@ -311,20 +335,34 @@
         </div>
         <div class="row" id="match-settings">
           <div>
-            <div class="label">Looking for</div>
-            <div class="hint">Short-lived matchmaker intent. Active states expire after 7 days and only public profiles appear in /match.</div>
+            <div class="label">Looking for &amp; availability</div>
+            <div class="hint">Short-lived talent router intent. Active states expire after 7 days and only public profiles appear in /match.</div>
           </div>
-          <div class="intent-controls">
-            <select id="looking-for">
-              <option value="idle">Idle</option>
-              <option value="pair-coding">Pair coding</option>
-              <option value="co-founder">Co-founder</option>
-              <option value="hire">Hiring</option>
-              <option value="mentor">Mentor</option>
-              <option value="mentee">Mentee</option>
-            </select>
-            <input type="url" id="contact-url" placeholder="https://x.com/you" autocomplete="url">
-            <button class="btn" id="save-intent">Save</button>
+          <div>
+            <div class="intent-controls">
+              <select id="looking-for">
+                <option value="idle">Idle</option>
+                <option value="pair-coding">Pair coding</option>
+                <option value="pair-jam">Pair jam</option>
+                <option value="co-founder">Co-founder</option>
+                <option value="core-team">Core team</option>
+                <option value="sprint-contractor">Sprint contractor</option>
+                <option value="hire">Hiring</option>
+                <option value="mentor">Mentor</option>
+                <option value="mentee">Mentee</option>
+              </select>
+              <input type="url" id="contact-url" placeholder="https://x.com/you" autocomplete="url">
+              <button class="btn" id="save-intent">Save</button>
+            </div>
+            <div class="intent-modes" id="availability-modes">
+              <label class="mode-chip"><input type="checkbox" value="co-founder" data-availability-mode><span>Co-founder</span></label>
+              <label class="mode-chip"><input type="checkbox" value="core-team" data-availability-mode><span>Core team</span></label>
+              <label class="mode-chip"><input type="checkbox" value="sprint-contractor" data-availability-mode><span>Sprint contractor</span></label>
+              <label class="mode-chip"><input type="checkbox" value="pair-jam" data-availability-mode><span>Pair jam</span></label>
+              <label class="mode-chip"><input type="checkbox" value="mentor" data-availability-mode><span>Mentor</span></label>
+              <label class="mode-chip"><input type="checkbox" value="mentee" data-availability-mode><span>Mentee</span></label>
+              <label class="mode-chip"><input type="checkbox" id="subject-agent"><span>[AGENT] profile</span></label>
+            </div>
           </div>
         </div>
         <div class="row" id="cli-sync">
@@ -501,10 +539,19 @@
       document.getElementById('profile-url').textContent = `/u/${user.gh_handle}`;
       document.getElementById('profile-link').href = `/u/${encodeURIComponent(user.gh_handle)}`;
       renderDigestControls(settings, identityStatus);
+      function syncIntentControls(nextSettings = {}) {
+        document.getElementById('looking-for').value = nextSettings?.looking_for || 'idle';
+        document.getElementById('contact-url').value = nextSettings?.contact_url || '';
+        const activeModes = new Set(Array.isArray(nextSettings?.availability_modes) ? nextSettings.availability_modes : []);
+        document.querySelectorAll('[data-availability-mode]').forEach((box) => {
+          box.checked = activeModes.has(box.value);
+        });
+        document.getElementById('subject-agent').checked = nextSettings?.subject_type === 'agent';
+      }
+
       document.getElementById('show-raw-counts').checked = Boolean(settings?.show_raw_counts);
       document.getElementById('show-languages').checked = Boolean(settings?.show_languages);
-      document.getElementById('looking-for').value = settings?.looking_for || 'idle';
-      document.getElementById('contact-url').value = settings?.contact_url || '';
+      syncIntentControls(settings);
       renderDigestStatusProof();
 
       document.getElementById('privacy').addEventListener('change', async (event) => {
@@ -565,17 +612,21 @@
       document.getElementById('save-intent').addEventListener('click', async () => {
         const lookingFor = document.getElementById('looking-for').value;
         const contactUrl = document.getElementById('contact-url').value;
+        const availabilityModes = Array.from(document.querySelectorAll('[data-availability-mode]:checked')).map((el) => el.value);
+        const subjectType = document.getElementById('subject-agent').checked ? 'agent' : 'human';
         try {
           const body = await api('/api/settings', {
             method: 'PATCH',
             body: JSON.stringify({
               looking_for: lookingFor,
+              availability_modes: lookingFor === 'idle' && !availabilityModes.length ? [] : availabilityModes,
+              subject_type: subjectType,
               contact_url: contactUrl,
             }),
           });
-          document.getElementById('looking-for').value = body.settings?.looking_for || 'idle';
-          document.getElementById('contact-url').value = body.settings?.contact_url || '';
-          const activeIntent = body.settings?.looking_for && body.settings.looking_for !== 'idle';
+          syncIntentControls(body.settings || {});
+          const activeIntent = (body.settings?.looking_for && body.settings.looking_for !== 'idle')
+            || (Array.isArray(body.settings?.availability_modes) && body.settings.availability_modes.length > 0);
           const privacy = document.getElementById('privacy').value;
           if (activeIntent && privacy !== 'public') {
             showMessage('Match intent saved, but your profile is still unlisted. Change visibility to Public above to appear in browse and /match.');

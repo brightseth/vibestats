@@ -2,12 +2,16 @@ import { clearSessionCookie, requireUser } from './_lib/auth.js';
 import { publicUser, sql } from './_lib/db.js';
 import { NO_STORE_HEADERS, json, methodNotAllowed, readJson, requireSameOrigin, safeErrorMessage } from './_lib/http.js';
 import {
+  cleanAvailabilityModes,
   cleanContactUrl,
   cleanDigestEmail,
   cleanLookingFor,
+  cleanSubjectType,
   getProfileSettings,
+  isMissingSettingsColumnError,
   lookingForExpiry,
   ownerProfileSettings,
+  sanitizeStoredAvailabilityModes,
 } from './_lib/profile-settings.js';
 
 const PRIVACY_VALUES = new Set(['public', 'unlisted', 'private']);
@@ -90,7 +94,7 @@ export default async function handler(req, res) {
             sync_token_invalidated_at, show_raw_counts, show_languages, looking_for, looking_for_expires_at,
             contact_url, updated_at
         `;
-        nextSettings = settingsRows[0];
+        nextSettings = { ...nextSettings, ...settingsRows[0] };
       }
 
       if (Object.hasOwn(body, 'show_raw_counts') || Object.hasOwn(body, 'show_languages')) {
@@ -101,7 +105,7 @@ export default async function handler(req, res) {
           ? Boolean(body.show_languages)
           : Boolean(nextSettings.show_languages);
 
-        const settingsRows = await sql()`
+        await sql()`
           insert into profile_settings (
             user_id,
             show_raw_counts,
@@ -118,47 +122,93 @@ export default async function handler(req, res) {
             set show_raw_counts = excluded.show_raw_counts,
                 show_languages = excluded.show_languages,
                 updated_at = now()
-          returning weekly_digest_opt_in, digest_email, email_consent_at, weekly_digest_sent_at,
-            sync_token_invalidated_at, show_raw_counts, show_languages, looking_for, looking_for_expires_at,
-            contact_url, updated_at
         `;
-        nextSettings = settingsRows[0];
+        nextSettings = await getProfileSettings(user.id);
       }
 
-      if (Object.hasOwn(body, 'looking_for') || Object.hasOwn(body, 'contact_url')) {
-        const lookingFor = Object.hasOwn(body, 'looking_for')
+      if (
+        Object.hasOwn(body, 'looking_for')
+        || Object.hasOwn(body, 'contact_url')
+        || Object.hasOwn(body, 'availability_modes')
+        || Object.hasOwn(body, 'subject_type')
+      ) {
+        let lookingFor = Object.hasOwn(body, 'looking_for')
           ? cleanLookingFor(body.looking_for)
           : cleanLookingFor(nextSettings.looking_for || 'idle');
+        let availabilityModes = Object.hasOwn(body, 'availability_modes')
+          ? cleanAvailabilityModes(body.availability_modes)
+          : sanitizeStoredAvailabilityModes(nextSettings.availability_modes);
+        const subjectType = Object.hasOwn(body, 'subject_type')
+          ? cleanSubjectType(body.subject_type)
+          : cleanSubjectType(nextSettings.subject_type || 'human');
         const contactUrl = Object.hasOwn(body, 'contact_url')
           ? cleanContactUrl(body.contact_url)
           : (nextSettings.contact_url || null);
-        const expiresAt = lookingFor === 'idle' ? null : lookingForExpiry(7);
 
-        const settingsRows = await sql()`
-          insert into profile_settings (
-            user_id,
-            looking_for,
-            looking_for_expires_at,
-            contact_url,
-            updated_at
-          )
-          values (
-            ${user.id},
-            ${lookingFor},
-            ${expiresAt},
-            ${contactUrl},
-            now()
-          )
-          on conflict (user_id) do update
-            set looking_for = excluded.looking_for,
-                looking_for_expires_at = excluded.looking_for_expires_at,
-                contact_url = excluded.contact_url,
-                updated_at = now()
-          returning weekly_digest_opt_in, digest_email, email_consent_at, weekly_digest_sent_at,
-            sync_token_invalidated_at, show_raw_counts, show_languages, looking_for, looking_for_expires_at,
-            contact_url, updated_at
-        `;
-        nextSettings = settingsRows[0];
+        if (Object.hasOwn(body, 'looking_for') && lookingFor === 'idle' && !Object.hasOwn(body, 'availability_modes')) {
+          availabilityModes = [];
+        } else if (lookingFor === 'idle' && availabilityModes.length > 0 && !Object.hasOwn(body, 'looking_for')) {
+          lookingFor = availabilityModes[0];
+        } else if (lookingFor !== 'idle' && !availabilityModes.includes(lookingFor)) {
+          availabilityModes = [lookingFor, ...availabilityModes].slice(0, 8);
+        }
+
+        const isActive = lookingFor !== 'idle' || availabilityModes.length > 0;
+        const expiresAt = isActive ? lookingForExpiry(7) : null;
+
+        try {
+          await sql()`
+            insert into profile_settings (
+              user_id,
+              looking_for,
+              looking_for_expires_at,
+              availability_modes,
+              subject_type,
+              contact_url,
+              updated_at
+            )
+            values (
+              ${user.id},
+              ${lookingFor},
+              ${expiresAt},
+              ${availabilityModes},
+              ${subjectType},
+              ${contactUrl},
+              now()
+            )
+            on conflict (user_id) do update
+              set looking_for = excluded.looking_for,
+                  looking_for_expires_at = excluded.looking_for_expires_at,
+                  availability_modes = excluded.availability_modes,
+                  subject_type = excluded.subject_type,
+                  contact_url = excluded.contact_url,
+                  updated_at = now()
+          `;
+        } catch (err) {
+          if (!isMissingSettingsColumnError(err)) throw err;
+          await sql()`
+            insert into profile_settings (
+              user_id,
+              looking_for,
+              looking_for_expires_at,
+              contact_url,
+              updated_at
+            )
+            values (
+              ${user.id},
+              ${lookingFor},
+              ${expiresAt},
+              ${contactUrl},
+              now()
+            )
+            on conflict (user_id) do update
+              set looking_for = excluded.looking_for,
+                  looking_for_expires_at = excluded.looking_for_expires_at,
+                  contact_url = excluded.contact_url,
+                  updated_at = now()
+          `;
+        }
+        nextSettings = await getProfileSettings(user.id);
       }
 
       return json(res, 200, {

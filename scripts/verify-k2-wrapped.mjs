@@ -14,7 +14,7 @@ const ROOT = process.cwd();
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css' };
 const server = createServer((req, res) => {
   const file = join(ROOT, req.url.split('?')[0] === '/' ? 'wrapped-template.html' : req.url.split('?')[0].slice(1));
-  try { res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'text/plain' }); res.end(readFileSync(file)); }
+  try { const body = readFileSync(file); res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'text/plain' }); res.end(body); }
   catch { res.writeHead(404); res.end(); }
 });
 await new Promise((r) => server.listen(PORT, r));

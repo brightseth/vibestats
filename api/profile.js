@@ -1,14 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { archetypeMap } from '../lib/archetype-identity.js';
+import { publicAchievements } from './_lib/achievements.js';
 import { readSession, originForRequest } from './_lib/auth.js';
 import { profileShareCacheControl, sendPrivateMethodNotAllowed, sendPrivateNotFound } from './_lib/cache.js';
-import { sql } from './_lib/db.js';
+import { hasDatabase, publicUser, sql } from './_lib/db.js';
+import { profileEvolution } from './_lib/evolution.js';
 import { weeklyLeaderboardRank } from './_lib/leaderboard-rank.js';
-import { metricVisibility, visibleMetrics } from './_lib/public-profile.js';
+import { cachedCohortQuery } from './_lib/population-cache.js';
+import { publicMatchSettings, queryPublicProfileSettingsRows } from './_lib/profile-settings.js';
+import { metricVisibility, publicUpload, visibleMetrics } from './_lib/public-profile.js';
 import { publicMoments } from './_lib/moments.js';
 import { profileShareProof, rarityForSignature } from './_lib/social-proof.js';
 import { signatureFromUpload } from './_lib/signatures.js';
+import { profileStreak } from './_lib/streak.js';
 import { attributionRefFromQuery, recordViralEvent, sourceRefForProfile } from './_lib/viral-events.js';
+import { queryProfileMatchInterest } from './u/[handle].js';
 
 const PROFILE_HTML = readFileSync(new URL('../u.html', import.meta.url), 'utf8');
 
@@ -78,7 +84,7 @@ function redirectNoStore(res, path) {
   return res.status(302).send('');
 }
 
-function injectProfileMeta(html, meta) {
+export function injectProfileMeta(html, meta) {
   const tags = `
   <meta property="og:title" content="${esc(meta.title)}">
   <meta property="og:description" content="${esc(meta.description)}">
@@ -98,6 +104,26 @@ function injectProfileMeta(html, meta) {
       '<meta name="description" content="A persistent vibestats profile for Claude Code users.">',
       `<meta name="description" content="${esc(meta.description)}">${tags}`,
     );
+}
+
+export function serializeSsrJson(value) {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+export function injectSsrProfile(html, payload) {
+  const tag = `<script id="vibestats-ssr-profile" type="application/json">${serializeSsrJson(payload)}</script>`;
+  if (html.includes('</main>')) {
+    return html.replace('</main>', `</main>\n  ${tag}`);
+  }
+  if (html.includes('</head>')) {
+    return html.replace('</head>', `  ${tag}\n</head>`);
+  }
+  return html.replace('</body>', `  ${tag}\n</body>`);
 }
 
 function genericProfilePage(req, handle) {
@@ -139,7 +165,7 @@ export default async function handler(req, res) {
 
   try {
     const users = await sql()`
-      select id, gh_handle, privacy
+      select id, gh_handle, avatar_url, privacy
       from users
       where lower(gh_handle) = lower(${handle})
       limit 1
@@ -153,32 +179,40 @@ export default async function handler(req, res) {
       return sendPrivateNotFound(res);
     }
 
-    const uploads = await sql()`
-      select archetype, scores, metrics, raw_meta, uploaded_at
-      from uploads
-      where user_id = ${user.id}
-      order by uploaded_at desc
-      limit 1
-    `;
+    const [uploads, settingsRows, matchInterest] = await Promise.all([
+      sql()`
+        select id, archetype, scores, metrics, raw_meta, uploaded_at
+        from uploads
+        where user_id = ${user.id}
+        order by uploaded_at desc
+        limit 50
+      `,
+      queryPublicProfileSettingsRows(user.id),
+      !isOwner ? queryProfileMatchInterest(user.gh_handle, { isOwner: false }) : Promise.resolve(null),
+    ]);
+
     const latest = uploads[0];
     if (!latest) {
       return sendGenericProfilePage(req, res, 200, user.gh_handle, user);
     }
 
     const arch = ARCHETYPES[latest.archetype] || ARCHETYPES.builder;
-    const settingsRows = await sql()`
-      select show_raw_counts, show_languages
-      from profile_settings
-      where user_id = ${user.id}
-      limit 1
-    `;
+    const settings = settingsRows[0] || {};
     const visibility = metricVisibility(settingsRows[0] || {}, { isOwner: false });
     const metrics = visibleMetrics(latest.metrics || {}, visibility);
     const signature = signatureFromUpload(latest);
     const signatureLabel = signature?.label || '';
     const [rarity, leaderboard] = await Promise.all([
-      rarityForSignature(signature),
-      weeklyLeaderboardRank(user, latest),
+      signature?.fingerprint && hasDatabase()
+        ? cachedCohortQuery(`rarity:${signature.fingerprint}`, 60_000, () => rarityForSignature(signature))
+        : rarityForSignature(signature),
+      hasDatabase()
+        ? cachedCohortQuery(
+            `rank:${user.id}:${latest.archetype}:${latest.scores?.[latest.archetype] ?? ''}`,
+            60_000,
+            () => weeklyLeaderboardRank(user, latest),
+          )
+        : weeklyLeaderboardRank(user, latest),
     ]);
     const origin = originForRequest(req);
     const imageParams = new URLSearchParams({
@@ -199,7 +233,7 @@ export default async function handler(req, res) {
         imageParams.set(`m${index + 1}l`, String(moment.label || ''));
       });
 
-    const html = injectProfileMeta(PROFILE_HTML, {
+    let html = injectProfileMeta(PROFILE_HTML, {
       title: `@${user.gh_handle} is ${signatureLabel || arch.name} | vibestats`,
       description: profileDescription({
         signature: signatureLabel,
@@ -214,17 +248,50 @@ export default async function handler(req, res) {
     });
 
     if (!isOwner) {
-      try {
-        await recordViralEvent({
+      const serializedLatest = publicUpload(latest, visibility, { isOwner: false });
+      const evolution = profileEvolution(uploads, { isOwner: false });
+      const streak = profileStreak(uploads, { isOwner: false });
+      const normalizedRarity = rarity?.count
+        ? { count: Number(rarity.count) || 1, tier: rarity.tier, window_days: rarity.window_days || 30 }
+        : null;
+      const ssrProfile = {
+        user: publicUser(user, { includePrivacy: false, includeActivity: false }),
+        is_owner: false,
+        metric_visibility: visibility,
+        match: publicMatchSettings(settings),
+        history: {
+          visible: false,
+          total_uploads: null,
+        },
+        uploads: [serializedLatest],
+        rarity: normalizedRarity,
+        leaderboard,
+        evolution,
+        streak,
+        match_interest: matchInterest,
+        achievements: publicAchievements({
+          upload: latest,
+          publicUpload: serializedLatest,
+          signature,
+          rarity: normalizedRarity,
+          leaderboard,
+          evolution,
+          streak,
+        }),
+      };
+      html = injectSsrProfile(html, ssrProfile);
+
+      Promise.resolve()
+        .then(() => recordViralEvent({
           eventName: 'profile_view',
           sourceRef: attributionRefFromQuery(req.query, sourceRefForProfile(user.gh_handle)),
           sourceSurface: 'profile',
           profileHandle: user.gh_handle,
           archetype: latest.archetype,
+        }))
+        .catch((eventErr) => {
+          console.error('GET /api/profile viral event error:', eventErr);
         });
-      } catch (eventErr) {
-        console.error('GET /api/profile viral event error:', eventErr);
-      }
     }
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

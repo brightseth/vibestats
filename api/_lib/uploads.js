@@ -1,6 +1,10 @@
 import { ARCHETYPE_KEYS, signatureFromUpload, topArchetype } from './signatures.js';
 import { sanitizeMoments } from './moments.js';
 import { sanitizeFacetSignals } from './facet-signals.js';
+import { sanitizeCraftDomains } from '../../lib/craft-domains.js';
+import { ATTESTATION_ALG, verifyDerivedAttestation } from '../../lib/crypto-attestation.js';
+import { sanitizeFeatureVector } from '../../lib/feature-vector.js';
+import { sanitizeEras2026, sanitizePhysicsSignals, sanitizeSubjectType } from '../../lib/insights-derived.js';
 
 export { ARCHETYPE_KEYS };
 
@@ -57,17 +61,33 @@ export function sanitizeUploadPayload(body = {}, { source = 'browser' } = {}) {
     const value = clampNumber(sourceMetrics[key], max);
     if (value != null) metrics[key] = value;
   }
-  // Depth layer: re-validate counts-only facet signals against the allowlist.
-  // This is the boundary — free-text keys (incl. secret_leak) cannot get through.
+
+  // Allowlist-only derived depth & routing layers — free-text keys cannot cross.
   const facetSignals = sanitizeFacetSignals(sourceMetrics.facet_signals);
   if (facetSignals) metrics.facet_signals = facetSignals;
+
+  const physicsSignals = sanitizePhysicsSignals(sourceMetrics.physics_signals);
+  if (physicsSignals) metrics.physics_signals = physicsSignals;
+
+  const craftDomains = sanitizeCraftDomains(sourceMetrics.craft_domains);
+  if (craftDomains) metrics.craft_domains = craftDomains;
+
+  const eras2026 = sanitizeEras2026(sourceMetrics.eras_2026);
+  if (eras2026) metrics.eras_2026 = eras2026;
+
+  const featureVector = sanitizeFeatureVector(sourceMetrics.feature_vector);
+  if (featureVector) metrics.feature_vector = featureVector;
 
   const rawMeta = {};
   const sourceMeta = body.raw_meta && typeof body.raw_meta === 'object' ? body.raw_meta : {};
   const dateRange = cleanText(sourceMeta.dateRange, 80);
   if (dateRange) rawMeta.dateRange = dateRange;
   rawMeta.source = uploadSource(source);
-  rawMeta.version = 'wave-1';
+  rawMeta.version = sourceMeta.version === 'wave-2' ? 'wave-2' : 'wave-1';
+
+  const subjectType = sanitizeSubjectType(sourceMeta.subject_type);
+  if (subjectType === 'agent') rawMeta.subject_type = 'agent';
+
   const signature = signatureFromUpload({ archetype, scores, raw_meta: {} });
   if (signature?.label) rawMeta.signature = signature.label;
   if (signature?.combo) rawMeta.signatureCombo = signature.combo;
@@ -77,6 +97,20 @@ export function sanitizeUploadPayload(body = {}, { source = 'browser' } = {}) {
   }
   const moments = sanitizeMoments(sourceMeta.moments);
   if (moments.length) rawMeta.moments = moments;
+
+  // Cryptographically verify Ed25519 attestation if supplied; never persist unverified claims.
+  if (sourceMeta.attestation && typeof sourceMeta.attestation === 'object') {
+    const verification = verifyDerivedAttestation(sourceMeta.attestation, { archetype, scores, metrics });
+    if (verification.valid) {
+      rawMeta.attestation = {
+        alg: ATTESTATION_ALG,
+        verified: true,
+        key_fingerprint: verification.key_fingerprint,
+        payload_sha256: verification.payload_sha256,
+        signed_day: verification.signed_day,
+      };
+    }
+  }
 
   return { archetype, scores, metrics, raw_meta: rawMeta };
 }

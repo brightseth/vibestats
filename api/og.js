@@ -1,28 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { archetypeMap } from '../lib/archetype-identity.js';
-import { runInNewContext } from 'node:vm';
+import '../lib/compat.js';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { NO_STORE_HEADERS, methodNotAllowed } from './_lib/http.js';
 
 const ARCHETYPES = archetypeMap(['name', 'tagline', 'color', 'glyph']);
-
-const COMPAT_SOURCE = readFileSync(new URL('../lib/compat.js', import.meta.url), 'utf8');
-const compatContext = { window: {} };
-runInNewContext(COMPAT_SOURCE, compatContext);
-const VibeCompat = compatContext.window.VibeCompat;
+const VibeCompat = globalThis.VibeCompat;
 const FALLBACK_OG = readFileSync(new URL('../og-card.png', import.meta.url));
-
-let fontCache = null;
-
-async function loadFont() {
-  if (fontCache) return fontCache;
-  const res = await fetch(
-    'https://fonts.gstatic.com/l/font?kit=UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuBWYMZs&skey=c491285d6722e4fa&v=v20'
-  );
-  fontCache = await res.arrayBuffer();
-  return fontCache;
-}
+const OG_FONT = readFileSync(new URL('../fonts/og-inter.woff', import.meta.url));
 
 function firstParam(value) {
   return String(Array.isArray(value) ? value[0] : value ?? '').trim();
@@ -97,7 +83,6 @@ export default async function handler(req, res) {
   try {
     const sanitized = sanitizeOgQuery(req.query);
 
-    const fontData = await loadFont();
     const card = sanitized.mode === 'pair'
       ? pairCard(sanitized)
       : archetypeCard(sanitized);
@@ -108,7 +93,7 @@ export default async function handler(req, res) {
         width: 1200,
         height: 630,
         fonts: [
-          { name: 'Inter', data: fontData, weight: 900, style: 'normal' },
+          { name: 'Inter', data: OG_FONT, weight: 900, style: 'normal' },
         ],
       },
     );

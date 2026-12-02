@@ -1,12 +1,13 @@
 import { readSession } from '../_lib/auth.js';
 import { publicAchievements } from '../_lib/achievements.js';
 import { PRIVATE_PROFILE_CACHE } from '../_lib/cache.js';
-import { publicUser, sql } from '../_lib/db.js';
+import { hasDatabase, publicUser, sql } from '../_lib/db.js';
 import { profileEvolution } from '../_lib/evolution.js';
 import { NO_STORE_HEADERS, json, methodNotAllowed } from '../_lib/http.js';
 import { weeklyLeaderboardRank } from '../_lib/leaderboard-rank.js';
 import { GOAL_LABELS } from '../_lib/matchmaking.js';
-import { publicMatchSettings } from '../_lib/profile-settings.js';
+import { cachedCohortQuery } from '../_lib/population-cache.js';
+import { publicMatchSettings, queryPublicProfileSettingsRows } from '../_lib/profile-settings.js';
 import { metricVisibility, publicUpload } from '../_lib/public-profile.js';
 import { rarityTier, signatureFromUpload } from '../_lib/signatures.js';
 import { profileStreak } from '../_lib/streak.js';
@@ -68,6 +69,42 @@ function matchInterestUnavailable(err) {
   return err?.code === '42P01' || message.includes('match_intro_events');
 }
 
+export async function queryProfileMatchInterest(ghHandle, { isOwner = false } = {}) {
+  try {
+    const interestRows = await sql()`
+      with recent as (
+        select goal, action
+        from match_intro_events
+        where lower(target_handle) = lower(${ghHandle})
+          and created_at > now() - interval '7 days'
+      ),
+      top_goal as (
+        select goal
+        from recent
+        group by goal
+        order by count(*) desc, goal asc
+        limit 1
+      )
+      select
+        count(*)::int as week_count,
+        count(*) filter (where action = 'contact_click')::int as contact_count,
+        count(*) filter (where action = 'copy_intro')::int as copy_intro_count,
+        count(*) filter (where action = 'compare_click')::int as compare_count,
+        count(*) filter (where action = 'share_x')::int as share_count,
+        count(*) filter (where action = 'intro_accept')::int as accept_count,
+        count(*) filter (where action = 'outcome_positive')::int as positive_outcome_count,
+        count(*) filter (where action = 'outcome_neutral')::int as neutral_outcome_count,
+        count(*) filter (where action = 'outcome_negative')::int as negative_outcome_count,
+        (select goal from top_goal) as top_goal
+      from recent
+    `;
+    return profileMatchInterestPayload(interestRows[0], { isOwner });
+  } catch (err) {
+    if (!matchInterestUnavailable(err)) throw err;
+    return null;
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET'], NO_STORE_HEADERS);
 
@@ -81,7 +118,7 @@ export default async function handler(req, res) {
       select id, gh_id, gh_handle, avatar_url, privacy, created_at, last_seen_at
       from users
       where lower(gh_handle) = lower(${handle})
-      limit 1
+        limit 1
     `;
     const user = rows[0];
     if (!user) return json(res, 404, { error: 'Profile not found' }, { 'Cache-Control': PRIVATE_PROFILE_CACHE });
@@ -92,77 +129,61 @@ export default async function handler(req, res) {
       return json(res, 404, { error: 'Profile not found' }, { 'Cache-Control': PRIVATE_PROFILE_CACHE });
     }
 
-    const uploads = await sql()`
-      select id, archetype, scores, metrics, raw_meta, uploaded_at
-      from uploads
-      where user_id = ${user.id}
-      order by uploaded_at desc
-      limit 50
-    `;
-    const settingsRows = await sql()`
-      select show_raw_counts, show_languages, looking_for, looking_for_expires_at, contact_url
-      from profile_settings
-      where user_id = ${user.id}
-      limit 1
-    `;
+    const [uploads, settingsRows, matchInterest] = await Promise.all([
+      sql()`
+        select id, archetype, scores, metrics, raw_meta, uploaded_at
+        from uploads
+        where user_id = ${user.id}
+        order by uploaded_at desc
+        limit 50
+      `,
+      queryPublicProfileSettingsRows(user.id),
+      queryProfileMatchInterest(user.gh_handle, { isOwner }),
+    ]);
+
     const settings = settingsRows[0] || {};
     const visibility = metricVisibility(settings, { isOwner });
     const visibleUploads = isOwner ? uploads : uploads.slice(0, 1);
     const serializedUploads = visibleUploads.map((upload) => publicUpload(upload, visibility, { isOwner }));
     const latestSignature = signatureFromUpload(uploads[0]);
-    let rarity = null;
-    if (latestSignature?.fingerprint) {
-      const rarityRows = await sql()`
-        with latest_uploads as (
-          select distinct on (user_id) user_id, raw_meta, uploaded_at
-          from uploads
-          order by user_id, uploaded_at desc
-        )
-        select count(*)::int as count
-        from latest_uploads
-        where raw_meta->>'signatureFingerprint' = ${latestSignature.fingerprint}
-          and uploaded_at > now() - interval '30 days'
-      `;
-      const count = rarityRows[0]?.count || 1;
-      rarity = profileRarityPayload(latestSignature, count, { isOwner });
-    }
 
-    const leaderboard = await weeklyLeaderboardRank(user, uploads[0]);
+    const rarityCountPromise = latestSignature?.fingerprint
+      ? (hasDatabase()
+        ? cachedCohortQuery(`rarity-count:${latestSignature.fingerprint}`, 60_000, async () => {
+            const rarityRows = await sql()`
+              with latest_uploads as (
+                select distinct on (user_id) user_id, raw_meta, uploaded_at
+                from uploads
+                order by user_id, uploaded_at desc
+              )
+              select count(*)::int as count
+              from latest_uploads
+              where raw_meta->>'signatureFingerprint' = ${latestSignature.fingerprint}
+                and uploaded_at > now() - interval '30 days'
+            `;
+            return rarityRows[0]?.count || 1;
+          })
+        : Promise.resolve(1))
+      : Promise.resolve(null);
+
+    const leaderboardPromise = uploads[0] && hasDatabase()
+      ? cachedCohortQuery(
+          `rank:${user.id}:${uploads[0].archetype}:${uploads[0].scores?.[uploads[0].archetype] ?? ''}`,
+          60_000,
+          () => weeklyLeaderboardRank(user, uploads[0]),
+        )
+      : weeklyLeaderboardRank(user, uploads[0]);
+
+    const [rarityCount, leaderboard] = await Promise.all([
+      rarityCountPromise,
+      leaderboardPromise,
+    ]);
+    const rarity = latestSignature?.fingerprint
+      ? profileRarityPayload(latestSignature, rarityCount, { isOwner })
+      : null;
+
     const evolution = profileEvolution(uploads, { isOwner });
     const streak = profileStreak(uploads, { isOwner });
-    let matchInterest = null;
-    try {
-      const interestRows = await sql()`
-        with recent as (
-          select goal, action
-          from match_intro_events
-          where lower(target_handle) = lower(${user.gh_handle})
-            and created_at > now() - interval '7 days'
-        ),
-        top_goal as (
-          select goal
-          from recent
-          group by goal
-          order by count(*) desc, goal asc
-          limit 1
-        )
-        select
-          count(*)::int as week_count,
-          count(*) filter (where action = 'contact_click')::int as contact_count,
-          count(*) filter (where action = 'copy_intro')::int as copy_intro_count,
-          count(*) filter (where action = 'compare_click')::int as compare_count,
-          count(*) filter (where action = 'share_x')::int as share_count,
-          count(*) filter (where action = 'intro_accept')::int as accept_count,
-          count(*) filter (where action = 'outcome_positive')::int as positive_outcome_count,
-          count(*) filter (where action = 'outcome_neutral')::int as neutral_outcome_count,
-          count(*) filter (where action = 'outcome_negative')::int as negative_outcome_count,
-          (select goal from top_goal) as top_goal
-        from recent
-      `;
-      matchInterest = profileMatchInterestPayload(interestRows[0], { isOwner });
-    } catch (err) {
-      if (!matchInterestUnavailable(err)) throw err;
-    }
 
     json(res, 200, {
       user: publicUser(user, { includePrivacy: isOwner, includeActivity: isOwner }),

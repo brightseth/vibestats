@@ -257,6 +257,46 @@
     }
     .copy-command:hover { border-color: var(--accent); color: #fff; }
 
+    .trial-brief-card {
+      display: none;
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      background: linear-gradient(145deg, rgba(13, 18, 22, 0.96), rgba(16, 24, 34, 0.96));
+      text-align: left;
+    }
+    .trial-brief-card.visible { display: grid; gap: 12px; }
+    .trial-brief-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .trial-brief-eyebrow {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: var(--green); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .trial-brief-pills {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .trial-pill {
+      padding: 3px 9px; border-radius: 999px;
+      border: 1px solid rgba(107, 143, 255, 0.28);
+      background: rgba(107, 143, 255, 0.1);
+      color: #c8d5ff; font-family: var(--mono); font-size: 10px;
+    }
+    .trial-brief-title {
+      font-size: 16px; font-weight: 800; color: #fff;
+    }
+    .trial-brief-prompt {
+      font-size: 13px; color: var(--text); line-height: 1.6;
+      padding: 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .trial-brief-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+
     @supports (padding: env(safe-area-inset-bottom)) {
       .page { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     }
@@ -281,6 +321,7 @@
       <h1 id="picker-title">Compare with a friend</h1>
       <p class="subtitle" id="picker-subtitle">Pick your friend's archetype to see your chemistry.</p>
       <div class="compare-status" id="compare-status"></div>
+      <div class="trial-brief-card" id="picker-trial-brief" style="width:min(480px,90vw);margin:0 auto 24px"></div>
       <div class="reveal-cta" id="reveal-cta"></div>
       <div id="you-section"></div>
       <div class="pick-label" id="pick-label">Your friend is...</div>
@@ -302,6 +343,7 @@
         <div class="pair-traits" id="pair-traits"></div>
         <div class="pair-brand">vibestats.io</div>
       </div>
+      <div class="trial-brief-card" id="trial-brief-card"></div>
       <div class="result-actions" id="result-actions"></div>
     </div>
   </div>
@@ -324,7 +366,109 @@
     const STATUS_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s -- status';
     const REVEAL_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal';
     const INSTALL_CLAUDE_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command';
+    const ENGAGEMENT_MODE_LABELS = {
+      'co-founder': 'Co-founder',
+      'core-team': 'Core team',
+      'sprint-contractor': 'Sprint contractor',
+      'pair-jam': 'Pair jam',
+      'pair-coding': 'Pair coding',
+      hire: 'Hiring / Team',
+      mentor: 'Mentor',
+      mentee: 'Mentee',
+    };
+    const CRAFT_DOMAIN_META = {
+      'agent-orchestration': { label: 'Agent Orchestration', short: 'Multi-Agent' },
+      'mcp-and-tooling': { label: 'MCP & Dev Tooling', short: 'MCP / CLI' },
+      'realtime-voice-media': { label: 'Realtime Voice & Media', short: 'Voice / Media' },
+      'frontend-ui-craft': { label: 'Frontend & UI Craft', short: 'Frontend / UI' },
+      'backend-apis-data': { label: 'Backend APIs & Data', short: 'APIs / SQL' },
+      'systems-and-infra': { label: 'Systems & Infra', short: 'Systems / Ops' },
+      'mobile-and-desktop': { label: 'Mobile & Native Apps', short: 'iOS / Native' },
+      'ai-evals-and-ml': { label: 'AI Evals & ML', short: 'Evals / ML' },
+      'protocols-and-crypto': { label: 'Protocols & Cryptography', short: 'Protocols / Crypto' },
+      'testing-and-verification': { label: 'Testing & Verification', short: 'Verification' },
+      'security-and-privacy': { label: 'Security & Privacy', short: 'Privacy / Auth' },
+      'zero-to-one-shipping': { label: '0-to-1 Product Shipping', short: '0-to-1 Ship' },
+      'architecture-and-refactoring': { label: 'Architecture & Refactoring', short: 'Architecture' },
+      'growth-and-viral-loops': { label: 'Growth & Social Loops', short: 'Viral Loops' },
+    };
     let currentComparison = null;
+    let currentTrialIntroText = '';
+    let currentClaudeVibeSnippet = '';
+
+    function parseTrialBriefParams() {
+      const params = new URLSearchParams(window.location.search);
+      const rawMode = String(params.get('mode') || '').trim().toLowerCase();
+      const mode = ENGAGEMENT_MODE_LABELS[rawMode] ? rawMode : '';
+      const rawCrafts = String(params.get('crafts') || '').trim();
+      const crafts = rawCrafts
+        ? rawCrafts
+          .split(',')
+          .map((c) => c.trim().toLowerCase())
+          .filter((c, idx, arr) => CRAFT_DOMAIN_META[c] && arr.indexOf(c) === idx)
+          .slice(0, 4)
+        : [];
+      return {
+        active: Boolean(mode || crafts.length),
+        mode: mode || (crafts.length ? 'pair-jam' : ''),
+        modeLabel: ENGAGEMENT_MODE_LABELS[mode || 'pair-jam'] || 'Pair jam',
+        crafts,
+      };
+    }
+
+    function buildClientTrialPrompt(aSubject, bSubject, trialParams) {
+      const domainLabels = trialParams.crafts
+        .slice(0, 2)
+        .map((id) => CRAFT_DOMAIN_META[id].label.toLowerCase());
+      const craftPhrase = domainLabels.length ? domainLabels.join(' + ') : 'one end-to-end feature slice';
+      const whoA = aSubject?.handle ? `@${aSubject.handle}` : `the ${ARCHETYPES[aSubject?.type]?.short?.toLowerCase() || 'seeker'}`;
+      const whoB = bSubject?.handle ? `@${bSubject.handle}` : `the ${ARCHETYPES[bSubject?.type]?.short?.toLowerCase() || 'complement'}`;
+      const modeNote = trialParams.mode === 'co-founder'
+        ? '45-min co-founder chemistry sprint'
+        : trialParams.mode === 'core-team'
+          ? '45-min team-fit pairing build'
+          : (trialParams.mode === 'sprint-contractor' || trialParams.mode === 'hire')
+            ? '45-min paid-sprint scoping & verification build'
+            : '45-min live pair jam';
+      return `${modeNote}: ${whoA} frames the spec & edge cases while ${whoB} drives ${craftPhrase} to a green test in one session.`;
+    }
+
+    function renderTrialBriefCard(containerId, aSubject, bSubject, shareUrl) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const trial = parseTrialBriefParams();
+      if (!trial.active) {
+        el.innerHTML = '';
+        el.classList.remove('visible');
+        return;
+      }
+      const promptText = buildClientTrialPrompt(aSubject, bSubject, trial);
+      const targetHandle = bSubject?.handle || aSubject?.handle || bSubject?.type || 'builder';
+      currentClaudeVibeSnippet = `claude "lets vibe with @${targetHandle}"`;
+      currentTrialIntroText = `${promptText}\n\nKick off in Claude Code: ${currentClaudeVibeSnippet}${shareUrl ? `\nCompare brief: ${shareUrl}` : ''}`;
+
+      const pillsHtml = [
+        `<span class="trial-pill">${esc(trial.modeLabel)}</span>`,
+        ...trial.crafts.map((id) => `<span class="trial-pill">${esc(CRAFT_DOMAIN_META[id].short)}</span>`),
+      ].join('');
+
+      el.innerHTML = `
+        <div class="trial-brief-top">
+          <span class="trial-brief-eyebrow">Complement Handshake</span>
+          <div class="trial-brief-pills">${pillsHtml}</div>
+        </div>
+        <div class="trial-brief-title">45-Minute Trial Build Brief</div>
+        <div class="trial-brief-prompt">${esc(promptText)}</div>
+        <div class="reveal-command-row">
+          <code>${esc(currentClaudeVibeSnippet)}</code>
+          <button class="copy-command" type="button" onclick="copyCommand(currentClaudeVibeSnippet, this)">Copy snippet</button>
+        </div>
+        <div class="trial-brief-actions">
+          <button class="copy-command" type="button" onclick="copyCommand(currentTrialIntroText, this)">Copy trial intro</button>
+        </div>
+      `;
+      el.classList.add('visible');
+    }
 
     function renderStars(n) {
       let html = '';
@@ -552,6 +696,7 @@
       const claimIntent = options.intent === 'claim';
 
       if (myType && ARCHETYPES[myType]) {
+        renderTrialBriefCard('picker-trial-brief', subject, null, window.location.href);
         const a = ARCHETYPES[myType];
         title.textContent = claimIntent && subject.handle ? `Compare with @${subject.handle}` : 'Compare with a friend';
         subtitle.textContent = claimIntent
@@ -570,6 +715,7 @@
         subtitle.textContent = 'Pick two vibecoding personalities, or reveal your real Claude Code pattern first.';
         youSection.innerHTML = '';
         pickLabel.textContent = 'Pick the first archetype';
+        renderTrialBriefCard('picker-trial-brief', null, null, '');
         renderRevealCta(null, options);
       }
 
@@ -783,6 +929,7 @@
 
       // Share URL
       const shareUrl = canonicalShareUrl(aSubject, bSubject);
+      renderTrialBriefCard('trial-brief-card', aSubject, bSubject, shareUrl);
       const claimAction = comparisonClaimAction(aSubject, bSubject);
       const inviteText = comparisonInviteText(aSubject, bSubject, compat, shareUrl);
       currentComparison = { a: aSubject, b: bSubject, shareUrl, inviteText };

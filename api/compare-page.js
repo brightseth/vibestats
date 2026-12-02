@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { archetypeMap } from '../lib/archetype-identity.js';
-import { runInNewContext } from 'node:vm';
+import '../lib/compat.js';
 import { originForRequest } from './_lib/auth.js';
 import { sendPrivateMethodNotAllowed } from './_lib/cache.js';
 import { sql } from './_lib/db.js';
@@ -10,10 +10,7 @@ import { signatureFromUpload } from './_lib/signatures.js';
 import { attributionRefFromQuery, recordViralEvent, sourceRefForProfile } from './_lib/viral-events.js';
 
 const COMPARE_HTML = readFileSync(new URL('../compare-template.html', import.meta.url), 'utf8');
-const COMPAT_SOURCE = readFileSync(new URL('../lib/compat.js', import.meta.url), 'utf8');
-const compatContext = { window: {} };
-runInNewContext(COMPAT_SOURCE, compatContext);
-const VibeCompat = compatContext.window.VibeCompat;
+const VibeCompat = globalThis.VibeCompat;
 
 const HANDLE_RE = /^[a-zA-Z0-9-]{1,39}$/;
 

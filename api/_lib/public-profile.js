@@ -2,6 +2,9 @@ import { ARCHETYPE_KEYS, signatureFromUpload } from './signatures.js';
 import { publicFacetRadar } from './facets.js';
 import { publicMoments } from './moments.js';
 import { sanitizeFacetSignals } from './facet-signals.js';
+import { decorateCraftDomains } from '../../lib/craft-domains.js';
+import { sanitizePublicAttestation } from '../../lib/crypto-attestation.js';
+import { sanitizeEras2026, sanitizePhysicsSignals, sanitizeSubjectType } from '../../lib/insights-derived.js';
 
 const OWNER_RAW_META_KEYS = [
   'dateRange',
@@ -113,20 +116,11 @@ export function visibleMetrics(metrics = {}, visibility = {}) {
   return out;
 }
 
-// Depth layer for public surfaces. The DISTRIBUTION SHAPE (percentages) is always
-// public — it's the shareable "feel seen" content — but EXACT counts and the session
-// total are gated behind show_raw_counts, consistent with the rest of the profile.
-// Below this many analyzed sessions, public percentage bars expose near-exact
-// per-session judgments (a 1-session profile reads as 100%/0%). Owners always see
-// their own; visitors only see the distribution once the sample is large enough.
 const MIN_PUBLIC_FACET_SESSIONS = 5;
 
 export function publicFacetSignals(rawSignals, { showRaw = false } = {}) {
-  // Never trust the stored row: re-run the same allowlist on read, so a poisoned or
-  // legacy DB row cannot republish arbitrary keys (e.g. secret_leak) to visitors.
   const signals = sanitizeFacetSignals(rawSignals);
   if (!signals) return null;
-  // Low-N privacy gate: non-owners need a minimum sample before the shape is public.
   if (!showRaw && (Number(signals.sessions_analyzed) || 0) < MIN_PUBLIC_FACET_SESSIONS) return null;
   const mixes = ['outcome_mix', 'helpfulness_mix', 'session_type_mix', 'success_mix', 'satisfaction_mix', 'friction_taxonomy'];
   const out = { mode: showRaw ? 'counts' : 'percent' };
@@ -151,24 +145,46 @@ export function publicFacetSignals(rawSignals, { showRaw = false } = {}) {
   return out;
 }
 
+export function publicPhysicsSignals(rawPhysics, { showRaw = false } = {}) {
+  const clean = sanitizePhysicsSignals(rawPhysics);
+  if (!clean) return null;
+  // Percentages & coarse chronotype bucket are derived ratios (never raw session counts).
+  // Parallel peak is bucketed for visitors unless showRaw is enabled.
+  const parallelPeak = clean.parallel_peak || 1;
+  const parallelBucket = parallelPeak >= 5 ? '5+ parallel' : parallelPeak >= 3 ? '3-4 parallel' : parallelPeak >= 2 ? '2 parallel' : 'focused single-thread';
+  return {
+    ...(clean.finish_rate_pct != null ? { finish_rate_pct: clean.finish_rate_pct } : {}),
+    ...(clean.recovery_rate_pct != null ? { recovery_rate_pct: clean.recovery_rate_pct } : {}),
+    ...(clean.mcp_share_pct != null ? { mcp_share_pct: clean.mcp_share_pct } : {}),
+    ...(clean.chronotype ? { chronotype: clean.chronotype } : {}),
+    parallel_label: parallelBucket,
+    ...(showRaw ? { parallel_peak: parallelPeak } : {}),
+  };
+}
+
 export function publicRawMeta(rawMeta = {}, { isOwner = false, signature = null, visibility = {} } = {}) {
   const out = {};
   for (const key of isOwner ? OWNER_RAW_META_KEYS : []) {
     const value = rawMeta?.[key];
     if (typeof value === 'string' && value.trim()) out[key] = value.trim();
   }
+  const subjectType = sanitizeSubjectType(rawMeta?.subject_type);
+  if (subjectType === 'agent') out.subject_type = 'agent';
   if (signature?.label) out.signature = signature.label;
   if (signature?.combo) out.signatureCombo = signature.combo;
   if (ARCHETYPE_KEYS.includes(signature?.secondary)) out.secondaryArchetype = signature.secondary;
   if (isOwner && signature?.fingerprint) out.signatureFingerprint = signature.fingerprint;
   const moments = publicMoments(rawMeta?.moments, { exact: Boolean(isOwner || visibility.show_raw_counts) });
   if (moments.length) out.moments = moments;
+  const attestation = sanitizePublicAttestation(rawMeta?.attestation);
+  if (attestation) out.attestation = attestation;
   return out;
 }
 
 export function publicUpload(upload = {}, visibility = {}, { isOwner = false } = {}) {
   const signature = signatureFromUpload(upload);
   const scores = publicScores(upload.scores || {});
+  const showRaw = Boolean(isOwner || visibility.show_raw_counts);
   const out = {
     archetype: upload.archetype,
     scores,
@@ -178,8 +194,14 @@ export function publicUpload(upload = {}, visibility = {}, { isOwner = false } =
     updated: uploadRecency(upload.uploaded_at),
     raw_meta: publicRawMeta(upload.raw_meta || {}, { isOwner, signature, visibility }),
   };
-  const facetSignals = publicFacetSignals(upload.metrics?.facet_signals, { showRaw: visibility.show_raw_counts });
+  const facetSignals = publicFacetSignals(upload.metrics?.facet_signals, { showRaw });
   if (facetSignals) out.facet_signals = facetSignals;
+  const physicsSignals = publicPhysicsSignals(upload.metrics?.physics_signals, { showRaw });
+  if (physicsSignals) out.physics_signals = physicsSignals;
+  const craftDomains = decorateCraftDomains(upload.metrics?.craft_domains);
+  if (craftDomains.length) out.craft_domains = craftDomains;
+  const eras2026 = sanitizeEras2026(upload.metrics?.eras_2026);
+  if (eras2026) out.eras_2026 = eras2026;
   if (isOwner) out.uploaded_at = upload.uploaded_at;
   if (isOwner) out.id = upload.id;
   return out;

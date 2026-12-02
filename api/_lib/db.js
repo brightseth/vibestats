@@ -20,9 +20,10 @@ export function sql() {
 
   if (!client) {
     client = postgres(url, {
-      max: 1,
+      max: 5,
       idle_timeout: 20,
       connect_timeout: 10,
+      fetch_types: false,
       ssl: 'require',
     });
   }

@@ -423,6 +423,203 @@
     .share-btn-copy:hover { border-color: var(--accent); color: var(--accent); }
     .share-btn-copy.copied { border-color: var(--green); color: var(--green); }
 
+    .slide-7 {
+      overflow-y: auto;
+      justify-content: flex-start;
+    }
+    .slide-7 > .archetype-card { margin-top: auto; }
+    .slide-7 > :last-child { margin-bottom: auto; }
+    .wrapped-badges {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .wrapped-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .wrapped-badge.agent {
+      border: 1px solid rgba(34,211,238,0.42);
+      background: rgba(34,211,238,0.12);
+      color: #67e8f9;
+    }
+    .wrapped-badge.attested {
+      border: 1px solid rgba(34,197,94,0.36);
+      background: rgba(34,197,94,0.1);
+      color: #bbf7d0;
+    }
+    .wrapped-eras {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: min(560px, 90vw);
+      margin-top: 18px;
+    }
+    .wrapped-era-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.035);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #fff;
+    }
+    .wrapped-era-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--era-color, var(--accent));
+      flex-shrink: 0;
+    }
+    .wrapped-era-pct {
+      color: var(--text-dim);
+      font-size: 10px;
+    }
+    .wrapped-era-arrow {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .wrapped-crafts {
+      width: min(440px, 88vw);
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .wrapped-craft-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      display: grid;
+      gap: 6px;
+      text-align: left;
+    }
+    .wrapped-craft-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .wrapped-craft-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .wrapped-craft-short {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(167,139,250,0.3);
+      background: rgba(167,139,250,0.1);
+      color: #d8b4fe;
+      font-size: 10px;
+    }
+    .wrapped-craft-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .wrapped-craft-bar > span {
+      display: block;
+      height: 100%;
+      width: var(--w);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+    }
+    .physics-stat {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(107,143,255,0.09);
+      border: 1px solid rgba(107,143,255,0.22);
+      color: var(--text-muted);
+    }
+    .physics-stat strong { color: #fff; }
+    .complement-matches-slot {
+      width: min(440px, 88vw);
+      margin-top: 16px;
+    }
+    .complement-matches-slot[hidden] { display: none !important; }
+    .complement-matches-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(34,211,238,0.26);
+      background: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(107,143,255,0.05));
+      text-align: left;
+      display: grid;
+      gap: 8px;
+    }
+    .complement-matches-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #67e8f9;
+    }
+    .complement-matches-head a {
+      color: var(--accent-bright);
+      text-decoration: none;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 11px;
+    }
+    .complement-matches-list {
+      display: grid;
+      gap: 7px;
+    }
+    .complement-brief-row {
+      display: grid;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(6,6,10,0.45);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+    .complement-brief-row:hover { border-color: rgba(34,211,238,0.5); }
+    .complement-brief-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .complement-brief-eng { color: #fff; font-weight: 700; }
+    .complement-brief-fit { color: var(--green); font-weight: 700; }
+    .complement-brief-sum {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
     .cta-generate {
       font-family: var(--mono); font-size: 12px;
       color: var(--text-dim); margin-top: 20px;
@@ -692,6 +889,7 @@
   <a class="back-link" href="/" id="back-link">vibestats.io</a>
 
   <script src="/lib/html2canvas.min.js"></script>
+  <script src="/lib/scoring-core.js"></script>
   <script src="/api/archetype-identity"></script>
   <script>
     // This is a fixed Orchestrator sample. Keep its displayed name/tagline/title
@@ -769,7 +967,7 @@
     // Tap/click to advance
     document.getElementById('slides').addEventListener('click', (e) => {
       // Don't advance if clicking share buttons or links
-      if (e.target.closest('.share-btn, .share-row, .cta-generate, .reveal-panel, a')) return;
+      if (e.target.closest('.share-btn, .share-row, .cta-generate, .reveal-panel, .complement-matches-card, button, a')) return;
 
       const rect = document.getElementById('slides').getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -973,11 +1171,11 @@ Card: ${wrappedUrl}
       requestAnimationFrame(frame);
     }
 
-    // Trigger confetti on slide 7
+    // Trigger confetti on final slide
     const origGoToSlide = goToSlide;
     goToSlide = function(index) {
       origGoToSlide(index);
-      if (index === 6) setTimeout(launchConfetti, 400);
+      if (index === TOTAL_SLIDES - 1) setTimeout(launchConfetti, 400);
     };
 
     // Save card as image
@@ -1048,6 +1246,65 @@ Card: ${wrappedUrl}
       document.body.appendChild(footer);
     }
 
+    function buildWordleReceipt(up, archKey, rawSignature) {
+      const facets = Array.isArray(up && up.facets) && up.facets.length
+        ? up.facets
+        : null;
+      if (window.VibeScoring && typeof window.VibeScoring.wordleSparkline === 'function') {
+        return window.VibeScoring.wordleSparkline(facets || [], {
+          archetype: archKey || 'builder',
+          signature: rawSignature || '',
+        });
+      }
+      const blocks = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+      const vals = facets ? facets.slice(0, 7).map((f) => Math.max(0, Math.min(100, Math.round(Number(f && f.value) || 0)))) : [50, 50, 50, 50, 50, 50, 50];
+      const bars = vals.map((v) => blocks[Math.min(7, Math.floor((v / 100) * 7.99))]).join('');
+      return 'vibestats 2026 · ' + (rawSignature || String(archKey || 'builder').toUpperCase()) + ' [' + bars + ']';
+    }
+
+    async function hydrateComplementMatches(archKey, craftDomains) {
+      const slot = document.getElementById('complement-matches-slot');
+      if (!slot || !archKey) return;
+      try {
+        const craftIds = Array.isArray(craftDomains)
+          ? craftDomains.map((d) => d && d.id).filter(Boolean).slice(0, 6).join(',')
+          : '';
+        const params = new URLSearchParams({ archetype: archKey });
+        if (craftIds) params.set('crafts', craftIds);
+        const res = await fetch('/api/needs?' + params.toString(), { headers: { Accept: 'application/json' } });
+        if (!res.ok) return;
+        const body = await res.json();
+        const briefs = Array.isArray(body && body.briefs) ? body.briefs.slice(0, 2) : [];
+        if (!briefs.length) return;
+        slot.innerHTML = `<div class="complement-matches-card">
+          <div class="complement-matches-head">
+            <span>Live 2027 Complement Matches</span>
+            <a href="/match?archetype=${encodeURIComponent(archKey)}">Explore /match &rarr;</a>
+          </div>
+          <div class="complement-matches-list">
+            ${briefs.map((b) => {
+              const engagement = escW(b.engagement_label || b.engagement_type || b.goal_label || 'Complement Brief');
+              const fit = b.fit_score != null ? `${Math.round(Number(b.fit_score) || 0)}%` : '';
+              const summary = escW(b.summary || b.headline || b.complement_reason || 'Derived complement brief');
+              const href = b.match_url && String(b.match_url).startsWith('/')
+                ? escW(b.match_url)
+                : `/match?archetype=${encodeURIComponent(archKey)}`;
+              return `<a class="complement-brief-row" href="${href}">
+                <div class="complement-brief-top">
+                  <span class="complement-brief-eng">${engagement}</span>
+                  ${fit ? `<span class="complement-brief-fit">${escW(fit)}</span>` : ''}
+                </div>
+                <div class="complement-brief-sum">${summary}</div>
+              </a>`;
+            }).join('')}
+          </div>
+        </div>`;
+        slot.hidden = false;
+      } catch (e) {
+        // Fail silently when /api/needs returns 404, empty, or network error
+      }
+    }
+
     async function hydrateWrapped() {
       const rawHandle = String(new URLSearchParams(location.search).get('handle') || '').trim().replace(/^@/, '');
       if (!/^[a-zA-Z0-9-]{1,39}$/.test(rawHandle)) { addSampleFooter(); return; }
@@ -1057,28 +1314,45 @@ Card: ${wrappedUrl}
         if (res.ok) data = await res.json();
       } catch (e) { /* fall through to sample */ }
       const up = data && Array.isArray(data.uploads) ? data.uploads[0] : null;
-      const A = (window.VIBESTATS_ARCHETYPES || {})[up && up.archetype];
+      const archetypesMap = window.VIBESTATS_ARCHETYPES || {};
+      const shortNamesMap = window.VIBESTATS_ARCHETYPE_SHORT_NAMES || {};
+      const A = archetypesMap[up && up.archetype];
       if (!up || !A) { addSampleFooter(); return; }
 
       const handle = escW(data.user && data.user.gh_handle || rawHandle);
       const arch = up.archetype;
-      const signature = escW(up.raw_meta && up.raw_meta.signature || '');
+      const rawSignature = String(up.raw_meta && up.raw_meta.signature || '');
+      const signature = escW(rawSignature);
+      const isAgent = Boolean(up.raw_meta && up.raw_meta.subject_type === 'agent');
+      const attestation = up.raw_meta && up.raw_meta.attestation;
+      const isAttested = Boolean(attestation && attestation.verified === true);
+      const rawFp = String(attestation && attestation.key_fingerprint || '');
+      const shortFp = rawFp.length > 18 ? rawFp.slice(0, 18) + '…' : rawFp;
+      const badgesHtml = (isAgent || isAttested)
+        ? `<div class="wrapped-badges">${isAgent ? '<span class="wrapped-badge agent">[AGENT]</span>' : ''}${isAttested ? `<span class="wrapped-badge attested" title="${escW(shortFp)}">CLI Attested</span>` : ''}</div>`
+        : '';
+
       const activity = up.activity || {};
       const metrics = up.metrics || {};
       const moments = (Array.isArray(up.raw_meta && up.raw_meta.moments) ? up.raw_meta.moments : []).slice(0, 3);
       const sig = up.facet_signals || null;
+      const physics = up.physics_signals || null;
+      const eras = Array.isArray(up.eras_2026) ? up.eras_2026.slice(0, 12) : [];
+      const craftDomains = Array.isArray(up.craft_domains) ? up.craft_domains.slice(0, 6) : [];
       const rarity = data.rarity || null;
       const pairUrl = `https://vibestats.io/?compareTo=${encodeURIComponent(rawHandle)}&compareArchetype=${encodeURIComponent(arch)}`;
+      const wordleReceipt = buildWordleReceipt(up, arch, rawSignature);
       const slides = [];
 
-      slides.push(`<div class="slide slide-1 active" data-slide="0">
-        <div class="slide-label anim">vibestats wrapped</div>
+      slides.push(`<div class="slide slide-1 active" data-slide="${slides.length}">
+        <div class="slide-label anim">vibestats 2026 wrapped</div>
         <div class="open-name anim d1" style="font-size:44px">@${handle}</div>
-        <div class="open-days-label anim d2">${escW(activity.days || 'a builder in motion')}</div>
+        ${badgesHtml ? `<div class="anim d1">${badgesHtml}</div>` : ''}
+        <div class="open-days-label anim d2" style="margin-top:14px">${escW(activity.days || 'a builder in motion')}</div>
         <div class="open-date anim d3">${escW(activity.cadence || '')}${activity.depth ? ' &middot; ' + escW(activity.depth) : ''}</div>
       </div>`);
 
-      slides.push(`<div class="slide slide-2" data-slide="1">
+      slides.push(`<div class="slide slide-2" data-slide="${slides.length}">
         <div class="slide-label anim">your personality</div>
         <div class="archetype-glyph anim d1" style="font-size:54px;color:${escW(A.color || '#6B8FFF')}">${escW(A.glyph || 'VS')}</div>
         <div class="big-unit anim d2" style="font-size:46px;font-weight:900;color:${escW(A.color || '#6B8FFF')}">${escW(A.name || arch)}</div>
@@ -1087,26 +1361,87 @@ Card: ${wrappedUrl}
         <div class="slide-body anim d5" style="font-style:italic">"${escW(A.tagline || '')}"</div>
       </div>`);
 
-      if (sig) {
-        const landed = Math.round(wrappedShare(sig.outcome_mix, ['fully', 'mostly']) * 100);
-        const partner = Math.round(wrappedShare(sig.helpfulness_mix, ['essential', 'very_helpful']) * 100);
-        const fr = sig.friction_taxonomy || {};
-        const human = (Number(fr.collaboration) || 0) > ((Number(fr.code) || 0) + (Number(fr.tooling) || 0) + (Number(fr.platform) || 0));
-        const receipt = landed >= 60 ? 'You finish what you start.' : partner >= 60 ? 'You build with Claude, not at it.' : 'Your sessions tell a story.';
-        slides.push(`<div class="slide slide-6" data-slide="x">
-          <div class="slide-label anim">how you build</div>
-          <div class="big-unit anim d1" style="font-size:34px;font-weight:900">${escW(receipt)}</div>
-          <div class="chaos-stats anim d2">
-            ${sig.outcome_mix ? `<div class="chaos-stat"><strong>${landed}%</strong> of sessions landed</div>` : ''}
-            ${sig.helpfulness_mix ? `<div class="chaos-stat"><strong>${partner}%</strong> Claude essential or very helpful</div>` : ''}
-            ${Object.keys(fr).length ? `<div class="chaos-stat">friction runs <strong>${human ? 'human' : 'machine'}</strong>, not ${human ? 'machine' : 'human'}</div>` : ''}
+      if (eras.length) {
+        const firstShort = shortNamesMap[eras[0].archetype] || (archetypesMap[eras[0].archetype] && archetypesMap[eras[0].archetype].short) || eras[0].archetype;
+        const lastShort = shortNamesMap[eras[eras.length - 1].archetype] || (archetypesMap[eras[eras.length - 1].archetype] && archetypesMap[eras[eras.length - 1].archetype].short) || eras[eras.length - 1].archetype;
+        const arcTitle = eras.length >= 2 && eras[0].archetype !== eras[eras.length - 1].archetype
+          ? `From ${firstShort} to ${lastShort}.`
+          : 'Your 2026 build chapters.';
+        slides.push(`<div class="slide slide-3" data-slide="${slides.length}">
+          <div class="slide-label anim">2026 build arc</div>
+          <div class="big-unit anim d1" style="font-size:34px;font-weight:900;color:#fff;text-align:center">${escW(arcTitle)}</div>
+          <div class="wrapped-eras anim d2">
+            ${eras.map((era, idx) => {
+              const eArch = archetypesMap[era.archetype] || {};
+              const eShort = shortNamesMap[era.archetype] || eArch.short || era.archetype;
+              return `${idx > 0 ? '<span class="wrapped-era-arrow" aria-hidden="true">&rarr;</span>' : ''}<div class="wrapped-era-pill" style="--era-color:${escW(eArch.color || '#6B8FFF')}">
+                <span class="wrapped-era-dot"></span>
+                <span>${escW(era.period)} &middot; ${escW(eShort)}</span>
+                ${era.share_pct ? `<span class="wrapped-era-pct">${escW(era.share_pct)}%</span>` : ''}
+              </div>`;
+            }).join('')}
           </div>
+          <div class="slide-body anim d3" style="font-size:13px;margin-top:16px">derived monthly archetype shifts &middot; raw /insights stays local</div>
+        </div>`);
+      }
+
+      if (sig || physics) {
+        const landed = sig && sig.outcome_mix
+          ? Math.round(wrappedShare(sig.outcome_mix, ['fully', 'mostly']) * 100)
+          : (physics && physics.finish_rate_pct != null ? Number(physics.finish_rate_pct) : null);
+        const partner = sig && sig.helpfulness_mix ? Math.round(wrappedShare(sig.helpfulness_mix, ['essential', 'very_helpful']) * 100) : null;
+        const recovery = physics && physics.recovery_rate_pct != null ? Number(physics.recovery_rate_pct) : null;
+        const fr = (sig && sig.friction_taxonomy) || {};
+        const human = (Number(fr.collaboration) || 0) > ((Number(fr.code) || 0) + (Number(fr.tooling) || 0) + (Number(fr.platform) || 0));
+        const receipt = (landed != null && landed >= 60)
+          ? 'You finish what you start.'
+          : (recovery != null && recovery >= 65)
+          ? 'You recover through friction.'
+          : (partner != null && partner >= 60)
+          ? 'You build with Claude, not at it.'
+          : 'Your sessions tell a story.';
+        const physicsChips = [];
+        if (physics && physics.finish_rate_pct != null) physicsChips.push(`<div class="physics-stat"><strong>${escW(physics.finish_rate_pct)}%</strong> session finish</div>`);
+        else if (sig && sig.outcome_mix && landed != null) physicsChips.push(`<div class="chaos-stat"><strong>${landed}%</strong> of sessions landed</div>`);
+        if (recovery != null) physicsChips.push(`<div class="physics-stat"><strong>${escW(recovery)}%</strong> friction recovery</div>`);
+        if (physics && physics.parallel_label) physicsChips.push(`<div class="physics-stat"><strong>${escW(physics.parallel_label)}</strong></div>`);
+        if (physics && physics.chronotype) physicsChips.push(`<div class="physics-stat"><strong>${escW(physics.chronotype)}</strong> chronotype</div>`);
+        if (sig && sig.helpfulness_mix && partner != null) physicsChips.push(`<div class="chaos-stat"><strong>${partner}%</strong> Claude essential or very helpful</div>`);
+        if (Object.keys(fr).length) physicsChips.push(`<div class="chaos-stat">friction runs <strong>${human ? 'human' : 'machine'}</strong>, not ${human ? 'machine' : 'human'}</div>`);
+
+        slides.push(`<div class="slide slide-6" data-slide="${slides.length}">
+          <div class="slide-label anim">closing &amp; recovery physics</div>
+          <div class="big-unit anim d1" style="font-size:34px;font-weight:900;color:#fff;text-align:center">${escW(receipt)}</div>
+          <div class="chaos-stats anim d2">${physicsChips.join('')}</div>
           <div class="slide-body anim d4" style="font-size:13px">counts-only signals &middot; raw /insights stays local</div>
         </div>`);
       }
 
+      if (craftDomains.length) {
+        slides.push(`<div class="slide slide-4" data-slide="${slides.length}">
+          <div class="slide-label anim">verified craft domains</div>
+          <div class="big-unit anim d1" style="font-size:30px;font-weight:900;color:#fff;text-align:center">Where your sessions ship</div>
+          <div class="wrapped-crafts anim d2">
+            ${craftDomains.slice(0, 5).map((d) => {
+              const cScore = Math.max(0, Math.min(100, Math.round(Number(d.score) || 0)));
+              return `<div class="wrapped-craft-row">
+                <div class="wrapped-craft-top">
+                  <span>${escW(d.label || d.id)}</span>
+                  <span class="wrapped-craft-meta">
+                    ${d.short ? `<span class="wrapped-craft-short">${escW(d.short)}</span>` : ''}
+                    <span>${cScore}%</span>
+                  </span>
+                </div>
+                <div class="wrapped-craft-bar"><span style="--w:${cScore}%"></span></div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="slide-body anim d3" style="font-size:12px;margin-top:14px">closed 14-domain taxonomy &middot; zero free text</div>
+        </div>`);
+      }
+
       if (moments.length) {
-        slides.push(`<div class="slide slide-5" data-slide="x">
+        slides.push(`<div class="slide slide-5" data-slide="${slides.length}">
           <div class="slide-label anim">your receipts</div>
           ${moments.map((m, i) => `<div class="anim d${i + 1}" style="margin:10px 0;text-align:center">
             <div style="font-size:34px;font-weight:900">${escW(m.value)}</div>
@@ -1122,8 +1457,8 @@ Card: ${wrappedUrl}
       if (metrics.days != null) stats.push([metrics.days + 'd', 'tracked']);
       const statCells = (stats.length ? stats : [[escW(activity.days || 'derived'), 'activity'], [escW(activity.cadence || 'private'), 'cadence']])
         .map(([v, l]) => `<div class="card-stat"><div class="card-stat-val">${escW(v)}</div><div class="card-stat-label">${escW(l)}</div></div>`).join('');
-      const tweet = `My Claude Code wrapped: ${signature || (A.name || arch)}\n\nSee how you'd pair with me:\n${pairUrl}\n\n#vibestats`;
-      slides.push(`<div class="slide slide-7" data-slide="x">
+      const tweet = `My Claude Code wrapped: ${rawSignature || (A.name || arch)}\n${wordleReceipt}\n\nSee how you'd pair with me:\n${pairUrl}\n\n#vibestats`;
+      slides.push(`<div class="slide slide-7" data-slide="${slides.length}">
         <div class="archetype-card anim d1" id="archetype-card">
           <div class="shimmer-overlay"></div>
           <div class="card-label">your vibecoding personality</div>
@@ -1132,13 +1467,16 @@ Card: ${wrappedUrl}
           <div class="archetype-tagline">${signature ? signature : '"' + escW(A.tagline || '') + '"'}</div>
           <div class="card-stats">${statCells}</div>
           <div class="card-user">@${handle}</div>
+          ${badgesHtml}
           <div class="card-brand">vibestats.io</div>
         </div>
         <div class="share-row anim d3">
           <a class="share-btn share-btn-x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(pairUrl)}" target="_blank" rel="noopener" onclick="trackWrapped('wrapped_share','${escW(arch)}')">Share</a>
-          <button class="share-btn" onclick="trackWrapped('wrapped_share','${escW(arch)}');saveCard()">Save card</button>
-          <button class="share-btn share-btn-copy" onclick="trackWrapped('wrapped_share','${escW(arch)}');(navigator.clipboard&&navigator.clipboard.writeText(location.href)),this.textContent='Copied'">Copy link</button>
+          <button type="button" class="share-btn" onclick="trackWrapped('wrapped_share','${escW(arch)}');saveCard()">Save card</button>
+          <button type="button" class="share-btn share-btn-copy" id="copy-wordle-receipt" data-wordle-receipt="${escW(wordleReceipt)}">Copy Wordle Receipt</button>
+          <button type="button" class="share-btn share-btn-copy" id="copy-hydrated-link">Copy link</button>
         </div>
+        <div class="complement-matches-slot anim d4" id="complement-matches-slot" hidden></div>
         <div class="cta-generate anim d4">See how you'd pair with @${handle}<br><a href="${escW(pairUrl)}">Pick your type &rarr;</a></div>
       </div>`);
 
@@ -1150,6 +1488,44 @@ Card: ${wrappedUrl}
       document.title = `@${data.user && data.user.gh_handle || rawHandle} wrapped | vibestats`;
       const hint = document.getElementById('tap-hint');
       if (hint) hint.style.display = '';
+
+      const wordleBtn = document.getElementById('copy-wordle-receipt');
+      if (wordleBtn) {
+        wordleBtn.addEventListener('click', async () => {
+          trackWrapped('wrapped_share', arch);
+          try {
+            await copyText(wordleReceipt);
+            wordleBtn.classList.add('copied');
+            wordleBtn.textContent = 'Receipt copied!';
+          } catch (e) {
+            wordleBtn.textContent = 'Copy failed';
+          }
+          setTimeout(() => {
+            wordleBtn.classList.remove('copied');
+            wordleBtn.textContent = 'Copy Wordle Receipt';
+          }, 1800);
+        });
+      }
+
+      const linkBtn = document.getElementById('copy-hydrated-link');
+      if (linkBtn) {
+        linkBtn.addEventListener('click', async () => {
+          trackWrapped('wrapped_share', arch);
+          try {
+            await copyText(location.href);
+            linkBtn.classList.add('copied');
+            linkBtn.textContent = 'Copied';
+          } catch (e) {
+            linkBtn.textContent = 'Copy failed';
+          }
+          setTimeout(() => {
+            linkBtn.classList.remove('copied');
+            linkBtn.textContent = 'Copy link';
+          }, 1800);
+        });
+      }
+
+      hydrateComplementMatches(arch, craftDomains);
     }
 
     hydrateWrapped();
