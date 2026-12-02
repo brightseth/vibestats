@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vibestats Editorial Portrait</title>
+  <meta name="description" content="A 1-of-1 editorial portrait distilled locally from Claude Code /insights.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F6F3EC'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='none' stroke='%23C84324' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='20' fill='%23141413'%3EV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <style>
+    :root {
+      --paper: #F6F3EC;
+      --card: #FDFBF7;
+      --card-warm: #FAF6EE;
+      --hairline: #DED7C8;
+      --hairline-strong: #C9C0AE;
+      --ink-primary: #141413;
+      --ink-body: #4A4640;
+      --ink-secondary: #5C5850;
+      --ink-muted: #8C867B;
+      --ink: #C84324;
+      --ink-soft: #F9EAE5;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 90% 40% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 70%),
+        var(--paper);
+      color: var(--ink-primary);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .page-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 26px 20px 88px;
+    }
+
+    /* Minimal Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink);
+      display: inline-block;
+    }
+
+    .topnav {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-cta {
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--ink-primary);
+      background: var(--card);
+      border: 1px solid var(--hairline-strong);
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-cta:hover {
+      border-color: var(--ink-primary);
+      background: #FFFFFF;
+    }
+
+    /* Magazine Sheet */
+    .issue-sheet {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      box-shadow:
+        0 1px 2px rgba(20, 20, 19, 0.04),
+        0 20px 50px rgba(20, 20, 19, 0.05);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .issue-accent-bar {
+      height: 6px;
+      width: 100%;
+      background: var(--ink);
+    }
+
+    .issue-body {
+      padding: 28px 46px 46px;
+    }
+
+    /* Masthead Row */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 34px;
+    }
+
+    .masthead-issue {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .issue-num {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .sep-dot {
+      color: var(--hairline-strong);
+    }
+
+    .masthead-byline {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .byline-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+      background: var(--paper);
+    }
+
+    .byline-handle {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .byline-date {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Hero Title Block */
+    .hero-block {
+      margin-bottom: 10px;
+    }
+
+    .hero-headline {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(42px, 7vw, 68px);
+      line-height: 1.03;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .hero-deck {
+      font-size: 18px;
+      line-height: 1.56;
+      color: var(--ink-body);
+      max-width: 62ch;
+      margin-bottom: 24px;
+    }
+
+    .meta-rule {
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      padding: 11px 0;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+    }
+
+    .meta-stats {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    /* Editorial Sections */
+    .zine-section {
+      margin-top: 40px;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .section-index {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* 01 · Chapters Grid */
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 28px;
+    }
+
+    .chapter-card {
+      border-top: 1px solid var(--hairline);
+      padding-top: 14px;
+    }
+
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+
+    .chapter-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .chapter-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: #F1ECE0;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .chapter-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .chapter-desc {
+      font-size: 14px;
+      line-height: 1.56;
+      color: var(--ink-secondary);
+    }
+
+    /* Notable Wins Strip */
+    .wins-strip {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--hairline-strong);
+    }
+
+    .wins-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    .wins-list {
+      list-style: none;
+      display: grid;
+      gap: 11px;
+    }
+
+    .win-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.52;
+      color: var(--ink-secondary);
+    }
+
+    .win-check {
+      color: var(--ink);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.52;
+      flex-shrink: 0;
+    }
+
+    .win-title {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* 02 · Moment of the Year */
+    .moment-callout {
+      background: var(--paper);
+      border-left: 4px solid var(--ink);
+      padding: 24px 28px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .moment-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(25px, 3.6vw, 32px);
+      line-height: 1.32;
+      color: var(--ink-primary);
+      letter-spacing: -0.005em;
+    }
+
+    /* 03 · Honest Blind Spot */
+    .blindspot-note {
+      background: var(--ink-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 18px 22px;
+      font-size: 15.5px;
+      line-height: 1.62;
+      color: #2A2824;
+    }
+
+    /* 04 · Obsessions & Connect */
+    .topic-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .topic-tag {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background: #F1ECE0;
+      border: 1px solid var(--hairline);
+      padding: 5px 13px;
+      border-radius: 999px;
+    }
+
+    .looking-prose {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink-body);
+    }
+
+    /* Action Row */
+    .action-row {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid var(--hairline-strong);
+      background: var(--card);
+      color: var(--ink-primary);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--paper);
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FDFBF7;
+    }
+
+    .btn-primary:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      filter: brightness(0.92);
+    }
+
+    .btn-subtle {
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border-color: var(--hairline);
+      padding: 9px 13px;
+      font-size: 13px;
+    }
+
+    .btn-subtle:hover {
+      color: var(--ink-primary);
+      border-color: var(--hairline-strong);
+    }
+
+    /* Bottom Invitation Banner */
+    .invite-banner {
+      margin-top: 26px;
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .invite-copy {
+      font-family: var(--serif);
+      font-size: 24px;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .invite-sub {
+      font-family: var(--sans);
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+    }
+
+    .invite-btn {
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #FDFBF7;
+      background: var(--ink-primary);
+      padding: 10px 18px;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .invite-btn:hover {
+      opacity: 0.88;
+    }
+
+    .sheet-state {
+      padding: 64px 40px;
+      text-align: center;
+    }
+
+    .sheet-state h1 {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: 42px;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .sheet-state p {
+      color: var(--ink-secondary);
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 18px 14px 64px;
+      }
+      .issue-body {
+        padding: 22px 22px 32px;
+      }
+      .chapters-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .moment-callout {
+        padding: 18px 20px;
+      }
+      .invite-banner {
+        padding: 20px 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>VIBESTATS</span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a class="nav-link" href="/connect">Connect</a>
+        <a class="nav-cta" href="/">Make Yours →</a>
+      </nav>
+    </header>
+
+    <article class="issue-sheet" id="issue-sheet">
+      <div class="issue-accent-bar"></div>
+      <div class="issue-body" id="issue-body">
+        <div class="sheet-state">
+          <h1>Setting type for this issue…</h1>
+          <p>Loading editorial portrait.</p>
+        </div>
+      </div>
+    </article>
+
+    <aside class="invite-banner" aria-label="Create your own portrait">
+      <div>
+        <div class="invite-copy">Claude Code already wrote one of these about your year.</div>
+        <div class="invite-sub">Parsed 100% locally in your browser — nothing raw ever leaves your machine.</div>
+      </div>
+      <a class="invite-btn" href="/">Drop Your report.html →</a>
+    </aside>
+  </div>
+
+  <!-- VIBESTATS_SSR_PORTRAIT -->
+
+  <script>
+    (function () {
+      var INK_PALETTE = {
+        vermilion: { hex: '#C84324', soft: '#F9EAE5' },
+        cobalt: { hex: '#1E4DC4', soft: '#E8EEF9' },
+        forest: { hex: '#1F6A4C', soft: '#E6F2EC' },
+        ochre: { hex: '#A9630D', soft: '#F7EFE2' },
+        plum: { hex: '#7A2E66', soft: '#F3E8F0' }
+      };
+
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeHttpsUrl(raw) {
+        if (!raw) return '';
+        var trimmed = String(raw).trim();
+        if (!/^https:\/\//i.test(trimmed)) return '';
+        try {
+          var u = new URL(trimmed);
+          return u.protocol === 'https:' ? u.toString() : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function safeAvatarUrl(raw) {
+        if (!raw) return '';
+        var trimmed = String(raw).trim();
+        if (trimmed.indexOf('/') === 0 && trimmed.indexOf('//') !== 0) return trimmed;
+        return safeHttpsUrl(trimmed);
+      }
+
+      function formatIssueNumber(num) {
+        var n = Math.max(1, parseInt(num, 10) || 1);
+        var s = String(n);
+        while (s.length < 3) s = '0' + s;
+        return s;
+      }
+
+      function formatIssueDate(portrait) {
+        var raw = portrait.updated_at || portrait.created_at || '';
+        if (raw) {
+          var d = new Date(raw);
+          if (!isNaN(d.getTime())) {
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return months[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear();
+          }
+        }
+        return '2026';
+      }
+
+      function stripOuterQuotes(text) {
+        return String(text || '').trim().replace(/^["“”'‘’]+|["“”'‘’]+$/g, '').trim();
+      }
+
+      function parseObsessionTags(raw) {
+        var text = String(raw || '').trim();
+        if (!text) return [];
+        var parts = text.split(/\s*(?:·|\||;|,)\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+        return parts.length ? parts.slice(0, 6) : [text];
+      }
+
+      function buildEditorialOgPath(p) {
+        var params = new URLSearchParams();
+        params.set('n', p.gh_handle ? '@' + p.gh_handle : 'Anonymous Builder');
+        params.set('issue', formatIssueNumber(p.issue_number));
+        params.set('h', p.headline || 'A Year of Building With Claude Code');
+        if (p.fun_moment) params.set('q', p.fun_moment);
+        var ch = (Array.isArray(p.chapters) ? p.chapters : [])
+          .slice(0, 3)
+          .map(function (c) { return c && c.title ? String(c.title).trim() : ''; })
+          .filter(Boolean)
+          .join('|');
+        if (ch) params.set('c', ch);
+        if (p.stats_line) params.set('s', p.stats_line);
+        params.set('ink', p.ink_accent || 'vermilion');
+        return '/api/editorial-og?' + params.toString();
+      }
+
+      function applyInkAccent(inkId) {
+        var key = String(inkId || 'vermilion').toLowerCase();
+        var theme = INK_PALETTE[key] || INK_PALETTE.vermilion;
+        var root = document.documentElement;
+        root.style.setProperty('--ink', theme.hex);
+        root.style.setProperty('--ink-soft', theme.soft);
+      }
+
+      function renderNotFound(message) {
+        var body = document.getElementById('issue-body');
+        if (!body) return;
+        body.innerHTML =
+          '<div class="sheet-state">' +
+            '<h1>Issue Not Found</h1>' +
+            '<p>' + esc(message || 'This editorial portrait is private, unlisted without a link, or has not been published yet.') + '</p>' +
+            '<a class="btn btn-primary" href="/">Drop Your report.html →</a>' +
+          '</div>';
+      }
+
+      function renderPortrait(p) {
+        if (!p || !p.headline) {
+          renderNotFound();
+          return;
+        }
+
+        applyInkAccent(p.ink_accent);
+
+        var issueNo = formatIssueNumber(p.issue_number);
+        var dateLabel = formatIssueDate(p);
+        var avatar = safeAvatarUrl(p.avatar_url);
+        var handleHtml = p.gh_handle
+          ? (avatar ? '<img class="byline-avatar" src="' + esc(avatar) + '" alt="@' + esc(p.gh_handle) + '">' : '') +
+            '<span class="byline-handle">@' + esc(p.gh_handle) + '</span>'
+          : '<span class="byline-handle">Anonymous Builder</span>';
+
+        var chapters = Array.isArray(p.chapters) ? p.chapters.filter(function (c) { return c && c.title; }) : [];
+        var wins = Array.isArray(p.wins) ? p.wins.filter(function (w) { return w && w.title; }) : [];
+        var hasBuilt = chapters.length > 0 || wins.length > 0;
+        var hasMoment = Boolean(p.fun_moment && String(p.fun_moment).trim());
+        var hasBlindSpot = Boolean(p.blind_spot && String(p.blind_spot).trim());
+        var tags = parseObsessionTags(p.obsessed_with);
+        var lookingNote = String(p.looking_for_note || '').trim();
+        var contactUrl = p.open_to_connect === false ? '' : safeHttpsUrl(p.contact_url);
+
+        var sectionCounter = 0;
+        function nextIdx() {
+          sectionCounter += 1;
+          return sectionCounter < 10 ? '0' + sectionCounter : String(sectionCounter);
+        }
+
+        var builtHtml = '';
+        if (hasBuilt) {
+          var chaptersHtml = chapters.length
+            ? '<div class="chapters-grid">' +
+                chapters.map(function (c, i) {
+                  var num = i + 1 < 10 ? '0' + (i + 1) : String(i + 1);
+                  return (
+                    '<div class="chapter-card">' +
+                      '<div class="chapter-meta">' +
+                        '<span class="chapter-num">CHAPTER ' + num + '</span>' +
+                        (c.count ? '<span class="chapter-pill">' + esc(c.count) + '</span>' : '') +
+                      '</div>' +
+                      '<div class="chapter-title">' + esc(c.title) + '</div>' +
+                      (c.desc ? '<div class="chapter-desc">' + esc(c.desc) + '</div>' : '') +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>'
+            : '';
+
+          var winsHtml = wins.length
+            ? '<div class="wins-strip">' +
+                '<div class="wins-label">Notable Wins</div>' +
+                '<ul class="wins-list">' +
+                  wins.map(function (w) {
+                    return (
+                      '<li class="win-item">' +
+                        '<span class="win-check" aria-hidden="true">✓</span>' +
+                        '<div><span class="win-title">' + esc(w.title) + '</span>' +
+                        (w.desc ? ' — ' + esc(w.desc) : '') +
+                        '</div>' +
+                      '</li>'
+                    );
+                  }).join('') +
+                '</ul>' +
+              '</div>'
+            : '';
+
+          builtHtml =
+            '<section class="zine-section">' +
+              '<h2 class="section-kicker"><span class="section-index">' + nextIdx() + '</span><span>·</span><span>WHAT THEY ACTUALLY BUILT</span></h2>' +
+              chaptersHtml +
+              winsHtml +
+            '</section>';
+        }
+
+        var momentHtml = '';
+        if (hasMoment) {
+          momentHtml =
+            '<section class="zine-section">' +
+              '<h2 class="section-kicker"><span class="section-index">' + nextIdx() + '</span><span>·</span><span>THE MOMENT OF THE YEAR</span></h2>' +
+              '<blockquote class="moment-callout">' +
+                '<p class="moment-quote">“' + esc(stripOuterQuotes(p.fun_moment)) + '”</p>' +
+              '</blockquote>' +
+            '</section>';
+        }
+
+        var blindSpotHtml = '';
+        if (hasBlindSpot) {
+          blindSpotHtml =
+            '<section class="zine-section">' +
+              '<h2 class="section-kicker"><span class="section-index">' + nextIdx() + '</span><span>·</span><span>HONEST BLIND SPOT</span></h2>' +
+              '<div class="blindspot-note">' + esc(p.blind_spot) + '</div>' +
+            '</section>';
+        }
+
+        var connectHref = p.gh_handle
+          ? '/connect?handle=' + encodeURIComponent(p.gh_handle)
+          : (p.obsessed_with ? '/connect?obsessed=' + encodeURIComponent(p.obsessed_with) : '/connect');
+
+        var ogPath = buildEditorialOgPath(p);
+        var downloadName = 'vibestats-issue-' + issueNo + (p.gh_handle ? '-' + p.gh_handle.toLowerCase() : '') + '.png';
+        var pageUrl = window.location.href;
+        var shareText = '"' + p.headline + '" — my 2026 Claude Code editorial portrait on Vibestats';
+        var shareXUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(pageUrl);
+
+        var obsessionsHtml =
+          '<section class="zine-section">' +
+            '<h2 class="section-kicker"><span class="section-index">' + nextIdx() + '</span><span>·</span><span>CURRENTLY OBSESSED WITH &amp; WHO\'D BE MAGICAL TO MEET</span></h2>' +
+            (tags.length
+              ? '<div class="topic-tags">' + tags.map(function (t) { return '<span class="topic-tag">' + esc(t) + '</span>'; }).join('') + '</div>'
+              : '') +
+            (lookingNote
+              ? '<p class="looking-prose">' + esc(lookingNote) + '</p>'
+              : (!tags.length ? '<p class="looking-prose">Open to comparing notes with fellow Claude Code builders.</p>' : '')) +
+            '<div class="action-row">' +
+              (contactUrl
+                ? '<a class="btn btn-primary" href="' + esc(contactUrl) + '" target="_blank" rel="noopener noreferrer">Say Hi / Compare Notes →</a>'
+                : '') +
+              '<a class="btn' + (contactUrl ? '' : ' btn-primary') + '" href="' + esc(connectHref) + '">See Matching Builders →</a>' +
+              '<a class="btn btn-subtle" id="btn-download-png" href="' + esc(ogPath) + '" download="' + esc(downloadName) + '">Download Card PNG</a>' +
+              '<a class="btn btn-subtle" id="btn-share-x" href="' + esc(shareXUrl) + '" target="_blank" rel="noopener noreferrer">Share on X</a>' +
+              '<button type="button" class="btn btn-subtle" id="btn-copy-link">Copy Link</button>' +
+            '</div>' +
+          '</section>';
+
+        var statsText = String(p.stats_line || '').trim();
+        var metaRuleHtml =
+          '<div class="meta-rule">' +
+            (statsText ? '<span class="meta-stats">' + esc(statsText) + '</span><span class="sep-dot">·</span>' : '') +
+            '<span>Parsed locally from Claude Code /insights</span>' +
+          '</div>';
+
+        var bodyEl = document.getElementById('issue-body');
+        if (!bodyEl) return;
+        bodyEl.innerHTML =
+          '<div class="masthead">' +
+            '<div class="masthead-issue">' +
+              '<span class="issue-num">ISSUE № ' + esc(issueNo) + '</span>' +
+              '<span class="sep-dot">·</span>' +
+              '<span>VIBESTATS 2026 EDITION</span>' +
+            '</div>' +
+            '<div class="masthead-byline">' +
+              handleHtml +
+              '<span class="sep-dot">·</span>' +
+              '<span class="byline-date">' + esc(dateLabel) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hero-block">' +
+            '<h1 class="hero-headline">' + esc(p.headline) + '</h1>' +
+            (p.subhead ? '<p class="hero-deck">' + esc(p.subhead) + '</p>' : '') +
+            metaRuleHtml +
+          '</div>' +
+          builtHtml +
+          momentHtml +
+          blindSpotHtml +
+          obsessionsHtml;
+
+        var copyBtn = document.getElementById('btn-copy-link');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', function () {
+            var targetUrl = window.location.href;
+            var done = function () {
+              copyBtn.textContent = 'Copied ✓';
+              setTimeout(function () { copyBtn.textContent = 'Copy Link'; }, 1800);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(targetUrl).then(done, done);
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = targetUrl;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta);
+              done();
+            }
+          });
+        }
+      }
+
+      function readSsrPortrait() {
+        var el = document.getElementById('vibestats-portrait-data');
+        if (!el) return null;
+        try {
+          var parsed = JSON.parse(el.textContent || 'null');
+          return parsed && parsed.headline ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function resolveQueryFromLocation() {
+        var params = new URLSearchParams(window.location.search || '');
+        var handle = params.get('handle') || '';
+        var slug = params.get('slug') || '';
+        var path = window.location.pathname || '';
+        if (!handle) {
+          var uMatch = path.match(/^\/u\/([^/?#]+)/);
+          if (uMatch) handle = decodeURIComponent(uMatch[1]);
+        }
+        if (!slug) {
+          var pMatch = path.match(/^\/p\/([^/?#]+)/);
+          if (pMatch) slug = decodeURIComponent(pMatch[1]);
+        }
+        return { handle: handle.replace(/^@/, '').trim(), slug: slug.trim() };
+      }
+
+      var ssr = readSsrPortrait();
+      if (ssr) {
+        renderPortrait(ssr);
+        return;
+      }
+
+      var ref = resolveQueryFromLocation();
+      if (!ref.handle && !ref.slug) {
+        renderNotFound('No portrait handle or issue slug was specified.');
+        return;
+      }
+
+      var apiUrl = ref.handle
+        ? '/api/portraits?handle=' + encodeURIComponent(ref.handle)
+        : '/api/portraits?slug=' + encodeURIComponent(ref.slug);
+
+      fetch(apiUrl, { headers: { Accept: 'application/json' } })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Not found');
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data || !data.portrait) {
+            renderNotFound();
+            return;
+          }
+          renderPortrait(data.portrait);
+        })
+        .catch(function () {
+          renderNotFound();
+        });
+    })();
+  </script>
+</body>
+</html>
