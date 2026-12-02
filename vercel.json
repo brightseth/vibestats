@@ -16,6 +16,11 @@
       "source": "/wrapped.html",
       "destination": "/wrapped",
       "permanent": true
+    },
+    {
+      "source": "/match",
+      "destination": "/connect",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -101,11 +106,7 @@
     },
     {
       "source": "/connect",
-      "destination": "/v2-connect.html"
-    },
-    {
-      "source": "/match",
-      "destination": "/v2-connect.html"
+      "destination": "/v2-connect"
     },
     {
       "source": "/match-v1",

@@ -250,6 +250,7 @@ async function assertRoutes() {
   const claudeCommand = await readFile('.claude/commands/vibestats.md', 'utf8');
   const packageJson = JSON.parse(await readFile('package.json', 'utf8'));
   const rewrites = config.rewrites || [];
+  const redirects = config.redirects || [];
   assert(packageJson.scripts?.dev === 'vercel dev' && packageJson.scripts?.serve === 'vercel dev', 'local dev should use Vercel routing now that / is rendered by an API function');
   assert(packageJson.scripts?.['share:kit'] === 'node scripts/share-kit.mjs', 'package should expose the public profile share-kit generator');
   assert(packageJson.scripts?.['audit:package'] === 'node scripts/package-audit.mjs', 'package should expose the prepublish package audit');
@@ -304,11 +305,12 @@ async function assertRoutes() {
     'archetype leaderboard route should rewrite to leaderboard page',
   );
   assert(
-    rewrites.some((rewrite) => rewrite.source === '/match' && (rewrite.destination === '/v2-connect.html' || rewrite.destination === '/match.html')),
-    'match route should rewrite to connect/match page',
+    redirects.some((redirect) => redirect.source === '/match' && redirect.destination === '/connect') ||
+      rewrites.some((rewrite) => rewrite.source === '/match' && (rewrite.destination === '/v2-connect' || rewrite.destination === '/match.html')),
+    'match route should route to connect/match page',
   );
   assert(
-    rewrites.some((rewrite) => rewrite.source === '/connect' && rewrite.destination === '/v2-connect.html'),
+    rewrites.some((rewrite) => rewrite.source === '/connect' && rewrite.destination === '/v2-connect'),
     'connect route should rewrite to v2 semantic connect page',
   );
   assert(
