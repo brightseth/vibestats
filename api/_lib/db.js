@@ -23,7 +23,6 @@ export function sql() {
       max: 5,
       idle_timeout: 20,
       connect_timeout: 10,
-      fetch_types: false,
       ssl: 'require',
     });
   }
