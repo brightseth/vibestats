@@ -884,7 +884,7 @@ async function auditLaunch(options) {
       path: `/match?goal=pair-coding&archetype=${encodeURIComponent(archetype)}`,
       expectedType: 'text/html',
       allowStatuses: [200],
-      mustInclude: ['match by goal', 'Copy intro', 'comparePath(entry, seekerArchetype)', 'Try sample pairing', '/settings#match-settings', 'Find your real match', '/insights', NO_NPM_STATUS, 'Copy status', NO_NPM_REVEAL, 'Copy claim', NO_NPM_INSTALL],
+      mustInclude: ['BUILD TOGETHER', 'Copy Intro', 'comparePath(entry, seekerArchetype)', 'Try sample pairing', '/settings#match-settings', 'Find your real match', '/insights', NO_NPM_STATUS, 'Copy status', NO_NPM_REVEAL, 'Copy claim', NO_NPM_INSTALL],
     },
     {
       label: 'match API',
