@@ -1068,6 +1068,10 @@
       gap: 20px;
     }
 
+    .issues-grid.is-single {
+      grid-template-columns: 1fr;
+    }
+
     .issue-card {
       background: var(--card);
       border: 1px solid var(--rule);
@@ -1482,46 +1486,46 @@
       var INK_IDS = Parser.INK_IDS;
 
       var SAMPLE_PORTRAIT = {
-        headline: 'Chief of Staff & Fleet Coordinator',
-        subhead: 'Orchestrating parallel Claude Code agents across Spirit Protocol, mobile voice rooms, and live browser tooling — treating the terminal like an editorial newsroom.',
-        stats_line: '1,840 messages across 142 sessions · 2026 Claude Code /insights',
+        headline: 'Chief of Staff and Fleet Coordinator',
+        subhead: 'Treating Claude Code like a multi-agent newsroom across protocol launches, sovereign AI artist systems, and browser-native creative software.',
+        stats_line: '4,230 messages across 130 sessions | 2026-08-26 to 2026-12-02',
         chapters: [
           {
             title: 'Autonomous Fleet & Multi-Agent OS',
-            count: '58 sessions',
-            desc: 'Built spec-driven agent swarms with shared memory and strict safety gates for parallel frontend and backend delivery.'
+            count: '54 sessions',
+            desc: 'Built spec-driven agent swarms with shared memory and strict safety gates for parallel frontend, backend, and research delivery.'
           },
           {
-            title: 'Voice & Video Agent Rooms',
-            count: '44 sessions',
-            desc: 'Shipped low-latency WebRTC and LiveKit conversation surfaces where humans and AI agents share the same room.'
+            title: 'Voice, Broadcast & Live Creative Rooms',
+            count: '42 sessions',
+            desc: 'Shipped low-latency multiplayer rooms, autonomous artist streams, and browser-native editorial studios.'
           },
           {
-            title: 'Editorial Zines & Live Prototypes',
-            count: '40 sessions',
-            desc: 'Turned raw telemetry and protocol specs into warm archival publications and tactile single-page studios.'
+            title: 'Protocol Surfaces & On-Chain Proof',
+            count: '34 sessions',
+            desc: 'Turned raw telemetry, protocol specs, and cultural provenance into warm archival publications and working prototypes.'
           }
         ],
         wins: [
           {
             title: 'Parallel Swarm Handoffs',
-            desc: 'Cut feature turnaround from days to an afternoon by splitting strict file lanes across specialist builders.'
+            desc: 'Cut end-to-end feature turnaround from days to an afternoon by splitting strict file lanes across specialist agents.'
           },
           {
-            title: 'On-Chain Proof Primitives',
-            desc: 'Wired cryptographic attestations and block-time stamps cleanly into everyday creator workflows.'
+            title: 'Zero-Upload Client-Side /insights Studio',
+            desc: 'Moved sensitive report parsing entirely into browser memory with one-click redaction so private logs never hit a server.'
           },
           {
-            title: 'Zero-Bloat Client Parsing',
-            desc: 'Moved sensitive /insights report parsing entirely into browser memory so private logs never hit a server.'
+            title: 'Continuous Autonomous Artist Infrastructure',
+            desc: 'Wired verifiable daily creation pipelines, archival galleries, and live feedback loops across multiple repos.'
           }
         ],
-        fun_moment: 'Anchored a Sedona sunset to Ethereum block time as cryptographic proof-of-time while three background Claude Code swarms refactored the frontend.',
-        blind_spot: 'Spinning up three parallel agent streams before locking the one-page acceptance check — then spending twenty minutes reconciling two competing UI passes.',
-        obsessed_with: 'Multi-agent orchestration · Voice-native rooms · Archival editorial software',
-        looking_for_note: 'Builders deep in live agent rooms, voice latency, or opinionated editorial interfaces — always down for a 45-minute live pair build.',
+        fun_moment: 'Seth asked Claude to help him start shooting a daily Sedona sunset photo series. Claude designed a field guide plus a proof-of-time system that stamped photos on Ethereum. Seth said it was way too much for a first try, and no photos were taken that evening.',
+        blind_spot: 'Over-engineering the infrastructure before testing the simplest version — turning a five-minute creative impulse into an on-chain protocol.',
+        obsessed_with: 'Multi-agent orchestration · Autonomous AI artists · Warm editorial software',
+        looking_for_note: 'Builders deep in multi-agent tooling, autonomous creative systems, or opinionated editorial interfaces — always down to compare notes or jam.',
         ink_accent: 'vermilion',
-        contact_url: '',
+        contact_url: 'https://github.com/brightseth',
         open_to_connect: true
       };
 
@@ -1871,6 +1875,7 @@
       }
 
       function renderIssueCards(portraits) {
+        elIssuesGrid.classList.toggle('is-single', !portraits || portraits.length <= 1);
         if (!portraits || !portraits.length) {
           elIssuesGrid.innerHTML = ''
             + '<article class="issue-card" style="--card-ink:#C84324;">'
