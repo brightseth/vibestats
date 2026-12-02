@@ -56,6 +56,10 @@
       "destination": "/api/reveal?slug=:slug"
     },
     {
+      "source": "/p/:slug",
+      "destination": "/api/portrait-page?slug=:slug"
+    },
+    {
       "source": "/cli.sh",
       "destination": "/api/cli/bootstrap"
     },
@@ -96,7 +100,15 @@
       "destination": "/leaderboard.html"
     },
     {
+      "source": "/connect",
+      "destination": "/v2-connect.html"
+    },
+    {
       "source": "/match",
+      "destination": "/v2-connect.html"
+    },
+    {
+      "source": "/match-v1",
       "destination": "/match.html"
     },
     {

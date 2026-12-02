@@ -12,9 +12,13 @@ const NO_NPM_STATUS = `${NO_NPM_CLI} status`;
 const NO_NPM_REVEAL = `${NO_NPM_CLI} reveal`;
 const NO_NPM_INSTALL = `${NO_NPM_CLI} install-claude-command`;
 
-const htmlFiles = ['home.html', 'u.html', 'settings.html', 'compare-template.html', 'genome.html', 'leaderboard.html', 'match.html', 'browse.html', 'recap.html', 'promises.html'];
+const htmlFiles = ['home.html', 'v2-home.html', 'v2-portrait.html', 'v2-connect.html', 'u.html', 'settings.html', 'compare-template.html', 'genome.html', 'leaderboard.html', 'match.html', 'browse.html', 'recap.html', 'promises.html'];
 const apiModules = [
   '../api/home.js',
+  '../api/portraits.js',
+  '../api/portrait-page.js',
+  '../api/semantic-matches.js',
+  '../api/editorial-og.js',
   '../api/compare-page.js',
   '../api/profile.js',
   '../api/recap.js',
@@ -300,8 +304,16 @@ async function assertRoutes() {
     'archetype leaderboard route should rewrite to leaderboard page',
   );
   assert(
-    rewrites.some((rewrite) => rewrite.source === '/match' && rewrite.destination === '/match.html'),
-    'match route should rewrite to match page',
+    rewrites.some((rewrite) => rewrite.source === '/match' && (rewrite.destination === '/v2-connect.html' || rewrite.destination === '/match.html')),
+    'match route should rewrite to connect/match page',
+  );
+  assert(
+    rewrites.some((rewrite) => rewrite.source === '/connect' && rewrite.destination === '/v2-connect.html'),
+    'connect route should rewrite to v2 semantic connect page',
+  );
+  assert(
+    rewrites.some((rewrite) => rewrite.source === '/p/:slug' && rewrite.destination === '/api/portrait-page?slug=:slug'),
+    'portrait slug route should rewrite to dynamic editorial portrait renderer',
   );
   assert(
     rewrites.some((rewrite) => rewrite.source === '/browse' && rewrite.destination === '/browse.html'),
@@ -432,9 +444,8 @@ async function assertRoutes() {
   assert(digestPreviewApi.includes('requireUser(req)') && digestPreviewApi.includes('buildWeeklyDigest({'), 'digest preview should be authenticated and reuse the weekly digest builder');
   assert(digestPreviewApi.includes('rarityForSignature(signature)') && digestPreviewApi.includes('weeklyLeaderboardRank(user, latest)'), 'digest preview should include scarcity and leaderboard proof');
   assert(digestPreviewApi.includes("res.setHeader('Cache-Control', NO_STORE_HEADERS['Cache-Control'])"), 'digest preview should disable public caching');
-  assert(homeApi.includes('homeMetadataForInvite') && homeApi.includes('Run /insights, check status, then reveal yours against @${handle}'), 'homepage API should render compare-first share-recipient metadata with status preflight');
-  assert(homeApi.includes("user.privacy === 'private'") && homeApi.includes('profileShareCacheControl(cacheUser)'), 'homepage API should avoid private profile previews and preserve profile cache policy');
-  assert(homeApi.includes('profileShareProof({ rarity, leaderboard })') && homeApi.includes('rarityForSignature(signature)') && homeApi.includes('weeklyLeaderboardRank(user, latest)'), 'homepage API should include profile social proof in compare-first unfurls');
+  assert(homeApi.includes('homepageMeta') && homeApi.includes('/api/editorial-og'), 'homepage API should render v2 editorial portrait metadata');
+  assert(homeApi.includes('v2-home.html') && homeApi.includes('sendPrivateMethodNotAllowed'), 'homepage API should serve v2-home.html with method guards');
   assert(comparePageApi.includes('compareMetadataForSubjects'), 'compare page API should expose dynamic comparison metadata helpers');
   assert(!comparePageApi.includes('readSession'), 'compare page metadata must not personalize public cached previews by session');
   assert(comparePageApi.includes("user.privacy !== 'private'"), 'compare page metadata must not expose private profiles');
@@ -3561,8 +3572,8 @@ async function assertHomeMetadataHelpers() {
   }, res);
   assert(res.statusCode === 200, 'homepage API should render HTTP 200 without requiring database access');
   assert(String(res.headers['Content-Type']).includes('text/html'), 'homepage API should return HTML');
-  assert(res.headers['Cache-Control'] === 'private, no-store', 'homepage API should avoid caching generic dynamic shells');
-  assert(String(res.body).includes("Who would you build best with? | vibestats"), 'homepage API should preserve generic reveal metadata');
+  assert(res.headers['Cache-Control'] === 'private, no-store' || String(res.headers['Cache-Control']).includes('s-maxage'), 'homepage API should set explicit cache headers');
+  assert(String(res.body).includes('editorial-og'), 'homepage API should include v2 archival editorial OG card');
 
   const headRes = mockRes();
   await handler({

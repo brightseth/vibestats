@@ -14,6 +14,7 @@ import { profileShareProof, rarityForSignature } from './_lib/social-proof.js';
 import { signatureFromUpload } from './_lib/signatures.js';
 import { profileStreak } from './_lib/streak.js';
 import { attributionRefFromQuery, recordViralEvent, sourceRefForProfile } from './_lib/viral-events.js';
+import { renderEditorialPortraitHtml } from './portrait-page.js';
 import { queryProfileMatchInterest } from './u/[handle].js';
 
 const PROFILE_HTML = readFileSync(new URL('../u.html', import.meta.url), 'utf8');
@@ -177,6 +178,40 @@ export default async function handler(req, res) {
     const isOwner = session?.sub === user.id;
     if (user.privacy === 'private' && !isOwner) {
       return sendPrivateNotFound(res);
+    }
+
+    if (queryValue(req, 'legacy') !== '1') {
+      try {
+        const portraitRows = await sql()`
+          select ep.*, u.avatar_url
+          from editorial_portraits ep
+          left join users u on u.id = ep.user_id
+          where (ep.user_id = ${user.id} or lower(ep.gh_handle) = lower(${user.gh_handle}))
+            and ep.privacy <> 'private'
+          order by ep.updated_at desc
+          limit 1
+        `;
+        const portrait = portraitRows[0];
+        if (portrait) {
+          const origin = originForRequest(req);
+          const html = renderEditorialPortraitHtml({
+            ...portrait,
+            gh_handle: portrait.gh_handle || user.gh_handle,
+            avatar_url: portrait.avatar_url || user.avatar_url || null,
+          }, origin);
+          const cacheTarget = user.privacy === 'public' && portrait.privacy === 'public'
+            ? user
+            : { privacy: 'private' };
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', profileShareCacheControl(cacheTarget));
+          return res.status(200).send(html);
+        }
+      } catch (portraitErr) {
+        const msg = String(portraitErr?.message || '').toLowerCase();
+        if (portraitErr?.code !== '42P01' && !msg.includes('editorial_portraits')) {
+          console.error('GET /api/profile editorial portrait lookup error:', portraitErr);
+        }
+      }
     }
 
     const [uploads, settingsRows, matchInterest] = await Promise.all([

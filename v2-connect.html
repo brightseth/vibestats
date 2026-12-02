@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiet Semantic Matching — VIBESTATS 2026</title>
+  <meta name="description" content="Find builders working on the adjacent puzzle piece. Matched directly from what people actually built and got stuck on in Claude Code.">
+  <meta property="og:title" content="Quiet Semantic Matching — VIBESTATS 2026">
+  <meta property="og:description" content="No LinkedIn bios, no GitHub commit spam, no recruiter search. Matched directly from what people actually built and got stuck on in Claude Code.">
+  <meta property="og:image" content="https://vibestats.io/api/editorial-og?h=Find+who+is+working+on+your+adjacent+puzzle+piece.&q=No+LinkedIn+bios,+no+GitHub+commit+spam.+Matched+directly+from+what+people+actually+built+and+got+stuck+on.&n=vibestats.io/connect&ink=vermilion">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://vibestats.io/api/editorial-og?h=Find+who+is+working+on+your+adjacent+puzzle+piece.&q=No+LinkedIn+bios,+no+GitHub+commit+spam.+Matched+directly+from+what+people+actually+built+and+got+stuck+on.&n=vibestats.io/connect&ink=vermilion">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F6F3EC'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='none' stroke='%23C84324' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='20' fill='%23141413'%3EV%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <style>
+    :root {
+      --paper: #F6F3EC;
+      --paper-tint: #EFEAE0;
+      --card: #FDFBF7;
+      --hairline: #DED7C8;
+      --hairline-strong: #C9C0AE;
+      --ink: #141413;
+      --ink-secondary: #5C5850;
+      --ink-muted: #8C867B;
+      --vermilion: #C84324;
+      --vermilion-soft: #F9EAE5;
+      --vermilion-hover: #AE371B;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px rgba(20, 20, 19, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--paper);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(20, 20, 19, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--vermilion);
+      outline-offset: 2px;
+    }
+
+    .page-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px 96px;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 0 18px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .brand-edition {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 4px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .nav-link.is-active {
+      color: var(--ink);
+      border-bottom-color: var(--vermilion);
+      font-weight: 600;
+    }
+
+    .auth-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      padding: 6px 13px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .auth-link:hover {
+      border-color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .auth-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+    }
+
+    /* Editorial Header */
+    .editorial-header {
+      padding: 48px 0 34px;
+      max-width: 780px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--vermilion);
+      margin-bottom: 14px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 18px;
+      height: 1.5px;
+      background: var(--vermilion);
+    }
+
+    .editorial-title {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(42px, 6.4vw, 66px);
+      line-height: 1.02;
+      letter-spacing: -0.015em;
+      margin: 0 0 18px;
+      color: var(--ink);
+    }
+
+    .editorial-lead {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      margin: 0;
+      max-width: 640px;
+    }
+
+    /* Match Input Card */
+    .match-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-top: 3px solid var(--vermilion);
+      border-radius: 4px;
+      padding: 26px 28px 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 40px;
+    }
+
+    .match-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .match-card-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .prefill-note {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: var(--paper-tint);
+      border: 1px solid var(--hairline);
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .prefill-note strong {
+      color: var(--vermilion);
+      font-weight: 600;
+    }
+
+    .match-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 78px;
+      resize: vertical;
+      background: var(--paper);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 3px;
+      padding: 11px 13px;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--vermilion);
+      background: #FFFFFF;
+    }
+
+    .match-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chips-prefix {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .example-chip {
+      appearance: none;
+      background: var(--paper);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .example-chip:hover {
+      border-color: var(--vermilion);
+      color: var(--ink);
+      background: var(--vermilion-soft);
+    }
+
+    .example-chip.is-selected {
+      border-color: var(--vermilion);
+      background: var(--vermilion-soft);
+      color: var(--vermilion);
+      font-weight: 600;
+    }
+
+    .btn-vermilion {
+      appearance: none;
+      border: none;
+      background: var(--vermilion);
+      color: #FDFBF7;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      padding: 11px 20px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-vermilion:hover:not(:disabled) {
+      background: var(--vermilion-hover);
+    }
+
+    .btn-vermilion:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-vermilion:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Section Headings */
+    .section-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Ranked Semantic Matches Feed */
+    .matches-section {
+      margin-bottom: 64px;
+    }
+
+    .matches-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .match-result-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--card-ink, var(--vermilion));
+      border-radius: 3px;
+      padding: 24px 26px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-index-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .issue-tag {
+      font-weight: 700;
+      color: var(--card-ink, var(--vermilion));
+    }
+
+    .handle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .mini-avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--hairline);
+    }
+
+    .overlap-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--card-ink, var(--vermilion));
+      background: var(--card-ink-soft, var(--vermilion-soft));
+      border: 1px solid color-mix(in srgb, var(--card-ink, var(--vermilion)) 22%, transparent);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .card-headline {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(28px, 3.6vw, 38px);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin: 0 0 16px;
+      color: var(--ink);
+    }
+
+    .card-headline a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+
+    .why-callout {
+      background: var(--card-ink-soft, var(--vermilion-soft));
+      border: 1px solid color-mix(in srgb, var(--card-ink, var(--vermilion)) 16%, var(--hairline));
+      border-radius: 3px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .why-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--card-ink, var(--vermilion));
+      margin-bottom: 5px;
+    }
+
+    .why-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .topic-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(253, 251, 247, 0.85);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-secondary);
+    }
+
+    .topic-pill.is-complementary {
+      color: var(--card-ink, var(--vermilion));
+      border-color: color-mix(in srgb, var(--card-ink, var(--vermilion)) 32%, transparent);
+      font-weight: 600;
+    }
+
+    .moment-quote {
+      border-left: 2px solid var(--hairline-strong);
+      padding: 2px 0 2px 14px;
+      margin: 0 0 16px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 20px;
+      line-height: 1.32;
+      color: #35332E;
+    }
+
+    .card-notes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 12px 0 16px;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 16px;
+    }
+
+    .note-block-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .note-block-body {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 3px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--ink);
+      background: #FFFFFF;
+    }
+
+    .action-btn.is-primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--card);
+    }
+
+    .action-btn.is-primary:hover {
+      background: #2C2B28;
+    }
+
+    .action-btn.is-copied {
+      border-color: #1F6A4C;
+      background: #E6F2EC;
+      color: #1F6A4C;
+    }
+
+    /* Empty / Invitation / Prompt Cards */
+    .archival-state-card {
+      background: var(--card);
+      border: 1px dashed var(--hairline-strong);
+      border-radius: 4px;
+      padding: 36px 28px;
+      text-align: left;
+    }
+
+    .archival-state-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      line-height: 1.12;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .archival-state-body {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      margin: 0 0 20px;
+      max-width: 560px;
+    }
+
+    /* Recent Issues Index */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .archive-card {
+      background: var(--card);
+      border: 1px solid var(--hairline);
+      border-top: 2.5px solid var(--card-ink, var(--vermilion));
+      border-radius: 3px;
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .archive-card:hover {
+      border-color: var(--hairline-strong);
+      transform: translateY(-1px);
+    }
+
+    .archive-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .archive-issue {
+      font-weight: 700;
+      color: var(--card-ink, var(--vermilion));
+    }
+
+    .archive-headline {
+      font-family: var(--serif);
+      font-size: 26px;
+      line-height: 1.1;
+      margin: 6px 0 8px;
+      color: var(--ink);
+    }
+
+    .archive-subhead {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .archive-obsessed {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin: 10px 0 0;
+      line-height: 1.45;
+    }
+
+    .archive-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .archive-read-link {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .archive-read-link:hover {
+      color: var(--vermilion);
+    }
+
+    .archive-connect-flag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .colophon {
+      margin-top: 72px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .colophon a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        padding: 0 16px 72px;
+      }
+      .masthead {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .editorial-header {
+        padding: 32px 0 24px;
+      }
+      .match-card {
+        padding: 20px 18px;
+      }
+      .match-fields,
+      .card-notes-grid,
+      .archive-grid {
+        grid-template-columns: 1fr;
+      }
+      .match-result-card {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <a class="brand-link" href="/">
+        <span class="brand-mark">VIBESTATS</span>
+        <span class="brand-edition">2026 Zine</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="nav-link" href="/">Make Yours</a>
+        <a class="nav-link is-active" href="/connect" aria-current="page">Connect</a>
+        <a id="auth-link" class="auth-link" href="/api/auth/github/start?returnTo=/connect">Sign in with GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="editorial-header">
+        <div class="eyebrow">QUIET SEMANTIC MATCHING</div>
+        <h1 class="editorial-title">Find builders working on the adjacent puzzle piece.</h1>
+        <p class="editorial-lead">
+          No LinkedIn bios, no GitHub commit spam, no recruiter search. Matched directly from what people actually built and got stuck on in Claude Code.
+        </p>
+      </section>
+
+      <section id="match-input-card" class="match-card" aria-label="Semantic obsession matcher">
+        <div class="match-card-top">
+          <span class="match-card-label">Index Card Inquiry</span>
+          <span id="prefill-note" class="prefill-note" hidden></span>
+        </div>
+
+        <form id="match-form">
+          <div class="match-fields">
+            <div class="field-group">
+              <label class="field-label" for="obsessed-input">
+                What you're deep in right now
+                <span class="field-hint">craft, stack, rabbit holes</span>
+              </label>
+              <textarea
+                id="obsessed-input"
+                class="field-input"
+                rows="3"
+                maxlength="220"
+                placeholder="Agent fleets, live voice bots, adversarial code review"
+              ></textarea>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="looking-input">
+                Where you'd love a sharp partner or contractor
+                <span class="field-hint">blind spots, adjacent edge</span>
+              </label>
+              <textarea
+                id="looking-input"
+                class="field-input"
+                rows="3"
+                maxlength="260"
+                placeholder="WebRTC audio reliability, zero-friction cloud deploys"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="match-controls">
+            <div class="chips-wrap" role="group" aria-label="Example obsession presets">
+              <span class="chips-prefix">Try:</span>
+              <button
+                type="button"
+                class="example-chip"
+                data-obsessed="Live voice bots, WebRTC audio pipelines, low-latency turn detection"
+                data-looking="WebRTC audio reliability, edge media servers, barge-in QA"
+              >Voice bots &amp; WebRTC</button>
+              <button
+                type="button"
+                class="example-chip"
+                data-obsessed="Multi-agent workflows, swarm orchestration, autonomous tool loops"
+                data-looking="Adversarial code review, deterministic evals, agent observability"
+              >Multi-agent workflows</button>
+              <button
+                type="button"
+                class="example-chip"
+                data-obsessed="Zero-friction cloud deploys, Playwright browser QA, fast shipping loops"
+                data-looking="Postgres schema design, edge caching, editorial frontend craft"
+              >Zero-friction deploys &amp; QA</button>
+            </div>
+
+            <button id="find-matches-btn" type="submit" class="btn-vermilion">
+              Find Overlapping Builders
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="matches-section" aria-labelledby="matches-heading">
+        <div class="section-bar">
+          <h2 id="matches-heading" class="section-kicker" style="margin:0;">Ranked Semantic Matches</h2>
+          <span id="matches-status" class="section-meta" aria-live="polite">Ready when you are</span>
+        </div>
+
+        <div id="matches-list" class="matches-list">
+          <div class="archival-state-card">
+            <h3 class="archival-state-title">Describe what you're wrestling with — or tap an example above.</h3>
+            <p class="archival-state-body">
+              We score semantic overlap between your current rabbit holes, your blind spots, and what other builders have shipped in their published 2026 Issues.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="issues-heading">
+        <div class="section-bar">
+          <h2 id="issues-heading" class="section-kicker" style="margin:0;">Recent Issues Index</h2>
+          <span id="issues-status" class="section-meta">Loading public archive…</span>
+        </div>
+
+        <div id="all-issues" class="archive-grid"></div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <span>VIBESTATS · Archival Editorial Zine</span>
+      <span><a href="/">Make Your 2026 Issue</a> · <a href="/match-v1">Legacy Match</a></span>
+    </footer>
+  </div>
+
+  <script src="/lib/report-parser.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var parser = window.VibeReportParser || {};
+      var INK_ACCENTS = parser.INK_ACCENTS || {
+        vermilion: { hex: '#C84324', soft: '#F9EAE5' },
+        cobalt: { hex: '#1E4DC4', soft: '#E8EEF9' },
+        forest: { hex: '#1F6A4C', soft: '#E6F2EC' },
+        ochre: { hex: '#A9630D', soft: '#F7EFE2' },
+        plum: { hex: '#7A2E66', soft: '#F3E8F0' }
+      };
+
+      var authLinkEl = document.getElementById('auth-link');
+      var prefillNoteEl = document.getElementById('prefill-note');
+      var matchFormEl = document.getElementById('match-form');
+      var obsessedInputEl = document.getElementById('obsessed-input');
+      var lookingInputEl = document.getElementById('looking-input');
+      var findBtnEl = document.getElementById('find-matches-btn');
+      var matchesStatusEl = document.getElementById('matches-status');
+      var matchesListEl = document.getElementById('matches-list');
+      var issuesStatusEl = document.getElementById('issues-status');
+      var allIssuesEl = document.getElementById('all-issues');
+      var chipButtons = Array.prototype.slice.call(document.querySelectorAll('.example-chip'));
+
+      var state = {
+        me: null,
+        activeHandle: '',
+        loadedPortrait: null,
+        lastMatches: [],
+        isSearching: false
+      };
+
+      function esc(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeHref(rawUrl, allowRelative) {
+        var val = String(rawUrl || '').trim();
+        if (!val) return '';
+        if (allowRelative && val.charAt(0) === '/' && val.charAt(1) !== '/') {
+          return val;
+        }
+        try {
+          var parsed = new URL(val);
+          if (parsed.protocol === 'https:') {
+            return parsed.toString();
+          }
+        } catch (_err) {
+          return '';
+        }
+        return '';
+      }
+
+      function resolveInk(accentId) {
+        var key = String(accentId || 'vermilion').trim().toLowerCase();
+        return Object.prototype.hasOwnProperty.call(INK_ACCENTS, key)
+          ? INK_ACCENTS[key]
+          : INK_ACCENTS.vermilion;
+      }
+
+      function formatIssueNumber(num) {
+        var n = Math.max(1, Number(num) || 1);
+        var s = String(n);
+        while (s.length < 3) s = '0' + s;
+        return s;
+      }
+
+      function fetchJson(url) {
+        return fetch(url, { credentials: 'same-origin' }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            return { ok: res.ok, status: res.status, data: data };
+          });
+        });
+      }
+
+      function buildWarmIntro(card) {
+        var greeting = card.gh_handle ? 'Hey @' + card.gh_handle + ' — ' : 'Hey — ';
+        var myObsessed = (obsessedInputEl.value || '').trim();
+        var myLooking = (lookingInputEl.value || '').trim();
+        var topics = (card.complementary_topics && card.complementary_topics.length)
+          ? card.complementary_topics
+          : (card.shared_topics || []);
+
+        var overlapPhrase = topics.length
+          ? topics.slice(0, 2).join(' & ')
+          : (card.obsessed_with || 'similar Claude Code builds');
+
+        var contextTail = myLooking
+          ? 'Especially since I’m currently working through ' + myLooking.replace(/\.$/, '') + '.'
+          : (myObsessed
+              ? 'I’ve been deep in ' + myObsessed.replace(/\.$/, '') + ' lately.'
+              : 'Your Issue (“' + (card.headline || '2026 portrait') + '”) caught my eye.');
+
+        var sentence1 = greeting + 'saw your Vibestats Issue (“' + (card.headline || '2026 portrait') + '”) and noticed our work overlaps around ' + overlapPhrase + '.';
+        var sentence2 = contextTail + ' Would love to trade notes sometime if you’re open to it.';
+        return sentence1 + ' ' + sentence2;
+      }
+
+      function copyTextToClipboard(text, btnEl) {
+        function markCopied() {
+          var original = btnEl.getAttribute('data-original-label') || 'Copy Warm Intro';
+          btnEl.setAttribute('data-original-label', original);
+          btnEl.textContent = 'Copied Intro ✓';
+          btnEl.classList.add('is-copied');
+          window.setTimeout(function () {
+            btnEl.textContent = original;
+            btnEl.classList.remove('is-copied');
+          }, 2200);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+            fallbackCopy(text, markCopied);
+          });
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onDone) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onDone();
+        } catch (_err) {
+          // Ignore if blocked
+        }
+        document.body.removeChild(ta);
+      }
+
+      function renderEmptyMatches(messageOverride) {
+        var copy = messageOverride ||
+          'You’re early — drop your /insights report to publish your Issue and we’ll surface matching builders as new Issues land.';
+        matchesListEl.innerHTML =
+          '<div class="archival-state-card">' +
+            '<h3 class="archival-state-title">No matching builders in the index yet.</h3>' +
+            '<p class="archival-state-body">' + esc(copy) + '</p>' +
+            '<a class="btn-vermilion" href="/">Make Your 2026 Issue →</a>' +
+          '</div>';
+      }
+
+      function renderMatches(matches) {
+        state.lastMatches = Array.isArray(matches) ? matches : [];
+        if (!state.lastMatches.length) {
+          matchesStatusEl.textContent = '0 overlapping Issues yet';
+          renderEmptyMatches();
+          return;
+        }
+
+        matchesStatusEl.textContent =
+          state.lastMatches.length + (state.lastMatches.length === 1 ? ' overlapping Issue' : ' overlapping Issues');
+
+        var html = state.lastMatches.map(function (card, idx) {
+          var ink = resolveInk(card.ink_accent);
+          var issueLabel = 'ISSUE № ' + formatIssueNumber(card.issue_number);
+          var handleLabel = card.gh_handle ? '@' + card.gh_handle : 'Anonymous';
+          var issueHref = safeHref(card.url, true) || '/';
+          var contactHref = safeHref(card.contact_url, false);
+          var avatarSrc = safeHref(card.avatar_url, false);
+          var score = Math.max(0, Math.min(100, Math.round(Number(card.score) || 0)));
+
+          var compTopics = Array.isArray(card.complementary_topics) ? card.complementary_topics : [];
+          var sharedTopics = Array.isArray(card.shared_topics) ? card.shared_topics : [];
+          var seenTopics = {};
+          var topicHtmlParts = [];
+
+          compTopics.forEach(function (t) {
+            var key = String(t || '').trim().toLowerCase();
+            if (!key || seenTopics[key]) return;
+            seenTopics[key] = true;
+            topicHtmlParts.push('<span class="topic-pill is-complementary">' + esc(t) + '</span>');
+          });
+          sharedTopics.forEach(function (t) {
+            var key = String(t || '').trim().toLowerCase();
+            if (!key || seenTopics[key]) return;
+            seenTopics[key] = true;
+            topicHtmlParts.push('<span class="topic-pill">' + esc(t) + '</span>');
+          });
+
+          var avatarHtml = avatarSrc
+            ? '<img class="mini-avatar" src="' + esc(avatarSrc) + '" alt="" loading="lazy">'
+            : '';
+
+          var momentHtml = card.fun_moment
+            ? '<blockquote class="moment-quote">“' + esc(card.fun_moment) + '”</blockquote>'
+            : '';
+
+          var hasNotes = Boolean(card.obsessed_with || card.looking_for_note);
+          var notesHtml = hasNotes
+            ? '<div class="card-notes-grid">' +
+                '<div>' +
+                  '<div class="note-block-label">Currently obsessed with</div>' +
+                  '<p class="note-block-body">' + esc(card.obsessed_with || '—') + '</p>' +
+                '</div>' +
+                '<div>' +
+                  '<div class="note-block-label">Open to</div>' +
+                  '<p class="note-block-body">' + esc(card.looking_for_note || '—') + '</p>' +
+                '</div>' +
+              '</div>'
+            : '';
+
+          var contactHtml = contactHref
+            ? '<a class="action-btn" href="' + esc(contactHref) + '" target="_blank" rel="noopener noreferrer">Say Hi →</a>'
+            : '';
+
+          return (
+            '<article class="match-result-card" style="--card-ink:' + esc(ink.hex) + ';--card-ink-soft:' + esc(ink.soft) + ';">' +
+              '<div class="card-top-row">' +
+                '<div class="card-index-meta">' +
+                  '<span class="issue-tag">' + esc(issueLabel) + '</span>' +
+                  '<span aria-hidden="true">·</span>' +
+                  '<span class="handle-inline">' + avatarHtml + esc(handleLabel) + '</span>' +
+                '</div>' +
+                '<span class="overlap-pill">' + esc(score) + '% overlap</span>' +
+              '</div>' +
+              '<h3 class="card-headline"><a href="' + esc(issueHref) + '">' + esc(card.headline || 'Untitled Issue') + '</a></h3>' +
+              '<div class="why-callout">' +
+                '<div class="why-label">WHY YOU TWO SHOULD MEET</div>' +
+                '<p class="why-text">' + esc(card.why || '') + '</p>' +
+                (topicHtmlParts.length ? '<div class="topic-pills">' + topicHtmlParts.join('') + '</div>' : '') +
+              '</div>' +
+              momentHtml +
+              notesHtml +
+              '<div class="card-actions">' +
+                '<div class="card-actions-left">' +
+                  '<a class="action-btn is-primary" href="' + esc(issueHref) + '">Read Full Issue →</a>' +
+                  contactHtml +
+                '</div>' +
+                '<button type="button" class="action-btn copy-intro-btn" data-match-index="' + idx + '">Copy Warm Intro</button>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+
+        matchesListEl.innerHTML = html;
+      }
+
+      function renderRecentIssues(portraits) {
+        var list = Array.isArray(portraits) ? portraits : [];
+        if (!list.length) {
+          issuesStatusEl.textContent = '0 public Issues yet';
+          allIssuesEl.innerHTML =
+            '<div class="archival-state-card" style="grid-column: 1 / -1;">' +
+              '<h3 class="archival-state-title">The 2026 shelf is waiting for its first Issues.</h3>' +
+              '<p class="archival-state-body">Drop your Claude Code /insights report locally to mint a 1-of-1 portrait in the archive.</p>' +
+              '<a class="btn-vermilion" href="/">Make Your 2026 Issue →</a>' +
+            '</div>';
+          return;
+        }
+
+        issuesStatusEl.textContent = list.length + (list.length === 1 ? ' public Issue' : ' public Issues');
+        allIssuesEl.innerHTML = list.map(function (p) {
+          var ink = resolveInk(p.ink_accent);
+          var issueHref = safeHref(p.url, true) || '/';
+          var issueLabel = 'ISSUE № ' + formatIssueNumber(p.issue_number);
+          var handleLabel = p.gh_handle ? '@' + p.gh_handle : 'Anonymous';
+          var subline = p.subhead || p.stats_line || '';
+          var obsessed = p.obsessed_with ? 'Obsessed with: ' + p.obsessed_with : '';
+
+          return (
+            '<article class="archive-card" style="--card-ink:' + esc(ink.hex) + ';">' +
+              '<div>' +
+                '<div class="archive-meta">' +
+                  '<span class="archive-issue">' + esc(issueLabel) + '</span>' +
+                  '<span>' + esc(handleLabel) + '</span>' +
+                '</div>' +
+                '<h3 class="archive-headline"><a href="' + esc(issueHref) + '">' + esc(p.headline || 'Untitled Issue') + '</a></h3>' +
+                (subline ? '<p class="archive-subhead">' + esc(subline) + '</p>' : '') +
+                (obsessed ? '<p class="archive-obsessed">' + esc(obsessed) + '</p>' : '') +
+              '</div>' +
+              '<div class="archive-footer">' +
+                '<a class="archive-read-link" href="' + esc(issueHref) + '">Read Full Issue →</a>' +
+                (p.open_to_connect ? '<span class="archive-connect-flag">Open to connect</span>' : '') +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function matchesLoadedPortraitInputs() {
+        if (!state.loadedPortrait || !state.activeHandle) return false;
+        var currentObsessed = obsessedInputEl.value.trim();
+        var currentLooking = lookingInputEl.value.trim();
+        return (
+          currentObsessed === String(state.loadedPortrait.obsessed_with || '').trim() &&
+          currentLooking === String(state.loadedPortrait.looking_for_note || '').trim()
+        );
+      }
+
+      function runSemanticMatch() {
+        if (state.isSearching) return;
+        state.isSearching = true;
+        findBtnEl.disabled = true;
+        findBtnEl.textContent = 'Matching…';
+        matchesStatusEl.textContent = 'Scanning published Issues…';
+
+        var params = new URLSearchParams();
+        var obsessed = obsessedInputEl.value.trim();
+        var looking = lookingInputEl.value.trim();
+        var usingOwnPortrait = matchesLoadedPortraitInputs();
+
+        if (usingOwnPortrait && state.activeHandle) {
+          params.set('handle', state.activeHandle);
+        }
+        if (obsessed) params.set('obsessed', obsessed);
+        if (looking) params.set('looking', looking);
+        if (usingOwnPortrait && state.loadedPortrait && state.loadedPortrait.blind_spot) {
+          params.set('blindSpot', state.loadedPortrait.blind_spot);
+        }
+
+        fetchJson('/api/semantic-matches?' + params.toString())
+          .then(function (res) {
+            if (!res.ok) {
+              matchesStatusEl.textContent = 'Could not load matches right now';
+              renderEmptyMatches('Matching is temporarily unavailable — try again in a moment, or browse Recent Issues below.');
+              return;
+            }
+            var rawMatches = (res.data && Array.isArray(res.data.matches)) ? res.data.matches : [];
+            // If a signed-in user edited their inputs away from their own portrait, avoid matching them with themselves.
+            if (!usingOwnPortrait && state.activeHandle) {
+              var lowerSelf = state.activeHandle.toLowerCase();
+              rawMatches = rawMatches.filter(function (m) {
+                return !m.gh_handle || m.gh_handle.toLowerCase() !== lowerSelf;
+              });
+            }
+            renderMatches(rawMatches);
+          })
+          .catch(function () {
+            matchesStatusEl.textContent = 'Connection error';
+            renderEmptyMatches('Could not reach the matching index right now. Browse Recent Issues below or retry.');
+          })
+          .finally(function () {
+            state.isSearching = false;
+            findBtnEl.disabled = false;
+            findBtnEl.textContent = 'Find Overlapping Builders';
+          });
+      }
+
+      function hydrateAuth(meUser) {
+        if (!meUser || !meUser.gh_handle) return;
+        state.me = meUser;
+        var avatar = safeHref(meUser.avatar_url, false);
+        authLinkEl.href = '/u/' + encodeURIComponent(meUser.gh_handle);
+        authLinkEl.innerHTML =
+          (avatar ? '<img class="auth-avatar" src="' + esc(avatar) + '" alt="">' : '') +
+          '<span>@' + esc(meUser.gh_handle) + '</span>';
+      }
+
+      function clearSelectedChip() {
+        chipButtons.forEach(function (btn) { btn.classList.remove('is-selected'); });
+      }
+
+      matchFormEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        runSemanticMatch();
+      });
+
+      obsessedInputEl.addEventListener('input', clearSelectedChip);
+      lookingInputEl.addEventListener('input', clearSelectedChip);
+
+      chipButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          clearSelectedChip();
+          btn.classList.add('is-selected');
+          obsessedInputEl.value = btn.getAttribute('data-obsessed') || '';
+          lookingInputEl.value = btn.getAttribute('data-looking') || '';
+          runSemanticMatch();
+        });
+      });
+
+      matchesListEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.copy-intro-btn');
+        if (!btn) return;
+        var idx = Number(btn.getAttribute('data-match-index'));
+        var card = state.lastMatches[idx];
+        if (!card) return;
+        copyTextToClipboard(buildWarmIntro(card), btn);
+      });
+
+      // Boot: load Recent Issues + /api/me + optional ?handle= portrait in parallel
+      var query = new URLSearchParams(window.location.search);
+      var queryHandle = (query.get('handle') || '').replace(/^@/, '').trim();
+      var queryObsessed = (query.get('obsessed') || '').trim();
+      var queryLooking = (query.get('looking') || '').trim();
+
+      fetchJson('/api/portraits?limit=12').then(function (res) {
+        var portraits = (res.data && Array.isArray(res.data.portraits)) ? res.data.portraits : [];
+        renderRecentIssues(portraits);
+      }).catch(function () {
+        issuesStatusEl.textContent = 'Unavailable';
+        renderRecentIssues([]);
+      });
+
+      fetchJson('/api/me')
+        .then(function (meRes) {
+          var user = (meRes.ok && meRes.data && meRes.data.user) ? meRes.data.user : null;
+          if (user) hydrateAuth(user);
+          var targetHandle = queryHandle || (user && user.gh_handle) || '';
+          state.activeHandle = targetHandle;
+
+          if (targetHandle) {
+            return fetchJson('/api/portraits?handle=' + encodeURIComponent(targetHandle))
+              .then(function (pRes) {
+                var portrait = (pRes.ok && pRes.data && pRes.data.portrait) ? pRes.data.portrait : null;
+                if (portrait) {
+                  state.loadedPortrait = portrait;
+                  if (!queryObsessed && portrait.obsessed_with) {
+                    obsessedInputEl.value = portrait.obsessed_with;
+                  }
+                  if (!queryLooking && portrait.looking_for_note) {
+                    lookingInputEl.value = portrait.looking_for_note;
+                  }
+                  prefillNoteEl.innerHTML =
+                    'Pre-filled from <strong>@' + esc(targetHandle) + '</strong> · Issue № ' +
+                    esc(formatIssueNumber(portrait.issue_number));
+                  prefillNoteEl.hidden = false;
+                  runSemanticMatch();
+                  return;
+                }
+                if (queryObsessed || queryLooking) {
+                  if (queryObsessed) obsessedInputEl.value = queryObsessed;
+                  if (queryLooking) lookingInputEl.value = queryLooking;
+                  runSemanticMatch();
+                }
+              });
+          }
+
+          if (queryObsessed || queryLooking) {
+            if (queryObsessed) obsessedInputEl.value = queryObsessed;
+            if (queryLooking) lookingInputEl.value = queryLooking;
+            runSemanticMatch();
+          }
+          return null;
+        })
+        .catch(function () {
+          if (queryObsessed || queryLooking) {
+            if (queryObsessed) obsessedInputEl.value = queryObsessed;
+            if (queryLooking) lookingInputEl.value = queryLooking;
+            runSemanticMatch();
+          }
+        });
+    })();
+  </script>
+</body>
+</html>

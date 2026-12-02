@@ -9,10 +9,12 @@ import { profileShareProof, rarityForSignature } from './_lib/social-proof.js';
 import { signatureFromUpload } from './_lib/signatures.js';
 import { attributionRefFromQuery, recordViralEvent, sourceRefForProfile } from './_lib/viral-events.js';
 
-const HOME_HTML = readFileSync(new URL('../home.html', import.meta.url), 'utf8');
+const HOME_HTML = readFileSync(new URL('../v2-home.html', import.meta.url), 'utf8');
 const HANDLE_RE = /^[a-zA-Z0-9-]{1,39}$/;
 
 const ARCHETYPES = archetypeMap(['name', 'short']);
+
+const EDITORIAL_OG_QUERY = 'h=Your+year+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion';
 
 function esc(value) {
   return String(value || '')
@@ -49,13 +51,17 @@ function compareFirstUrl(origin, { handle = '', archetype = '' } = {}) {
   return query ? `${origin}/?${query}` : `${origin}/`;
 }
 
-function genericHomeMetadata(origin) {
+export function homepageMeta(origin = 'https://vibestats.io') {
   return {
-    title: "Who would you build best with? | vibestats",
-    description: 'Claude Code already knows how you build. Reveal your archetype and your pairing chemistry: The Orchestrator, The Shipper, The Deep Diver...',
+    title: 'Your year in Claude Code, turned into a 1-of-1 portrait. | Vibestats',
+    description: 'Skip the LinkedIn resume and the GitHub commit graph. Drop your local Claude Code /insights report and share what you actually built.',
     url: `${origin}/`,
-    image: `${origin}/og-card.png`,
+    image: `${origin}/api/editorial-og?${EDITORIAL_OG_QUERY}`,
   };
+}
+
+function genericHomeMetadata(origin) {
+  return homepageMeta(origin);
 }
 
 export function archetypeInviteMetadata(archetype, origin = 'https://vibestats.io') {
@@ -118,26 +124,16 @@ export function homeMetadataForInvite({
 }
 
 function injectHomeMeta(html, meta) {
-  const twitterTags = `
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(meta.title)}">
-  <meta name="twitter:description" content="${esc(meta.description)}">
-  <meta name="twitter:image" content="${esc(meta.image)}">`;
-
   return html
-    .replace('<title>Reveal Your Vibecoding Personality | vibestats</title>', `<title>${esc(meta.title)}</title>`)
-    .replace(
-      '<meta name="description" content="Claude Code already knows how you build. Run /insights, reveal your vibecoding personality, and compare with other coding-agent users.">',
-      `<meta name="description" content="${esc(meta.description)}">`,
-    )
-    .replace('<meta property="og:title" content="Who would you build best with? | vibestats">', `<meta property="og:title" content="${esc(meta.title)}">`)
-    .replace('<meta property="og:description" content="Claude Code already knows how you build. Reveal your archetype and your pairing chemistry: The Orchestrator, The Shipper, The Deep Diver...">', `<meta property="og:description" content="${esc(meta.description)}">`)
-    .replace('<meta property="og:url" content="https://vibestats.io">', `<meta property="og:url" content="${esc(meta.url)}">`)
-    .replace('<meta property="og:image" content="https://vibestats.io/og-card.png">', `<meta property="og:image" content="${esc(meta.image)}">`)
-    .replace(
-      '<meta name="twitter:card" content="summary_large_image">\n  <meta name="twitter:image" content="https://vibestats.io/og-card.png">',
-      twitterTags,
-    );
+    .replace(/<title>[^<]*<\/title>/i, () => `<title>${esc(meta.title)}</title>`)
+    .replace(/<meta\s+name="description"\s+content="[^"]*">/i, () => `<meta name="description" content="${esc(meta.description)}">`)
+    .replace(/<meta\s+property="og:title"\s+content="[^"]*">/i, () => `<meta property="og:title" content="${esc(meta.title)}">`)
+    .replace(/<meta\s+property="og:description"\s+content="[^"]*">/i, () => `<meta property="og:description" content="${esc(meta.description)}">`)
+    .replace(/<meta\s+property="og:url"\s+content="[^"]*">/i, () => `<meta property="og:url" content="${esc(meta.url)}">`)
+    .replace(/<meta\s+property="og:image"\s+content="[^"]*">/i, () => `<meta property="og:image" content="${esc(meta.image)}">`)
+    .replace(/<meta\s+name="twitter:title"\s+content="[^"]*">/i, () => `<meta name="twitter:title" content="${esc(meta.title)}">`)
+    .replace(/<meta\s+name="twitter:description"\s+content="[^"]*">/i, () => `<meta name="twitter:description" content="${esc(meta.description)}">`)
+    .replace(/<meta\s+name="twitter:image"\s+content="[^"]*">/i, () => `<meta name="twitter:image" content="${esc(meta.image)}">`);
 }
 
 async function resolveInviteMetadata(req, origin) {
