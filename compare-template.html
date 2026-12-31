@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Why You Two Click | vibestats</title>
+  <meta name="description" content="See why two builders click, what you each bring to the table, and try a 45-minute build together.">
+  <meta property="og:title" content="Why You Two Click | vibestats">
+  <meta property="og:description" content="See how two coding styles click together — chemistry, strengths, and a 45-min build to try right now.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vibestats.io/compare">
+  <meta property="og:image" content="https://vibestats.io/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://vibestats.io/og-card.png">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <style>
+    :root {
+      --bg: #06060a; --surface: #0d0d16; --surface-2: #141522; --border: rgba(255,255,255,0.12);
+      --text: #eef0f6; --text-muted: #adadc4; --text-dim: #8888a4;
+      --accent: #6B8FFF; --purple: #a78bfa; --green: #34d399; --amber: #fbbf24;
+      --red: #ef4444; --pink: #ff79c6; --cyan: #22d3ee;
+      --a-color: #6B8FFF; --b-color: #34d399;
+      --mono: 'JetBrains Mono', 'SF Mono', Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background:
+        radial-gradient(ellipse 75% 42% at 22% 0%, color-mix(in srgb, var(--a-color) 16%, transparent), transparent 68%),
+        radial-gradient(ellipse 75% 42% at 78% 4%, color-mix(in srgb, var(--b-color) 14%, transparent), transparent 68%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease;
+    }
+
+    .page {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; padding: 28px 20px 64px; text-align: center;
+    }
+
+    .topbar {
+      width: min(620px, 92vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .logo {
+      font-family: var(--mono); font-size: 13px; font-weight: 700;
+      background: linear-gradient(135deg, var(--a-color), var(--b-color));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; letter-spacing: 0.05em;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .nav-pill:hover { border-color: var(--accent); color: #fff; }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 44px); font-weight: 900; color: #fff;
+      letter-spacing: -0.03em; line-height: 1.08; max-width: 560px; margin: 0 auto 10px;
+    }
+    .subtitle {
+      font-size: 15.5px; color: var(--text-muted); max-width: 490px;
+      line-height: 1.6; margin: 0 auto 32px;
+    }
+
+    /* Picker grid */
+    .you-label {
+      font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 12px;
+    }
+    .you-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 24px; border-radius: 14px; margin-bottom: 28px;
+      font-family: var(--sans); font-size: 18px; font-weight: 800;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .pick-label {
+      font-size: 13.5px; font-weight: 700; color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .archetype-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      width: min(460px, 92vw); margin: 0 auto 36px;
+    }
+    .arch-pick {
+      padding: 16px 12px; border-radius: 14px; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border);
+      transition: all 0.2s; text-align: center; text-decoration: none;
+      min-height: 56px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+    }
+    .arch-pick:hover { border-color: var(--accent); background: rgba(107,143,255,0.08); }
+    .arch-pick-name {
+      font-family: var(--sans); font-size: 15px; font-weight: 800; color: #fff;
+    }
+    .arch-pick-tag {
+      font-size: 11.5px; color: var(--text-dim);
+    }
+
+    /* Result card (Spotify Blend energy) */
+    .result { display: none; width: min(620px, 92vw); }
+    .result.visible { display: block; }
+
+    .pair-card {
+      background:
+        radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--a-color) 24%, transparent), transparent 52%),
+        radial-gradient(circle at 82% 12%, color-mix(in srgb, var(--b-color) 24%, transparent), transparent 52%),
+        linear-gradient(155deg, #0d0e1a, #131526);
+      border: 1px solid color-mix(in srgb, var(--a-color) 32%, rgba(255,255,255,0.12));
+      border-radius: 22px;
+      padding: 30px 24px 24px; text-align: center; position: relative; overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .pair-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--a-color), var(--purple), var(--b-color));
+    }
+
+    .pair-vs {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .pair-person {
+      display: grid; justify-items: center; gap: 4px; min-width: 0;
+    }
+    .pair-type {
+      font-size: clamp(16px, 3.6vw, 20px); font-weight: 800;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pair-profile-meta {
+      max-width: 220px; color: var(--text-dim); font-family: var(--mono);
+      font-size: 10.5px; line-height: 1.4;
+    }
+    .pair-x {
+      font-family: var(--mono); font-size: 16px; color: var(--text-dim);
+    }
+
+    .chem-hero {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 14px;
+      padding: 12px 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(6, 7, 14, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    .chem-score-big {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(44px, 10vw, 62px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, var(--a-color), #ffffff 48%, var(--b-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .chem-score-caption {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .pair-name {
+      font-size: clamp(28px, 6.5vw, 42px); font-weight: 900; color: #fff;
+      letter-spacing: -0.03em; line-height: 1.08; margin-bottom: 10px;
+    }
+
+    .pair-chemistry {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .chem-star {
+      width: 18px; height: 18px; color: var(--amber);
+    }
+    .chem-star.empty { opacity: 0.18; }
+    .chem-label {
+      font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);
+      margin-left: 6px; letter-spacing: 0.03em;
+    }
+
+    /* Centerpiece 1: Why you two click */
+    .why-click-box {
+      padding: 18px;
+      margin-bottom: 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(107,143,255,0.28);
+      background: linear-gradient(155deg, rgba(107,143,255,0.11), rgba(167,139,250,0.06));
+      text-align: left;
+      display: grid;
+      gap: 10px;
+    }
+    .why-click-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a5bfff;
+    }
+    .pair-dynamic {
+      font-size: 16px; color: #fff; line-height: 1.58; font-weight: 500;
+    }
+    .facet-match {
+      display: none;
+      margin-top: 2px;
+      padding: 12px 14px;
+      border: 1px solid rgba(107,143,255,0.24);
+      border-radius: 11px;
+      background: rgba(0,0,0,0.26);
+      text-align: left;
+    }
+    .facet-match.visible { display: block; }
+    .facet-match-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #a5bfff;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .facet-match-head strong {
+      color: #fff;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .facet-match-line {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .pair-traits {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;
+      text-align: left;
+    }
+    .pair-trait {
+      padding: 13px; background: rgba(255,255,255,0.04);
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .pair-trait-label {
+      font-size: 11.5px; color: var(--text-dim); font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .pair-trait-val {
+      font-size: 14px; font-weight: 700; color: #fff;
+    }
+
+    .pair-brand {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+      background: linear-gradient(135deg, var(--a-color), var(--b-color));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .result-actions {
+      display: flex; gap: 10px; margin-top: 20px; justify-content: center; flex-wrap: wrap;
+    }
+    .action-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 11px; font-family: var(--sans);
+      font-size: 13.5px; text-decoration: none; cursor: pointer;
+      border: none; transition: all 0.2s; font-weight: 600; min-height: 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .action-btn-x { background: #fff; color: #000; }
+    .action-btn-x:hover { background: #e6e6e6; }
+    .action-btn-copy {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: var(--text);
+    }
+    .action-btn-copy:hover { border-color: var(--accent); color: #fff; }
+    .action-btn-cta {
+      background: linear-gradient(135deg, rgba(107,143,255,0.22), rgba(167,139,250,0.14));
+      border: 1px solid rgba(107,143,255,0.45); color: #eef3ff;
+    }
+    .action-btn-cta:hover { border-color: var(--accent); color: #fff; }
+
+    .compare-status {
+      min-height: 18px; margin: -16px 0 20px;
+      color: var(--text-dim); font-size: 13.5px;
+    }
+    .reveal-cta {
+      display: none; width: min(560px, 92vw); margin: -12px auto 28px;
+      padding: 18px; border: 1px solid rgba(107,143,255,0.3);
+      border-radius: 16px; background: rgba(107,143,255,0.07); text-align: left;
+    }
+    .reveal-cta.visible { display: grid; gap: 12px; }
+    .reveal-cta strong {
+      display: block; color: #fff; font-size: 15.5px; margin-bottom: 4px;
+    }
+    .reveal-cta span {
+      display: block; color: var(--text-muted); font-size: 13.5px; line-height: 1.5;
+    }
+    .reveal-command-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+      align-items: center;
+    }
+    .reveal-command-row code {
+      min-width: 0; overflow-x: auto; white-space: nowrap;
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; font-family: var(--mono); font-size: 11.5px;
+    }
+    .copy-command {
+      min-height: 40px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid rgba(52,211,153,0.48);
+      background: rgba(52,211,153,0.16); color: #d1fae5;
+      font-family: var(--sans); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .copy-command:hover { border-color: var(--green); color: #fff; }
+    .copy-command.secondary {
+      border-color: rgba(107,143,255,0.4);
+      background: rgba(107,143,255,0.14);
+      color: #dbe7ff;
+    }
+    .copy-command.secondary:hover { border-color: var(--accent); color: #fff; }
+
+    /* Centerpiece 2: Try a 45-Min Build Together */
+    .trial-brief-card {
+      display: none;
+      margin-top: 18px;
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      background: linear-gradient(150deg, rgba(12, 22, 19, 0.96), rgba(16, 22, 34, 0.96));
+      text-align: left;
+    }
+    .trial-brief-card.visible { display: grid; gap: 13px; }
+    .trial-brief-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .trial-brief-eyebrow {
+      font-family: var(--mono); font-size: 11px; font-weight: 700;
+      color: #6ee7b7; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .trial-brief-pills {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .trial-pill {
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(107, 143, 255, 0.36);
+      background: rgba(107, 143, 255, 0.14);
+      color: #eef3ff; font-size: 11.5px; font-weight: 600;
+    }
+    .trial-mode-switch {
+      display: flex; gap: 6px; flex-wrap: wrap;
+    }
+    .trial-mode-btn {
+      min-height: 34px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-muted); font-family: var(--sans); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .trial-mode-btn:hover { border-color: var(--green); color: #fff; }
+    .trial-mode-btn.active {
+      border-color: rgba(52,211,153,0.68);
+      background: rgba(52,211,153,0.2);
+      color: #ecfdf5;
+    }
+    .trial-brief-title {
+      font-size: 21px; font-weight: 900; color: #fff; letter-spacing: -0.02em;
+    }
+    .trial-brief-prompt {
+      font-size: 14.5px; color: #f5f6fa; line-height: 1.6;
+      padding: 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .trial-brief-sub {
+      font-size: 12.5px; color: var(--text-muted);
+    }
+    .trial-brief-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .archetype-grid { gap: 8px; }
+      .pair-traits { grid-template-columns: 1fr; }
+      .arch-pick { padding: 14px 10px; }
+      .result-actions { flex-direction: column; align-items: stretch; }
+      .action-btn { justify-content: center; min-height: 44px; }
+      .pair-vs { flex-direction: column; gap: 8px; }
+      .reveal-command-row { grid-template-columns: 1fr; }
+      .copy-command { width: 100%; min-height: 44px; }
+      .trial-mode-btn { min-height: 40px; }
+    }
+
+    @supports (padding: env(safe-area-inset-bottom)) {
+      .page { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="logo" href="/">vibestats</a>
+      <div class="nav-links">
+        <a class="nav-pill" href="/match">Find builders</a>
+        <a class="nav-pill" href="/browse">Browse</a>
+      </div>
+    </header>
+
+    <!-- Picker state -->
+    <div id="picker">
+      <h1 id="picker-title">See why you two click</h1>
+      <p class="subtitle" id="picker-subtitle">Pick their coding style to see your chemistry and get a 45-min build idea to try together.</p>
+      <div class="compare-status" id="compare-status"></div>
+      <div class="trial-brief-card" id="picker-trial-brief" style="width:min(620px,92vw);margin:0 auto 24px"></div>
+      <div class="reveal-cta" id="reveal-cta"></div>
+      <div id="you-section"></div>
+      <div class="pick-label" id="pick-label">Your partner builds like...</div>
+      <div class="archetype-grid" id="archetype-grid"></div>
+      <p style="font-size:13px;color:var(--text-dim);max-width:420px;margin:0 auto">
+        Don't know their style yet? Send them to
+        <a href="/" style="color:var(--accent);text-decoration:none">vibestats.io</a>
+        to reveal theirs in 30 seconds.
+      </p>
+    </div>
+
+    <!-- Result state -->
+    <div class="result" id="result">
+      <div class="pair-card" id="pair-card">
+        <div class="pair-vs" id="pair-vs"></div>
+        <div class="chem-hero" id="chem-hero">
+          <span class="chem-score-big" id="chem-score-big">92%</span>
+          <span class="chem-score-caption">CHEMISTRY</span>
+        </div>
+        <div class="pair-name" id="pair-name"></div>
+        <div class="pair-chemistry" id="pair-chemistry"></div>
+        <div class="why-click-box">
+          <div class="why-click-eyebrow">Why you two click</div>
+          <div class="pair-dynamic" id="pair-dynamic"></div>
+          <div id="facet-match-slot"></div>
+        </div>
+        <div class="pair-traits" id="pair-traits"></div>
+        <div class="pair-brand">vibestats.io</div>
+      </div>
+      <div class="trial-brief-card" id="trial-brief-card"></div>
+      <div class="result-actions" id="result-actions"></div>
+    </div>
+  </div>
+
+  <script src="/lib/compat.js"></script>
+  <script src="/api/archetype-identity"></script>
+  <script>
+    const ARCHETYPES = window.VIBESTATS_ARCHETYPES;
+
+    function getCompat(a, b) {
+      return window.VibeCompat.getPairing(a, b);
+    }
+
+    const starSVG = `<svg class="chem-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+    const starEmptySVG = `<svg class="chem-star empty" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+    const HANDLE_RE = /^[a-zA-Z0-9-]{1,39}$/;
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (n) => Number(n || 0).toLocaleString();
+    const CLAIM_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s --';
+    const STATUS_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s -- status';
+    const REVEAL_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal';
+    const INSTALL_CLAUDE_COMMAND = 'curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command';
+    const ENGAGEMENT_MODE_LABELS = {
+      'co-founder': 'Co-founder',
+      'core-team': 'Core team',
+      'sprint-contractor': '1–2 wk Sprint',
+      'pair-jam': 'Pair jam',
+      'pair-coding': 'Pair jam',
+      hire: 'Hiring / Team',
+      mentor: 'Mentor',
+      mentee: 'Mentee',
+    };
+    const TRIAL_SWITCH_MODES = [
+      { id: 'pair-jam', label: 'Pair jam' },
+      { id: 'co-founder', label: 'Co-founder' },
+      { id: 'core-team', label: 'Core team' },
+      { id: 'sprint-contractor', label: '1–2 wk Sprint' },
+    ];
+    const CRAFT_DOMAIN_META = {
+      'agent-orchestration': { label: 'AI Agents & Swarms', short: 'AI Agents' },
+      'mcp-and-tooling': { label: 'Dev Tools & MCP', short: 'MCP & CLI' },
+      'realtime-voice-media': { label: 'Live Voice & Video', short: 'Voice & Video' },
+      'frontend-ui-craft': { label: 'Frontend & UI', short: 'Frontend & UI' },
+      'backend-apis-data': { label: 'APIs & Databases', short: 'APIs & SQL' },
+      'systems-and-infra': { label: 'Cloud & Infra', short: 'Cloud & Ops' },
+      'mobile-and-desktop': { label: 'iOS & Native Apps', short: 'iOS & Mac' },
+      'ai-evals-and-ml': { label: 'AI Evals & Models', short: 'AI & Evals' },
+      'protocols-and-crypto': { label: 'Crypto & Protocols', short: 'Protocols' },
+      'testing-and-verification': { label: 'Testing & QA', short: 'Testing & QA' },
+      'security-and-privacy': { label: 'Auth & Privacy', short: 'Security' },
+      'zero-to-one-shipping': { label: '0-to-1 Shipping', short: '0-to-1 Ship' },
+      'architecture-and-refactoring': { label: 'System Design', short: 'Architecture' },
+      'growth-and-viral-loops': { label: 'Viral & Growth', short: 'Growth Loops' },
+    };
+    let currentComparison = null;
+    let currentTrialIntroText = '';
+    let currentClaudePingSnippet = '';
+    let selectedTrialModeOverride = '';
+
+    function setDualAura(aColor, bColor) {
+      const aHex = aColor || '#6B8FFF';
+      const bHex = bColor || '#34d399';
+      document.documentElement.style.setProperty('--a-color', aHex);
+      document.documentElement.style.setProperty('--b-color', bHex);
+    }
+
+    function parseTrialBriefParams() {
+      const params = new URLSearchParams(window.location.search);
+      const rawMode = String(selectedTrialModeOverride || params.get('mode') || '').trim().toLowerCase();
+      const mode = ENGAGEMENT_MODE_LABELS[rawMode] ? rawMode : '';
+      const rawCrafts = String(params.get('crafts') || '').trim();
+      const crafts = rawCrafts
+        ? rawCrafts
+          .split(',')
+          .map((c) => c.trim().toLowerCase())
+          .filter((c, idx, arr) => CRAFT_DOMAIN_META[c] && arr.indexOf(c) === idx)
+          .slice(0, 4)
+        : [];
+      return {
+        active: Boolean(mode || crafts.length),
+        mode: mode || 'pair-jam',
+        modeLabel: ENGAGEMENT_MODE_LABELS[mode || 'pair-jam'] || 'Pair jam',
+        crafts,
+      };
+    }
+
+    function buildClientTrialPrompt(aSubject, bSubject, trialParams) {
+      const domainLabels = trialParams.crafts
+        .slice(0, 2)
+        .map((id) => CRAFT_DOMAIN_META[id].label);
+      const craftPhrase = domainLabels.length ? domainLabels.join(' + ') : 'one clean slice';
+      const whoA = aSubject?.handle ? `@${aSubject.handle}` : `the ${ARCHETYPES[aSubject?.type]?.short || 'Builder'}`;
+      const whoB = bSubject?.handle ? `@${bSubject.handle}` : (bSubject?.type ? `the ${ARCHETYPES[bSubject.type]?.short || 'Shipper'}` : 'you');
+      const shipsVerb = whoB === 'you' ? 'ship' : 'ships';
+      const modeNote = trialParams.mode === 'co-founder'
+        ? '45-min co-founder test build'
+        : trialParams.mode === 'core-team'
+          ? '45-min teammate test build'
+          : (trialParams.mode === 'sprint-contractor' || trialParams.mode === 'hire')
+            ? '45-min sprint test build'
+            : '45-min test build';
+      return `${modeNote}: ${whoA} maps the goal while ${whoB} ${shipsVerb} ${craftPhrase} end-to-end.`;
+    }
+
+    function renderTrialBriefCard(containerId, aSubject, bSubject, shareUrl, options = {}) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const alwaysShow = Boolean(options.alwaysShow);
+      const trial = parseTrialBriefParams();
+      if (!trial.active && !alwaysShow) {
+        el.innerHTML = '';
+        el.classList.remove('visible');
+        return;
+      }
+      const promptText = buildClientTrialPrompt(aSubject, bSubject, trial);
+      const targetHandle = bSubject?.handle || aSubject?.handle || bSubject?.type || 'builder';
+      currentClaudePingSnippet = `claude "let's try a 45-min build with @${targetHandle}: ${promptText.replace(/"/g, "'")}"`;
+      currentTrialIntroText = `Hey — want to try a 45-min build together?\n${promptText}\n\nRun in Claude Code: ${currentClaudePingSnippet}${shareUrl ? `\nSee why we click: ${shareUrl}` : ''}`;
+
+      const craftPillsHtml = trial.crafts
+        .map((id) => `<span class="trial-pill">${esc(CRAFT_DOMAIN_META[id].short)}</span>`)
+        .join('');
+
+      const modeSwitchHtml = alwaysShow
+        ? `<div class="trial-mode-switch" role="group" aria-label="Pick collaboration style">
+            ${TRIAL_SWITCH_MODES.map((m) => `
+              <button class="trial-mode-btn ${trial.mode === m.id ? 'active' : ''}" type="button" data-trial-mode="${esc(m.id)}">${esc(m.label)}</button>
+            `).join('')}
+          </div>`
+        : `<div class="trial-brief-pills"><span class="trial-pill">${esc(trial.modeLabel)}</span>${craftPillsHtml}</div>`;
+
+      el.innerHTML = `
+        <div class="trial-brief-top">
+          <span class="trial-brief-eyebrow">45-min starter project</span>
+          ${alwaysShow && craftPillsHtml ? `<div class="trial-brief-pills">${craftPillsHtml}</div>` : (!alwaysShow ? modeSwitchHtml : '')}
+        </div>
+        <div class="trial-brief-title">Try a 45-Min Build Together</div>
+        ${alwaysShow ? modeSwitchHtml : ''}
+        <div class="trial-brief-prompt">${esc(promptText)}</div>
+        <div class="trial-brief-sub">Skip the awkward interviews — ship one small slice side by side and feel the chemistry.</div>
+        <div class="reveal-command-row">
+          <code>${esc(currentClaudePingSnippet)}</code>
+          <button class="copy-command secondary" type="button" onclick="copyCommand(currentClaudePingSnippet, this)">Copy prompt</button>
+        </div>
+        <div class="trial-brief-actions">
+          <button class="copy-command" type="button" onclick="copyCommand(currentTrialIntroText, this)">Copy Intro</button>
+        </div>
+      `;
+      if (alwaysShow) {
+        el.querySelectorAll('[data-trial-mode]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedTrialModeOverride = btn.getAttribute('data-trial-mode') || 'pair-jam';
+            renderTrialBriefCard(containerId, aSubject, bSubject, shareUrl, options);
+          });
+        });
+      }
+      el.classList.add('visible');
+    }
+
+    function renderStars(n) {
+      let html = '';
+      for (let i = 0; i < 5; i++) html += i < n ? starSVG : starEmptySVG;
+      return html;
+    }
+
+    routeCompare();
+
+    function setStatus(message) {
+      const el = document.getElementById('compare-status');
+      if (el) el.textContent = message || '';
+    }
+
+    async function copyCommand(text, button) {
+      const original = button.textContent;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          textarea.remove();
+        }
+        button.textContent = 'Copied!';
+      } catch {
+        button.textContent = 'Failed';
+      }
+      setTimeout(() => { button.textContent = original; }, 1600);
+    }
+
+    function renderRevealCta(subject, options = {}) {
+      const el = document.getElementById('reveal-cta');
+      if (!el) return;
+      const profileLabel = subject?.handle ? `@${subject.handle}` : '';
+      const title = profileLabel
+        ? `See how you click with ${profileLabel}`
+        : 'Reveal your real coding style in 30 seconds';
+      const body = profileLabel
+        ? `Run /insights, check status, then reveal to see your real pairing with ${profileLabel}. Everything runs locally and your raw chats stay on your machine.`
+        : 'Run /insights, check status, then reveal your real archetype. Everything runs locally and your raw chats stay on your machine.';
+      const missing = options.missingHandle ? `<span>That profile is not minted yet. Only @${esc(options.missingHandle)} can claim that exact URL with GitHub.</span>` : '';
+      const browserHref = subject?.handle
+        ? `/?compareTo=${encodeURIComponent(subject.handle)}&compareArchetype=${encodeURIComponent(subject.type || '')}`
+        : (subject?.type ? `/?compareArchetype=${encodeURIComponent(subject.type)}` : '/');
+      el.innerHTML = `
+        <div>
+          <strong>${esc(title)}</strong>
+          <span>${esc(body)}</span>
+          ${missing}
+          <span>No terminal handy? <a href="${esc(browserHref)}" style="color:var(--accent)">Reveal in your browser instead &rarr;</a></span>
+        </div>
+        <div class="reveal-command-row">
+          <code>/insights</code>
+          <button class="copy-command secondary" type="button" onclick="copyCommand('/insights', this)">Copy</button>
+        </div>
+        <div class="reveal-command-row">
+          <code>${esc(STATUS_COMMAND)}</code>
+          <button class="copy-command secondary" type="button" onclick="copyCommand(STATUS_COMMAND, this)">Copy status</button>
+        </div>
+        <div class="reveal-command-row">
+          <code>${esc(REVEAL_COMMAND)}</code>
+          <button class="copy-command secondary" type="button" onclick="copyCommand(REVEAL_COMMAND, this)">Copy reveal</button>
+        </div>
+        <div class="reveal-command-row">
+          <code>${esc(CLAIM_COMMAND)}</code>
+          <button class="copy-command secondary" type="button" onclick="copyCommand(CLAIM_COMMAND, this)">Copy claim</button>
+        </div>
+        <div class="reveal-command-row">
+          <code>${esc(INSTALL_CLAUDE_COMMAND)}</code>
+          <button class="copy-command secondary" type="button" onclick="copyCommand(INSTALL_CLAUDE_COMMAND, this)">Copy install</button>
+        </div>
+      `;
+      el.classList.add('visible');
+    }
+
+    function clearRevealCta() {
+      const el = document.getElementById('reveal-cta');
+      if (!el) return;
+      el.innerHTML = '';
+      el.classList.remove('visible');
+    }
+
+    function subjectParam(subject) {
+      return subject?.param || subject?.handle || subject?.type || '';
+    }
+
+    function normalizeSubject(subject) {
+      if (!subject) return null;
+      if (typeof subject === 'string') return ARCHETYPES[subject] ? { type: subject, param: subject } : null;
+      if (!ARCHETYPES[subject.type]) return null;
+      return { ...subject, param: subjectParam(subject) };
+    }
+
+    function subjectLabel(subject) {
+      return subject.handle ? `@${subject.handle}` : ARCHETYPES[subject.type].name;
+    }
+
+    function rarityMeta(rarity) {
+      if (!rarity?.count) return '';
+      const plural = rarity.count === 1 ? 'profile' : 'profiles';
+      return `${rarity.tier} combo: 1 of ${fmt(rarity.count)} saved ${plural} this month`;
+    }
+
+    function leaderboardMeta(leaderboard) {
+      if (!leaderboard?.rank) return '';
+      const label = ARCHETYPES[leaderboard.label]?.short || leaderboard.label || 'archetype';
+      const total = leaderboard.total ? ` of ${fmt(leaderboard.total)}` : '';
+      return `#${fmt(leaderboard.rank)}${total} on weekly ${label} board`;
+    }
+
+    function subjectProofLine(subject) {
+      if (!subject?.handle) return '';
+      return [
+        subject.signature,
+        rarityMeta(subject.rarity),
+        leaderboardMeta(subject.leaderboard),
+      ].filter(Boolean).join(' / ');
+    }
+
+    function subjectMeta(subject) {
+      if (!subject.handle) return '';
+      return subjectProofLine(subject) || ARCHETYPES[subject.type].name;
+    }
+
+    async function resolveCompareSubject(value) {
+      const raw = String(value || '').trim().replace(/^@/, '');
+      if (!raw) return null;
+      if (ARCHETYPES[raw]) return { type: raw, param: raw };
+      if (!HANDLE_RE.test(raw)) return null;
+
+      try {
+        const res = await fetch(`/api/u/${encodeURIComponent(raw)}`);
+        if (!res.ok) return null;
+        const profile = await res.json();
+        const latest = profile.uploads?.[0];
+        if (!latest?.archetype || !ARCHETYPES[latest.archetype]) return null;
+        return {
+          type: latest.archetype,
+          handle: profile.user.gh_handle,
+          signature: latest.raw_meta?.signature || '',
+          rarity: profile.rarity || null,
+          leaderboard: profile.leaderboard || null,
+          facets: latest.facets || [],
+          param: profile.user.gh_handle,
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function comparisonParamsFromLocation() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('a') || params.get('b') || params.get('me')) return params;
+
+      const parts = window.location.pathname.split('/').filter(Boolean);
+      if (parts[0] === 'u' && parts[2] === 'pair' && parts[1] && parts[3]) {
+        params.set('a', parts[3]);
+        params.set('b', parts[1]);
+      }
+      return params;
+    }
+
+    async function routeCompare() {
+      const params = comparisonParamsFromLocation();
+      const aParam = params.get('a');
+      const bParam = params.get('b');
+      const meParam = params.get('me') || aParam;
+
+      if (aParam && bParam) {
+        setStatus('Loading profiles...');
+        const [aSubject, bSubject] = await Promise.all([
+          resolveCompareSubject(aParam),
+          resolveCompareSubject(bParam),
+        ]);
+        if (aSubject && bSubject) {
+          setStatus('');
+          showResult(aSubject, bSubject);
+          return;
+        }
+        const knownSubject = aSubject || bSubject;
+        const missingValue = aSubject ? bParam : aParam;
+        if (knownSubject) {
+          const missingHandle = HANDLE_RE.test(String(missingValue || '').trim().replace(/^@/, ''))
+            ? String(missingValue || '').trim().replace(/^@/, '')
+            : '';
+          setStatus('That profile is not minted yet. Preview a pairing or reveal yours.');
+          showPicker(knownSubject, { intent: 'claim', missingHandle });
+          return;
+        }
+        setStatus('Those profiles are not minted yet. Reveal yours or preview styles below.');
+        showPicker(null, { intent: 'missing' });
+        return;
+      }
+
+      if (meParam) {
+        setStatus(ARCHETYPES[meParam] ? '' : 'Loading profile...');
+        const subject = await resolveCompareSubject(meParam);
+        setStatus(subject ? '' : (meParam ? 'Could not load that profile. Reveal yours or pick a style instead.' : ''));
+        showPicker(subject, { intent: subject ? '' : 'missing' });
+        return;
+      }
+
+      setStatus('');
+      showPicker(null);
+    }
+
+    function showPicker(mySubject, options = {}) {
+      const subject = normalizeSubject(mySubject);
+      const myType = subject?.type || null;
+      const youSection = document.getElementById('you-section');
+      const grid = document.getElementById('archetype-grid');
+      const title = document.getElementById('picker-title');
+      const subtitle = document.getElementById('picker-subtitle');
+      const pickLabel = document.getElementById('pick-label');
+      const claimIntent = options.intent === 'claim';
+
+      if (myType && ARCHETYPES[myType]) {
+        setDualAura(ARCHETYPES[myType].color, '#34d399');
+        renderTrialBriefCard('picker-trial-brief', subject, null, window.location.href);
+        const a = ARCHETYPES[myType];
+        title.textContent = claimIntent && subject.handle ? `See how you click with @${subject.handle}` : 'See why you two click';
+        subtitle.textContent = claimIntent
+          ? 'Run /insights, check status, then reveal your real pairing, or pick a style below to preview your chemistry.'
+          : 'Pick their coding style to see your chemistry and get a 45-min build idea.';
+        youSection.innerHTML = `
+          <div class="you-label">${subject.handle ? 'Profile' : 'You build like'}</div>
+          <div class="you-badge" style="background:${a.gradient};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;border-color:${a.color}40">${esc(subjectLabel(subject))}</div>
+          ${subjectMeta(subject) ? `<div style="font-family:var(--mono);font-size:11px;color:var(--text-dim);margin-top:-18px;margin-bottom:24px">${esc(subjectMeta(subject))}</div>` : ''}
+        `;
+        pickLabel.textContent = claimIntent ? 'Preview your side as...' : 'Your partner builds like...';
+        if (claimIntent) renderRevealCta(subject, options);
+        else clearRevealCta();
+      } else {
+        setDualAura('#6B8FFF', '#34d399');
+        title.textContent = 'See why you two click';
+        subtitle.textContent = 'Pick two coding styles to see how you work together, or reveal your real Claude Code style first.';
+        youSection.innerHTML = '';
+        pickLabel.textContent = 'Pick the first coding style';
+        renderTrialBriefCard('picker-trial-brief', null, null, '');
+        renderRevealCta(null, options);
+      }
+
+      grid.innerHTML = '';
+      for (const [key, a] of Object.entries(ARCHETYPES)) {
+        const card = document.createElement('a');
+        card.className = 'arch-pick';
+        card.href = '#';
+        card.innerHTML = `
+          <div class="arch-pick-name" style="background:${a.gradient};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${a.short}</div>
+          <div class="arch-pick-tag">${a.strength}</div>
+        `;
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (myType) {
+            const url = new URL(window.location);
+            url.searchParams.set('a', subjectParam(subject));
+            url.searchParams.set('b', key);
+            url.searchParams.delete('me');
+            window.history.pushState({}, '', url);
+            showResult(subject, { type: key, param: key });
+          } else {
+            const url = new URL(window.location);
+            url.searchParams.set('me', key);
+            window.history.pushState({}, '', url);
+            showPicker({ type: key, param: key });
+          }
+        });
+        grid.appendChild(card);
+      }
+    }
+
+    function pairPersonHtml(subject) {
+      const a = ARCHETYPES[subject.type];
+      const meta = subjectMeta(subject);
+      return `
+        <span class="pair-person">
+          <span class="pair-type" style="background:${a.gradient};-webkit-background-clip:text;background-clip:text">${esc(subjectLabel(subject))}</span>
+          ${meta ? `<span class="pair-profile-meta">${esc(meta)}</span>` : ''}
+        </span>
+      `;
+    }
+
+    function traitLabel(subject) {
+      return subject.handle ? `@${subject.handle}` : ARCHETYPES[subject.type].short;
+    }
+
+    function canonicalShareUrl(aSubject, bSubject) {
+      const profileSubject = primaryProfileSubject(aSubject, bSubject);
+      const ref = profileSubject?.handle ? `u:${profileSubject.handle}` : currentAttributionRef();
+      const url = aSubject.handle && bSubject.handle
+        ? new URL(`/u/${encodeURIComponent(bSubject.handle)}/pair/${encodeURIComponent(aSubject.handle)}`, 'https://vibestats.io')
+        : new URL(`/compare?a=${encodeURIComponent(subjectParam(aSubject))}&b=${encodeURIComponent(subjectParam(bSubject))}`, 'https://vibestats.io');
+      if (ref) url.searchParams.set('ref', ref);
+      return url.toString();
+    }
+
+    function absoluteUrl(path) {
+      return new URL(path, location.origin).toString();
+    }
+
+    function currentAttributionRef() {
+      try {
+        const ref = new URLSearchParams(location.search).get('ref') || '';
+        if (/^(r|u):[A-Za-z0-9_-]{1,39}$/.test(ref)) return ref;
+      } catch (e) { /* ignore malformed URL state */ }
+      return '';
+    }
+
+    function withRef(path, ref) {
+      if (!ref) return path;
+      const url = new URL(path, location.origin);
+      url.searchParams.set('ref', ref);
+      return `${url.pathname}${url.search}${url.hash}`;
+    }
+
+    function primaryProfileSubject(aSubject, bSubject) {
+      if (bSubject?.handle) return bSubject;
+      if (aSubject?.handle) return aSubject;
+      return null;
+    }
+
+    function archetypeInviteLabel(subject) {
+      const arch = ARCHETYPES[subject?.type] || ARCHETYPES.builder;
+      return arch.name
+        .replace(/^THE /, '')
+        .toLowerCase()
+        .replace(/\b\w/g, (char) => char.toUpperCase());
+    }
+
+    function comparisonClaimAction(aSubject, bSubject) {
+      const profileSubject = primaryProfileSubject(aSubject, bSubject);
+      if (!profileSubject) {
+        const archetypeSubject = aSubject?.type ? aSubject : bSubject;
+        const ref = currentAttributionRef();
+        return {
+          href: withRef(`/?compareArchetype=${encodeURIComponent(archetypeSubject.type)}`, ref),
+          label: `Compare with The ${archetypeInviteLabel(archetypeSubject)}`,
+        };
+      }
+      const ref = `u:${profileSubject.handle}`;
+      return {
+        href: withRef(`/?compareTo=${encodeURIComponent(profileSubject.handle)}&compareArchetype=${encodeURIComponent(profileSubject.type)}`, ref),
+        label: `Compare with @${profileSubject.handle}`,
+      };
+    }
+
+    function comparisonSharePrompt(aSubject, bSubject) {
+      const profileSubject = primaryProfileSubject(aSubject, bSubject);
+      const proof = subjectProofLine(profileSubject);
+      return profileSubject
+        ? `${proof ? `${proof}. ` : ''}See how you'd pair with @${profileSubject.handle}:`
+        : 'See why you two click on vibestats:';
+    }
+
+    function comparisonInviteText(aSubject, bSubject, compat, shareUrl) {
+      const a = ARCHETYPES[aSubject.type];
+      const b = ARCHETYPES[bSubject.type];
+      const facetLine = compat.facet ? `\nFacet fit: ${compat.facet.score}% - ${compat.facet.top_a.label} x ${compat.facet.top_b.label}.` : '';
+      return `${subjectLabel(aSubject)} (${a.short}) + ${subjectLabel(bSubject)} (${b.short}) = "${compat.name}"\n\nWhy we click: ${compat.vibe} (${compat.chemistry}/5 chemistry, ${compat.profileScore}% match).${facetLine}\n\n${comparisonSharePrompt(aSubject, bSubject)}\n${shareUrl}`;
+    }
+
+    async function copyComparisonInvite(button) {
+      if (!currentComparison?.inviteText) return;
+      const original = button.textContent;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(currentComparison.inviteText);
+        } else {
+          const textarea = document.createElement('textarea');
+          textarea.value = currentComparison.inviteText;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          textarea.remove();
+        }
+        button.textContent = 'Invite copied!';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => { button.textContent = original; }, 1800);
+    }
+
+    function showResult(aSubjectInput, bSubjectInput) {
+      const aSubject = normalizeSubject(aSubjectInput);
+      const bSubject = normalizeSubject(bSubjectInput);
+      if (!aSubject || !bSubject) {
+        showPicker(null);
+        return;
+      }
+      selectedTrialModeOverride = '';
+      currentComparison = { a: aSubject, b: bSubject };
+      document.getElementById('picker').style.display = 'none';
+      const result = document.getElementById('result');
+      result.classList.add('visible');
+
+      const aType = aSubject.type;
+      const bType = bSubject.type;
+      const a = ARCHETYPES[aType];
+      const b = ARCHETYPES[bType];
+      setDualAura(a.color, b.color);
+
+      const pairing = getCompat(aType, bType);
+      const profileCompat = window.VibeCompat.profileCompatibility(aType, bType, bSubject.handle || aSubject.handle || '', aSubject, bSubject);
+      const compat = {
+        ...pairing,
+        profileScore: profileCompat.score,
+        dynamic: profileCompat.facet ? pairing.dynamic : (profileCompat.line || pairing.dynamic),
+        facet: profileCompat.facet,
+      };
+
+      document.getElementById('pair-vs').innerHTML = `
+        ${pairPersonHtml(aSubject)}
+        <span class="pair-x">&times;</span>
+        ${pairPersonHtml(bSubject)}
+      `;
+
+      document.getElementById('chem-score-big').textContent = `${compat.profileScore}%`;
+      document.getElementById('pair-name').textContent = compat.name;
+      document.getElementById('pair-chemistry').innerHTML = renderStars(compat.chemistry) + `<span class="chem-label">${compat.chemistry}/5 chemistry &middot; ${esc(compat.vibe)}</span>`;
+      document.getElementById('pair-dynamic').textContent = compat.dynamic;
+
+      document.getElementById('facet-match-slot').innerHTML = compat.facet
+        ? `<div class="facet-match visible">
+            <div class="facet-match-head"><span>How your habits balance</span><strong>${esc(compat.facet.score)}%</strong></div>
+            <div class="facet-match-line">${esc(compat.facet.line.replace(/^Facet read:\s*/, ''))}</div>
+          </div>`
+        : '';
+
+      document.getElementById('pair-traits').innerHTML = `
+        <div class="pair-trait">
+          <div class="pair-trait-label">${esc(traitLabel(aSubject))} brings</div>
+          <div class="pair-trait-val">${a.strength}</div>
+        </div>
+        <div class="pair-trait">
+          <div class="pair-trait-label">${esc(traitLabel(bSubject))} brings</div>
+          <div class="pair-trait-val">${b.strength}</div>
+        </div>
+        <div class="pair-trait">
+          <div class="pair-trait-label">${esc(traitLabel(aSubject))}'s vibe</div>
+          <div class="pair-trait-val">${a.style}</div>
+        </div>
+        <div class="pair-trait">
+          <div class="pair-trait-label">${esc(traitLabel(bSubject))}'s vibe</div>
+          <div class="pair-trait-val">${b.style}</div>
+        </div>
+      `;
+
+      document.title = `${subjectLabel(aSubject)} + ${subjectLabel(bSubject)} = ${compat.name} | vibestats`;
+
+      const shareUrl = canonicalShareUrl(aSubject, bSubject);
+      renderTrialBriefCard('trial-brief-card', aSubject, bSubject, shareUrl, { alwaysShow: true });
+      const claimAction = comparisonClaimAction(aSubject, bSubject);
+      const inviteText = comparisonInviteText(aSubject, bSubject, compat, shareUrl);
+      currentComparison = { a: aSubject, b: bSubject, shareUrl, inviteText };
+      const tweetText = `${inviteText}\n\n#vibestats #vibecoding`;
+
+      document.getElementById('result-actions').innerHTML = `
+        <a class="action-btn action-btn-x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Share
+        </a>
+        <button class="action-btn action-btn-copy" onclick="copyComparisonInvite(this)">
+          Copy invite
+        </button>
+        <a class="action-btn action-btn-cta" href="${esc(claimAction.href)}" style="text-decoration:none">
+          ${esc(claimAction.label)} &rarr;
+        </a>
+        <button class="action-btn action-btn-copy" onclick="tryDifferent()" style="border-color:var(--border);color:var(--text-dim)">
+          Try another pair
+        </button>
+      `;
+    }
+
+    function tryDifferent() {
+      const url = new URL(window.location);
+      const seed = currentComparison?.a || null;
+      url.searchParams.delete('b');
+      if (seed) url.searchParams.set('me', subjectParam(seed));
+      window.history.pushState({}, '', url);
+      document.getElementById('result').classList.remove('visible');
+      document.getElementById('picker').style.display = '';
+      showPicker(seed);
+    }
+
+    window.addEventListener('popstate', () => {
+      document.getElementById('result').classList.remove('visible');
+      document.getElementById('picker').style.display = '';
+      routeCompare();
+    });
+  </script>
+</body>
+</html>

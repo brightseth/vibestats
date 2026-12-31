@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Find Who Completes You | vibestats</title>
+  <meta name="description" content="Matched from how you actually build in Claude Code — not LinkedIn bios or GitHub commit graphs.">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <style>
+    :root {
+      --bg: #06060a;
+      --surface: #0d0d16;
+      --surface-2: #141522;
+      --border: rgba(255,255,255,0.12);
+      --text: #eef0f6;
+      --text-muted: #adadc4;
+      --text-dim: #8888a4;
+      --accent: #6B8FFF;
+      --arch-color: #6B8FFF;
+      --arch-glow: rgba(107,143,255,0.13);
+      --purple: #a78bfa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --cyan: #22d3ee;
+      --mono: 'JetBrains Mono', 'SF Mono', Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 85% 42% at 50% 0%, var(--arch-glow), transparent 70%),
+        radial-gradient(ellipse 60% 35% at 88% 14%, rgba(52,211,153,0.06), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease;
+    }
+    a { color: inherit; }
+    .shell {
+      width: min(1080px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0 72px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--arch-color), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .btn, .goal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s, background 0.18s, transform 0.15s;
+    }
+    .btn:hover, .goal:hover, .goal.active {
+      border-color: var(--arch-color);
+      color: #fff;
+    }
+    .btn.primary {
+      border-color: color-mix(in srgb, var(--arch-color) 55%, transparent);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--arch-color) 24%, transparent), rgba(167,139,250,0.16));
+      color: #eef3ff;
+    }
+    .btn.primary:hover {
+      border-color: var(--arch-color);
+      color: #fff;
+    }
+    .btn.brief-cta {
+      border-color: rgba(52,211,153,0.52);
+      background: linear-gradient(135deg, rgba(52,211,153,0.22), rgba(16,185,129,0.12));
+      color: #d1fae5;
+    }
+    .btn.brief-cta:hover {
+      border-color: var(--green);
+      background: linear-gradient(135deg, rgba(52,211,153,0.3), rgba(16,185,129,0.2));
+      color: #fff;
+    }
+    .btn.quiet {
+      min-height: 32px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.12);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .btn.quiet:hover {
+      color: #fff;
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    /* Hero */
+    .hero {
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--arch-color) 42%, transparent);
+      background: color-mix(in srgb, var(--arch-color) 12%, transparent);
+      color: #dbe7ff;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      color: #fff;
+      font-size: clamp(32px, 5.5vw, 48px);
+      font-weight: 900;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      overflow-wrap: anywhere;
+    }
+    .lead {
+      max-width: 720px;
+      margin-top: 12px;
+      color: var(--text-muted);
+      font-size: 15.5px;
+      line-height: 1.6;
+    }
+
+    /* Filters Card */
+    .filters-card {
+      padding: 20px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      display: grid;
+      gap: 18px;
+    }
+    .selector-group { display: grid; gap: 9px; }
+    .selector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .selector-label {
+      color: #d6d9e8;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .agent-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .agent-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--arch-color);
+    }
+    .goals {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .goal {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.18);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .goal.active {
+      background: color-mix(in srgb, var(--arch-color) 20%, transparent);
+      border-color: color-mix(in srgb, var(--arch-color) 70%, transparent);
+      color: #fff;
+    }
+    .goal.craft-pill.active {
+      border-color: rgba(34,211,238,0.65);
+      background: rgba(34,211,238,0.16);
+      color: #ecfeff;
+    }
+
+    /* Section headers */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 30px 0 14px;
+    }
+    .section-header h2 {
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .section-meta {
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    /* Match & Callout Cards */
+    .list { display: grid; gap: 16px; }
+    .entry {
+      display: grid;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(17,18,30,0.96), rgba(11,11,18,0.98));
+    }
+    .entry-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .entry-main {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 14px;
+      flex: 1 1 300px;
+    }
+    .avatar {
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 15px;
+      background: var(--surface-2);
+      object-fit: cover;
+    }
+    .identity { min-width: 0; }
+    .handle-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .handle {
+      display: inline-block;
+      max-width: 260px;
+      overflow: hidden;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .handle:hover { color: #dbe7ff; }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-intent {
+      border: 1px solid rgba(107,143,255,0.36);
+      background: rgba(107,143,255,0.14);
+      color: #dbe7ff;
+    }
+    .pill-agent {
+      border: 1px solid rgba(251,191,36,0.45);
+      background: rgba(251,191,36,0.14);
+      color: #fde68a;
+    }
+    .pill-verified {
+      border: 1px solid rgba(52,211,153,0.42);
+      background: rgba(52,211,153,0.12);
+      color: #a7f3d0;
+    }
+    .pill-finish {
+      border: 1px solid rgba(167,139,250,0.36);
+      background: rgba(167,139,250,0.12);
+      color: #e9d5ff;
+    }
+    .signature-line {
+      margin-top: 5px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .signature-line strong {
+      color: #eef3ff;
+      font-weight: 600;
+    }
+    .fit {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 9px 14px;
+      border: 1px solid rgba(107,143,255,0.4);
+      border-radius: 12px;
+      background: rgba(107,143,255,0.14);
+      white-space: nowrap;
+    }
+    .fit.strong, .fit.high {
+      border-color: rgba(52,211,153,0.52);
+      background: rgba(52,211,153,0.16);
+    }
+    .fit strong {
+      color: #fff;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .score-label {
+      color: #eef0f6;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Centerpiece Two-Box Grid: Why you click + Try a 45-Min Build Together */
+    .centerpiece-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+    .click-box, .build-box {
+      padding: 15px;
+      border-radius: 13px;
+      display: grid;
+      gap: 9px;
+      align-content: start;
+    }
+    .click-box {
+      border: 1px solid rgba(107,143,255,0.28);
+      background: linear-gradient(155deg, rgba(107,143,255,0.09), rgba(167,139,250,0.05));
+    }
+    .build-box {
+      border: 1px solid rgba(52,211,153,0.32);
+      background: linear-gradient(155deg, rgba(52,211,153,0.09), rgba(251,191,36,0.04));
+    }
+    .box-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .click-box .box-eyebrow { color: #a5bfff; }
+    .build-box .box-eyebrow { color: #6ee7b7; }
+    .box-copy {
+      color: #f5f6fa;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .box-sub {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .craft-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .craft-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .craft-tag.matched {
+      border-color: rgba(34,211,238,0.52);
+      background: rgba(34,211,238,0.14);
+      color: #ecfeff;
+    }
+    .build-cta-row {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Footer actions + quiet feedback */
+    .entry-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .feedback-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .feedback-label {
+      color: var(--text-dim);
+      font-size: 12px;
+      margin-right: 2px;
+    }
+
+    /* Post What You're Building Next panel */
+    .diagnose-panel {
+      margin: 30px 0 24px;
+      padding: 22px;
+      border: 1px solid rgba(167,139,250,0.34);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(18,16,32,0.96), rgba(14,19,26,0.94));
+      display: grid;
+      gap: 15px;
+    }
+    .diagnose-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .diagnose-title {
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .diagnose-sub {
+      margin-top: 5px;
+      max-width: 640px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .diagnose-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .diagnose-select, .diagnose-input {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13.5px;
+    }
+    .diagnose-input { min-width: 220px; }
+    .diagnose-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+    .diagnose-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .diagnose-cli {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text-dim);
+      font-size: 12.5px;
+    }
+    .diagnose-cli code {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.32);
+      color: #dbe7ff;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow-wrap: anywhere;
+    }
+    .diagnose-status {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #9bb5ff;
+      display: none;
+    }
+
+    /* Compact collapsible terminal reveal drawer */
+    .reveal-drawer {
+      margin-top: 28px;
+      border: 1px solid rgba(107,143,255,0.26);
+      border-radius: 16px;
+      background: rgba(107,143,255,0.05);
+      overflow: hidden;
+    }
+    .reveal-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 16px 20px;
+      cursor: pointer;
+      color: #eef3ff;
+      font-size: 14px;
+      font-weight: 700;
+      user-select: none;
+    }
+    .reveal-summary::-webkit-details-marker { display: none; }
+    .reveal-summary-hint {
+      color: var(--text-dim);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .reveal-strip {
+      display: grid;
+      gap: 14px;
+      padding: 0 20px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 16px;
+    }
+    .reveal-title {
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .reveal-copy {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .reveal-commands {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px;
+    }
+    .reveal-command {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(0,0,0,0.24);
+    }
+    .reveal-step {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--text-dim);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .reveal-command code {
+      color: #dbe7ff;
+      font-family: var(--mono);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+    .reveal-command .btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .empty {
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+    .empty-content {
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      max-width: 540px;
+      padding: 22px;
+    }
+    .empty-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    @media (max-width: 780px) {
+      .topbar { align-items: stretch; flex-direction: column; }
+      .centerpiece-grid, .diagnose-box { grid-template-columns: 1fr; }
+      .entry-footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: 100%; padding: 18px 14px 56px; }
+      .nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+      }
+      .nav .btn { min-height: 44px; width: 100%; }
+      .goals {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 90%, transparent 100%);
+      }
+      .goal { flex: 0 0 auto; min-height: 44px; padding: 8px 15px; }
+      .btn { min-height: 44px; }
+      .btn.quiet { min-height: 36px; padding: 6px 12px; }
+      .avatar { width: 44px; height: 44px; }
+      .diagnose-input, .diagnose-select { width: 100%; min-width: 0; min-height: 44px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="topbar">
+      <a class="brand" href="/">vibestats</a>
+      <div class="nav">
+        <a class="btn" href="/">Reveal</a>
+        <a class="btn" href="/wrapped">2026 Wrapped</a>
+        <a class="btn" href="/browse">Browse</a>
+        <a class="btn primary" href="/settings">Your availability</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow">BUILD TOGETHER</div>
+      <h1 id="title">Find Who Completes You</h1>
+      <p class="lead">Matched from how you actually build in Claude Code — not LinkedIn bios or GitHub commit graphs. See why you two click and try a 45-min build together before committing.</p>
+    </section>
+
+    <section class="filters-card" aria-label="Filter your matches">
+      <div class="selector-group">
+        <div class="selector-head">
+          <div class="selector-label">What are you looking for?</div>
+          <label class="agent-toggle">
+            <input type="checkbox" id="include-agents">
+            <span>Include AI Agents</span>
+          </label>
+        </div>
+        <nav class="goals" id="goals" aria-label="Match goals"></nav>
+      </div>
+      <div class="selector-group">
+        <div class="selector-label">Your building style</div>
+        <nav class="goals" id="archetypes" aria-label="Match by your archetype"></nav>
+      </div>
+      <div class="selector-group">
+        <div class="selector-label">Skills you want on the other side</div>
+        <nav class="goals" id="crafts" aria-label="Filter by skills"></nav>
+      </div>
+    </section>
+
+    <div class="section-header" id="live-briefs-header">
+      <h2>Open Builds Looking for Your Style</h2>
+      <span class="section-meta" id="briefs-meta">14-day build notes ranked by how well your styles click</span>
+    </div>
+    <section class="list" id="briefs-list">
+      <div class="empty">Loading open build notes...</div>
+    </section>
+
+    <div class="section-header">
+      <h2>Builders Ready to Team Up</h2>
+      <span class="section-meta" id="supply-meta">People open to teaming up this week</span>
+    </div>
+    <section class="list" id="list">
+      <div class="empty">Loading matches...</div>
+    </section>
+
+    <section class="diagnose-panel" id="diagnose-panel" aria-label="Post what you are building next">
+      <div class="diagnose-top">
+        <div>
+          <div class="diagnose-title">Post What You're Building Next</div>
+          <div class="diagnose-sub" id="diagnose-sub">Based on your Claude Code habits, here's the builder style that balances yours. Post an open build note for 14 days so matching builders see it in their Wrapped.</div>
+        </div>
+        <div class="diagnose-controls">
+          <select class="diagnose-select" id="diagnose-mode" aria-label="What kind of partner you want">
+            <option value="sprint-contractor">Paid 1–2 week sprint</option>
+            <option value="co-founder">Co-founder</option>
+            <option value="core-team">Core teammate</option>
+            <option value="pair-jam">45-min pair jam</option>
+            <option value="mentor">Mentor</option>
+            <option value="mentee">Mentee</option>
+          </select>
+          <input class="diagnose-input" type="url" id="diagnose-contact" placeholder="https://x.com/you (optional)" style="display:none">
+          <button class="btn brief-cta" type="button" id="publish-brief-btn" style="display:none">Post 14-day build note</button>
+        </div>
+      </div>
+      <div class="diagnose-box" id="diagnose-box"></div>
+      <div class="diagnose-footer">
+        <div class="diagnose-cli">
+          <span>Or post from terminal:</span>
+          <code id="need-cli-code">curl -fsSL https://vibestats.io/cli.sh | sh -s -- need</code>
+          <button class="btn" type="button" id="copy-need-cli">Copy CLI</button>
+        </div>
+        <div class="diagnose-status" id="diagnose-status"></div>
+      </div>
+    </section>
+
+    <details class="reveal-drawer">
+      <summary class="reveal-summary">
+        <span>Not on vibestats yet? Connect Claude Code &rarr;</span>
+        <span class="reveal-summary-hint">5 quick terminal steps &middot; stays on your machine</span>
+      </summary>
+      <section class="reveal-strip" aria-label="Reveal your vibestats profile">
+        <div>
+          <div class="reveal-title">Find your real match</div>
+          <div class="reveal-copy">Run /insights in Claude Code, check your local setup, and see who you actually click with — your raw sessions never leave your computer.</div>
+        </div>
+        <div class="reveal-commands">
+          <div class="reveal-command">
+            <div>
+              <span class="reveal-step">1. Run inside Claude Code</span>
+              <code>/insights</code>
+            </div>
+            <button class="btn" type="button" data-copy-command="/insights">Copy</button>
+          </div>
+          <div class="reveal-command">
+            <div>
+              <span class="reveal-step">2. Check local setup</span>
+              <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- status</code>
+            </div>
+            <button class="btn" type="button" data-copy-command="curl -fsSL https://vibestats.io/cli.sh | sh -s -- status">Copy status</button>
+          </div>
+          <div class="reveal-command">
+            <div>
+              <span class="reveal-step">3. Preview locally</span>
+              <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal</code>
+            </div>
+            <button class="btn" type="button" data-copy-command="curl -fsSL https://vibestats.io/cli.sh | sh -s -- reveal">Copy</button>
+          </div>
+          <div class="reveal-command">
+            <div>
+              <span class="reveal-step">4. Save &amp; unlock matches</span>
+              <code>curl -fsSL https://vibestats.io/cli.sh | sh -s --</code>
+            </div>
+            <button class="btn" type="button" data-copy-command="curl -fsSL https://vibestats.io/cli.sh | sh -s --">Copy claim</button>
+          </div>
+          <div class="reveal-command">
+            <div>
+              <span class="reveal-step">5. Optional /vibestats command</span>
+              <code>curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command</code>
+            </div>
+            <button class="btn" type="button" data-copy-command="curl -fsSL https://vibestats.io/cli.sh | sh -s -- install-claude-command">Copy install</button>
+          </div>
+        </div>
+      </section>
+    </details>
+  </main>
+
+  <script>
+    const GOALS = {
+      'pair-coding': 'Pair jam',
+      'co-founder': 'Co-founder',
+      'core-team': 'Core team',
+      'sprint-contractor': 'Sprint contractor (1–2 wks)',
+      hire: 'Hiring',
+      mentor: 'Mentor',
+      mentee: 'Mentee',
+    };
+    const EXTRA_GOAL_ALIASES = { 'pair-jam': 'Pair jam' };
+    const GOAL_HEADLINES = {
+      'pair-coding': 'Find Who Completes You',
+      'pair-jam': 'Find Who Completes You',
+      'co-founder': 'Find a co-founder who balances you',
+      'core-team': 'Find your next core teammate',
+      'sprint-contractor': 'Hire a paid 1–2 week sprint builder',
+      hire: 'Find a builder to join your team',
+      mentor: 'Find someone to mentor',
+      mentee: 'Learn from a builder you click with',
+    };
+    const ARCHETYPE_NAMES = {
+      orchestrator: 'Orchestrator', shipper: 'Shipper', architect: 'Architect',
+      debugger: 'Debugger', polyglot: 'Polyglot', sprinter: 'Sprinter',
+      deepdiver: 'Deep Diver', builder: 'Builder',
+    };
+    const ARCHETYPE_COLORS = {
+      orchestrator: '#6B8FFF',
+      shipper: '#34d399',
+      architect: '#a78bfa',
+      debugger: '#fb923c',
+      polyglot: '#22d3ee',
+      sprinter: '#fbbf24',
+      deepdiver: '#818cf8',
+      builder: '#f472b6',
+    };
+    const ARCHETYPE_BRINGS = {
+      orchestrator: 'keeps parallel threads moving & steers the big picture',
+      shipper: 'turns rough ideas into shipped, live features fast',
+      architect: 'designs clean systems that stay solid as they grow',
+      debugger: 'hunts down tricky bugs and makes sure everything holds up',
+      polyglot: 'jumps effortlessly across any language or framework',
+      sprinter: 'gets prototypes from zero to demo before coffee cools',
+      deepdiver: 'goes deep on hard problems until the core works cleanly',
+      builder: 'brings non-stop hands-on product creation energy',
+    };
+    const YOU_BRINGS = {
+      orchestrator: 'steer the big picture & keep parallel threads moving',
+      shipper: 'turn rough ideas into shipped, live features fast',
+      architect: 'design clean systems that stay solid as they grow',
+      debugger: 'hunt down tricky bugs and make sure everything holds up',
+      polyglot: 'jump effortlessly across any language or framework',
+      sprinter: 'get prototypes from zero to demo before coffee cools',
+      deepdiver: 'go deep on hard problems until the core works cleanly',
+      builder: 'bring non-stop hands-on product creation energy',
+    };
+    const withArticle = (word) => `${/^[aeiou]/i.test(String(word || '').trim()) ? 'an' : 'a'} ${word}`;
+    const ARCHETYPE_FILTERS = { any: 'Any style', ...ARCHETYPE_NAMES };
+    const CRAFT_DOMAINS = {
+      'agent-orchestration': { label: 'AI Agents & Swarms', short: 'AI Agents' },
+      'mcp-and-tooling': { label: 'Dev Tools & MCP', short: 'MCP & CLI' },
+      'realtime-voice-media': { label: 'Live Voice & Video', short: 'Voice & Video' },
+      'frontend-ui-craft': { label: 'Frontend & UI', short: 'Frontend & UI' },
+      'backend-apis-data': { label: 'APIs & Databases', short: 'APIs & SQL' },
+      'systems-and-infra': { label: 'Cloud & Infra', short: 'Cloud & Ops' },
+      'mobile-and-desktop': { label: 'iOS & Native Apps', short: 'iOS & Mac' },
+      'ai-evals-and-ml': { label: 'AI Evals & Models', short: 'AI & Evals' },
+      'protocols-and-crypto': { label: 'Crypto & Protocols', short: 'Protocols' },
+      'testing-and-verification': { label: 'Testing & QA', short: 'Testing & QA' },
+      'security-and-privacy': { label: 'Auth & Privacy', short: 'Security' },
+      'zero-to-one-shipping': { label: '0-to-1 Shipping', short: '0-to-1 Ship' },
+      'architecture-and-refactoring': { label: 'System Design', short: 'Architecture' },
+      'growth-and-viral-loops': { label: 'Viral & Growth', short: 'Growth Loops' },
+    };
+    const ARCHETYPE_COMPLEMENTS = {
+      orchestrator: ['shipper', 'debugger'],
+      shipper: ['architect', 'debugger'],
+      architect: ['shipper', 'builder'],
+      debugger: ['shipper', 'builder'],
+      polyglot: ['architect', 'shipper'],
+      sprinter: ['architect', 'debugger'],
+      deepdiver: ['orchestrator', 'shipper'],
+      builder: ['architect', 'debugger'],
+    };
+
+    let viewerSession = { loaded: false, user: null, archetype: null, craftIds: [] };
+
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function applyAura(archetypeKey) {
+      const hex = ARCHETYPE_COLORS[archetypeKey] || '#6B8FFF';
+      document.documentElement.style.setProperty('--arch-color', hex);
+      document.documentElement.style.setProperty('--arch-glow', `color-mix(in srgb, ${hex} 18%, transparent)`);
+    }
+
+    function canonicalVibestatsUrl(pathOrUrl) {
+      try {
+        return new URL(pathOrUrl || '/', 'https://vibestats.io').toString();
+      } catch {
+        return 'https://vibestats.io/';
+      }
+    }
+
+    function parseCraftsCsv(raw) {
+      if (!raw) return [];
+      return String(raw)
+        .split(',')
+        .map((c) => c.trim().toLowerCase())
+        .filter((c, i, arr) => CRAFT_DOMAINS[c] && arr.indexOf(c) === i)
+        .slice(0, 6);
+    }
+
+    function stateFromLocation() {
+      const params = new URLSearchParams(location.search);
+      const rawGoal = params.get('goal') || 'pair-coding';
+      const goal = (GOALS[rawGoal] || EXTRA_GOAL_ALIASES[rawGoal]) ? rawGoal : 'pair-coding';
+      const archetype = ARCHETYPE_FILTERS[params.get('archetype')] ? params.get('archetype') : 'any';
+      const crafts = parseCraftsCsv(params.get('crafts'));
+      const includeAgents = params.get('includeAgents') === '1' || params.get('includeAgents') === 'true';
+      return { goal, archetype, crafts, includeAgents };
+    }
+
+    function matchUrl(next = {}) {
+      const state = { ...stateFromLocation(), ...next };
+      const params = new URLSearchParams();
+      if (state.goal !== 'pair-coding') params.set('goal', state.goal);
+      if (state.archetype !== 'any') params.set('archetype', state.archetype);
+      if (Array.isArray(state.crafts) && state.crafts.length) params.set('crafts', state.crafts.join(','));
+      if (state.includeAgents) params.set('includeAgents', '1');
+      const query = params.toString();
+      return query ? `/match?${query}` : '/match';
+    }
+
+    function navigateState(next = {}) {
+      const url = matchUrl(next);
+      window.history.pushState({}, '', url);
+      renderMatch();
+    }
+
+    function renderChips(id, values, activeKey, paramName) {
+      const container = document.getElementById(id);
+      container.innerHTML = Object.entries(values).map(([key, label]) => `
+        <a class="goal ${key === activeKey ? 'active' : ''}" data-chip-key="${esc(key)}" href="${matchUrl({ [paramName]: key })}">${esc(label)}</a>
+      `).join('');
+      container.querySelectorAll('[data-chip-key]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          navigateState({ [paramName]: link.getAttribute('data-chip-key') });
+        });
+      });
+    }
+
+    function renderGoals(active) {
+      const container = document.getElementById('goals');
+      container.innerHTML = Object.entries(GOALS).map(([key, label]) => `
+        <a class="goal ${key === active ? 'active' : ''}" data-goal-key="${esc(key)}" href="${matchUrl({ goal: key })}">${esc(label)}</a>
+      `).join('');
+      container.querySelectorAll('[data-goal-key]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          navigateState({ goal: link.getAttribute('data-goal-key') });
+        });
+      });
+    }
+
+    function renderCraftFilters(selectedCrafts) {
+      const activeSet = new Set(selectedCrafts);
+      const container = document.getElementById('crafts');
+      const allChip = `<a class="goal craft-pill ${activeSet.size === 0 ? 'active' : ''}" data-craft-id="__clear__" href="${matchUrl({ crafts: [] })}">All skills</a>`;
+      const domainChips = Object.entries(CRAFT_DOMAINS).map(([id, meta]) => {
+        const nextCrafts = activeSet.has(id)
+          ? selectedCrafts.filter((c) => c !== id)
+          : [...selectedCrafts, id];
+        return `<a class="goal craft-pill ${activeSet.has(id) ? 'active' : ''}" data-craft-id="${esc(id)}" href="${matchUrl({ crafts: nextCrafts })}">${esc(meta.short)}</a>`;
+      }).join('');
+      container.innerHTML = allChip + domainChips;
+
+      container.querySelectorAll('[data-craft-id]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          const id = link.getAttribute('data-craft-id');
+          if (id === '__clear__') {
+            navigateState({ crafts: [] });
+            return;
+          }
+          const current = stateFromLocation().crafts;
+          const nextCrafts = current.includes(id)
+            ? current.filter((c) => c !== id)
+            : [...current, id];
+          navigateState({ crafts: nextCrafts });
+        });
+      });
+    }
+
+    function comparePath(entry, seekerArchetype) {
+      const handle = entry.user?.gh_handle || 'unknown';
+      if (seekerArchetype && seekerArchetype !== 'any') {
+        return `/compare?a=${encodeURIComponent(seekerArchetype)}&b=${encodeURIComponent(handle)}`;
+      }
+      return `/?compareTo=${encodeURIComponent(handle)}&compareArchetype=${encodeURIComponent(entry.archetype)}`;
+    }
+
+    function trialBriefPath(entry, seekerArchetype, goal) {
+      const handle = entry.user?.gh_handle || 'unknown';
+      const aSide = (seekerArchetype && seekerArchetype !== 'any')
+        ? seekerArchetype
+        : (viewerSession.archetype || 'builder');
+      const mode = goal === 'pair-coding' ? 'pair-jam' : (goal === 'hire' ? 'sprint-contractor' : (goal || 'pair-jam'));
+      const craftList = (entry.matched_crafts && entry.matched_crafts.length)
+        ? entry.matched_crafts.map((c) => c.id)
+        : (entry.craft_domains || []).map((c) => c.id);
+      const craftsCsv = craftList.filter((id) => CRAFT_DOMAINS[id]).slice(0, 2).join(',');
+      return `/compare?a=${encodeURIComponent(aSide)}&b=${encodeURIComponent(handle)}&mode=${encodeURIComponent(mode)}${craftsCsv ? `&crafts=${encodeURIComponent(craftsCsv)}` : ''}`;
+    }
+
+    function introText(entry, goalLabel, seekerArchetype) {
+      const handle = entry.user?.gh_handle || 'there';
+      const compareUrl = canonicalVibestatsUrl(comparePath(entry, seekerArchetype));
+      const profileUrl = canonicalVibestatsUrl(`/u/${encodeURIComponent(handle)}`);
+      const style = seekerArchetype && seekerArchetype !== 'any' ? `I build like a ${ARCHETYPE_NAMES[seekerArchetype] || seekerArchetype}. ` : '';
+      const facet = entry.facet_focus ? ` Strongest goal facet: ${entry.facet_focus.label} (${entry.facet_focus.value}%).` : '';
+      return `Hey @${handle} — ${style}saw your vibestats profile (${entry.signature?.label || ARCHETYPE_NAMES[entry.archetype] || entry.archetype}). We clicked at ${entry.fit_score}% for ${goalLabel.toLowerCase()}: ${entry.fit_reason}${facet} Want to try a 45-min build together? ${compareUrl}\n${profileUrl}`;
+    }
+
+    function xShareUrl(entry, goalLabel, seekerArchetype) {
+      const handle = entry.user?.gh_handle || 'this profile';
+      const text = `Found a ${entry.fit_score}% ${goalLabel.toLowerCase()} match with @${handle} on vibestats.`;
+      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(canonicalVibestatsUrl(comparePath(entry, seekerArchetype)))}`;
+    }
+
+    function logMatchEvent({ handle, targetArchetype, goal, seekerArchetype, action }) {
+      if (!handle || !action) return;
+      fetch('/api/match-intros', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_handle: handle,
+          target_archetype: targetArchetype || null,
+          seeker_archetype: seekerArchetype && seekerArchetype !== 'any' ? seekerArchetype : null,
+          goal,
+          action,
+          source: 'match',
+        }),
+      }).catch(() => {});
+    }
+
+    function emptyStateHtml({ unavailable = false } = {}) {
+      const copy = unavailable
+        ? 'Match database unavailable.<br>Matches will show up right here once profiles are connected.'
+        : 'No builders match this filter yet.<br>Reveal your style, post a 14-day build note below, or set your availability.';
+      return `
+        <div class="empty">
+          <div class="empty-content">
+            <div>${copy}</div>
+            <div class="empty-actions">
+              <a class="btn primary" href="/">Reveal yours</a>
+              <a class="btn" href="/settings#match-settings">Set availability</a>
+              <a class="btn brief-cta" href="/compare?a=builder&b=sprinter&mode=pair-jam&crafts=frontend-ui-craft,testing-and-verification">Try sample pairing</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function copyText(button, text, resetLabel) {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          textarea.remove();
+        }
+        button.textContent = 'Copied!';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => { button.textContent = resetLabel; }, 1500);
+    }
+
+    document.querySelectorAll('[data-copy-command]').forEach((button) => {
+      button.addEventListener('click', () => {
+        copyText(button, button.getAttribute('data-copy-command'), button.textContent);
+      });
+    });
+
+    function buildFriendlyClickLine(entry, seekerArchetype) {
+      const handle = entry.user?.gh_handle || 'them';
+      const candidateArch = entry.archetype || 'builder';
+      const candidateName = ARCHETYPE_NAMES[candidateArch] || candidateArch;
+      const theirStrength = ARCHETYPE_BRINGS[candidateArch] || 'brings steady momentum';
+      const activeSeeker = (seekerArchetype && seekerArchetype !== 'any')
+        ? seekerArchetype
+        : (viewerSession.archetype || null);
+
+      if (activeSeeker && activeSeeker !== candidateArch && YOU_BRINGS[activeSeeker]) {
+        return `You ${YOU_BRINGS[activeSeeker]}; @${handle} (${candidateName}) ${theirStrength}.`;
+      }
+      if (activeSeeker && activeSeeker === candidateArch) {
+        return `You both build like ${candidateName}s — instant shorthand on taste, just split who drives what.`;
+      }
+      return `@${handle} builds like ${withArticle(candidateName)} who ${theirStrength}.`;
+    }
+
+    function buildWarmBuildPrompt(entry, seekerArchetype, goal) {
+      if (entry.trial_build_prompt) return entry.trial_build_prompt;
+      const handle = entry.user?.gh_handle ? `@${entry.user.gh_handle}` : 'your partner';
+      const activeSeeker = (seekerArchetype && seekerArchetype !== 'any')
+        ? seekerArchetype
+        : (viewerSession.archetype || 'builder');
+      const whoA = viewerSession.user?.gh_handle ? `@${viewerSession.user.gh_handle}` : `you (${ARCHETYPE_NAMES[activeSeeker] || activeSeeker})`;
+      const craftList = (entry.matched_crafts && entry.matched_crafts.length)
+        ? entry.matched_crafts
+        : (entry.craft_domains || []);
+      const craftNames = craftList
+        .slice(0, 2)
+        .map((c) => CRAFT_DOMAINS[c.id]?.label || c.label || c.short || '')
+        .filter(Boolean);
+      const craftPhrase = craftNames.length ? craftNames.join(' + ') : 'one clean slice';
+
+      if (goal === 'co-founder') {
+        return `45-min co-founder test build: ${whoA} maps the goal while ${handle} ships ${craftPhrase} end-to-end.`;
+      }
+      if (goal === 'core-team') {
+        return `45-min teammate test build: ${whoA} maps the goal while ${handle} ships ${craftPhrase} end-to-end.`;
+      }
+      if (goal === 'sprint-contractor' || goal === 'hire') {
+        return `45-min sprint test build: ${whoA} maps the goal while ${handle} ships ${craftPhrase} end-to-end.`;
+      }
+      return `45-min test build: ${whoA} maps the goal while ${handle} ships ${craftPhrase} end-to-end.`;
+    }
+
+    function computeClientDiagnosis(state) {
+      const modeSelect = document.getElementById('diagnose-mode');
+      const engagementMode = modeSelect?.value || 'sprint-contractor';
+      const seekerArch = (state.archetype && state.archetype !== 'any')
+        ? state.archetype
+        : (viewerSession.archetype || 'orchestrator');
+      const targets = ARCHETYPE_COMPLEMENTS[seekerArch] || ['shipper', 'debugger'];
+      const myCrafts = new Set(viewerSession.craftIds || []);
+
+      let neededCrafts = state.crafts.length ? state.crafts.slice(0, 3) : [];
+      if (!neededCrafts.length) {
+        const candidates = (seekerArch === 'orchestrator' || seekerArch === 'architect')
+          ? ['frontend-ui-craft', 'testing-and-verification', 'zero-to-one-shipping']
+          : ['testing-and-verification', 'backend-apis-data', 'systems-and-infra', 'zero-to-one-shipping'];
+        neededCrafts = candidates.filter((id) => !myCrafts.has(id)).slice(0, 3);
+        if (neededCrafts.length < 2) neededCrafts = ['zero-to-one-shipping', 'testing-and-verification'];
+      }
+
+      const primaryTarget = targets[0] || 'shipper';
+      const craftLabels = neededCrafts.slice(0, 2).map((id) => CRAFT_DOMAINS[id]?.label || id);
+      const craftPhrase = craftLabels.join(' + ');
+      const whoA = viewerSession.user?.gh_handle
+        ? `@${viewerSession.user.gh_handle}`
+        : `you (${ARCHETYPE_NAMES[seekerArch] || seekerArch})`;
+      const modeNote = engagementMode === 'co-founder'
+        ? '45-min co-founder test build'
+        : engagementMode === 'core-team'
+          ? '45-min teammate test build'
+          : engagementMode === 'sprint-contractor'
+            ? '45-min sprint test build'
+            : '45-min test build';
+
+      return {
+        engagement_mode: engagementMode,
+        seeker_archetype: seekerArch,
+        target_archetypes: targets,
+        needed_craft_domains: neededCrafts,
+        summary: `Looking for ${withArticle(ARCHETYPE_NAMES[primaryTarget] || primaryTarget)} who loves ${craftPhrase} to pair with ${withArticle(ARCHETYPE_NAMES[seekerArch] || seekerArch)}.`,
+        trial_build_prompt: `${modeNote}: ${whoA} maps the goal while your ${ARCHETYPE_NAMES[primaryTarget] || primaryTarget} partner ships ${craftPhrase} end-to-end.`,
+      };
+    }
+
+    function renderDiagnosePanel(state) {
+      const diag = computeClientDiagnosis(state);
+      const box = document.getElementById('diagnose-box');
+      const sub = document.getElementById('diagnose-sub');
+      const publishBtn = document.getElementById('publish-brief-btn');
+      const contactInput = document.getElementById('diagnose-contact');
+      const cliCode = document.getElementById('need-cli-code');
+
+      cliCode.textContent = `curl -fsSL https://vibestats.io/cli.sh | sh -s -- need ${diag.engagement_mode}`;
+
+      if (viewerSession.user?.gh_handle) {
+        sub.textContent = `Signed in as @${viewerSession.user.gh_handle} (${ARCHETYPE_NAMES[diag.seeker_archetype] || diag.seeker_archetype}). Post an open build note for 14 days so matching builders see it in their Wrapped — your code and chats stay on your machine.`;
+        publishBtn.style.display = 'inline-flex';
+        contactInput.style.display = 'inline-block';
+      } else {
+        sub.textContent = `Based on your Claude Code habits, here's the builder style that balances ${withArticle(ARCHETYPE_NAMES[diag.seeker_archetype] || diag.seeker_archetype)}. Post an open build note for 14 days so matching builders see it in their Wrapped.`;
+        publishBtn.style.display = 'none';
+        contactInput.style.display = 'none';
+      }
+
+      const craftPills = diag.needed_craft_domains
+        .map((id) => `<span class="craft-tag matched">${esc(CRAFT_DOMAINS[id]?.label || id)}</span>`)
+        .join('');
+      const targetNames = diag.target_archetypes.map((a) => ARCHETYPE_NAMES[a] || a).join(' or ');
+
+      box.innerHTML = `
+        <div class="click-box">
+          <div class="box-eyebrow">Who Completes Your Style</div>
+          <div class="box-copy">${esc(diag.summary)}</div>
+          <div class="craft-tags">
+            <span class="craft-tag">Best fit: ${esc(targetNames)}</span>
+            ${craftPills}
+          </div>
+        </div>
+        <div class="build-box">
+          <div class="box-eyebrow">Try a 45-Min Build Together</div>
+          <div class="box-copy">${esc(diag.trial_build_prompt)}</div>
+          <div class="box-sub">Low pressure, zero long interviews — ship one small slice together and feel the chemistry.</div>
+        </div>
+      `;
+    }
+
+    async function loadViewerSession() {
+      try {
+        const res = await fetch('/api/me', { cache: 'no-store' });
+        if (!res.ok) return;
+        const me = await res.json();
+        if (!me?.user?.gh_handle) return;
+        viewerSession.user = me.user;
+        const profRes = await fetch(`/api/u/${encodeURIComponent(me.user.gh_handle)}`, { cache: 'no-store' });
+        if (profRes.ok) {
+          const prof = await profRes.json();
+          const latest = prof?.uploads?.[0];
+          if (latest?.archetype && ARCHETYPE_NAMES[latest.archetype]) {
+            viewerSession.archetype = latest.archetype;
+          }
+          if (Array.isArray(latest?.craft_domains)) {
+            viewerSession.craftIds = latest.craft_domains.map((d) => d.id).filter(Boolean);
+          } else if (Array.isArray(latest?.metrics?.craft_domains)) {
+            viewerSession.craftIds = latest.metrics.craft_domains.map((d) => d.id).filter(Boolean);
+          }
+        }
+      } catch {
+        // Anonymous visitor; local CLI command remains available.
+      } finally {
+        viewerSession.loaded = true;
+      }
+    }
+
+    function renderBriefs(briefs, unavailable = false) {
+      const container = document.getElementById('briefs-list');
+      if (!briefs.length) {
+        const msg = unavailable
+          ? 'Open build notes are unavailable right now.'
+          : 'No open builds posted yet — post the first 14-day build note below or run <code>vibestats need --post</code>.';
+        container.innerHTML = `
+          <div class="empty" style="min-height:132px">
+            <div class="empty-content">
+              <div>${msg}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = briefs.map((brief) => {
+        const handle = brief.owner?.gh_handle || 'unknown';
+        const avatar = brief.owner?.avatar_url
+          ? `<img class="avatar" src="${esc(brief.owner.avatar_url)}" alt="@${esc(handle)}">`
+          : '<div class="avatar" aria-hidden="true"></div>';
+        const profilePath = `/u/${encodeURIComponent(handle)}`;
+        const compareHref = brief.compare_url || `/compare?me=${encodeURIComponent(handle)}&mode=${encodeURIComponent(brief.engagement_mode)}`;
+        const briefIntro = `Hey @${handle} — saw your ${brief.engagement_label || brief.engagement_mode} build note on vibestats (${brief.fit_score}% Match). Want to try this 45-min build together?\n${brief.trial_build_prompt}\n${canonicalVibestatsUrl(compareHref)}`;
+        const craftsHtml = (brief.needed_craft_domains || []).map((d) => `
+          <span class="craft-tag matched">${esc(CRAFT_DOMAINS[d.id]?.short || d.short || d.label || d.id)}</span>
+        `).join('');
+
+        return `
+          <article class="entry">
+            <div class="entry-top">
+              <div class="entry-main">
+                ${avatar}
+                <div class="identity">
+                  <div class="handle-row">
+                    <a class="handle" href="${profilePath}">@${esc(handle)}</a>
+                    <span class="pill-badge pill-intent">${esc(brief.engagement_label || brief.engagement_mode)}</span>
+                    ${brief.attested ? '<span class="pill-badge pill-verified" title="Verified directly from local Claude Code usage">Verified from Claude Code</span>' : ''}
+                  </div>
+                  ${brief.fit_reason ? `<div class="signature-line">${esc(brief.fit_reason)}</div>` : ''}
+                </div>
+              </div>
+              <div class="fit ${esc(brief.fit_level || '')}">
+                <strong>${esc(brief.fit_score)}%</strong>
+                <span class="score-label">Match</span>
+              </div>
+            </div>
+
+            <div class="centerpiece-grid">
+              <div class="click-box">
+                <div class="box-eyebrow">Why you click</div>
+                <div class="box-copy">${esc(brief.summary || '')}</div>
+                ${craftsHtml ? `<div class="craft-tags">${craftsHtml}</div>` : ''}
+              </div>
+              <div class="build-box">
+                <div class="box-eyebrow">Try a 45-Min Build Together</div>
+                <div class="box-copy">${esc(brief.trial_build_prompt || '')}</div>
+                <div class="build-cta-row">
+                  <a class="btn brief-cta" href="${esc(compareHref)}">Try a 45-Min Build &rarr;</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="entry-footer">
+              <div class="actions">
+                <a class="btn primary" href="${esc(compareHref)}">See Our Chemistry</a>
+                ${brief.contact_url ? `<a class="btn" href="${esc(brief.contact_url)}" target="_blank" rel="noopener">Connect</a>` : ''}
+                <button class="btn" type="button" data-brief-intro="${esc(briefIntro)}">Copy Intro</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-brief-intro]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          copyText(btn, btn.getAttribute('data-brief-intro'), 'Copy Intro');
+        });
+      });
+    }
+
+    function renderEntries(entries, goal, goalLabel, seekerArchetype, unavailable = false) {
+      const list = document.getElementById('list');
+      if (!entries.length) {
+        list.innerHTML = emptyStateHtml({ unavailable });
+        return;
+      }
+
+      list.innerHTML = entries.map((entry) => {
+        const handle = entry.user?.gh_handle || 'unknown';
+        const activity = entry.activity || {};
+        const avatar = entry.user?.avatar_url
+          ? `<img class="avatar" src="${esc(entry.user.avatar_url)}" alt="@${esc(handle)}">`
+          : '<div class="avatar" aria-hidden="true"></div>';
+        const profilePath = `/u/${encodeURIComponent(handle)}`;
+        const hasContact = Boolean(entry.match?.contact_url);
+        const contactUrl = entry.match?.contact_url || profilePath;
+        const intro = introText(entry, goalLabel, seekerArchetype);
+        const comparison = comparePath(entry, seekerArchetype);
+        const trialHref = trialBriefPath(entry, seekerArchetype, goal);
+        const matchedIds = new Set((entry.matched_crafts || []).map((c) => c.id));
+        const craftTags = (entry.craft_domains || []).slice(0, 5).map((craft) => `
+          <span class="craft-tag ${matchedIds.has(craft.id) ? 'matched' : ''}">${esc(CRAFT_DOMAINS[craft.id]?.short || craft.short || craft.label || craft.id)}</span>
+        `).join('');
+        const finishPct = entry.physics_signals?.finish_rate_pct;
+        const clickHeadline = buildFriendlyClickLine(entry, seekerArchetype);
+        const trialPrompt = buildWarmBuildPrompt(entry, seekerArchetype, goal);
+
+        return `
+          <article class="entry">
+            <div class="entry-top">
+              <div class="entry-main">
+                ${avatar}
+                <div class="identity">
+                  <div class="handle-row">
+                    <a class="handle" href="${profilePath}">@${esc(handle)}</a>
+                    <span class="pill-badge pill-intent">${esc(entry.match?.looking_for_label || 'Open to team up')}</span>
+                    ${entry.subject_type === 'agent' ? '<span class="pill-badge pill-agent">AI Agent</span>' : ''}
+                    ${entry.attested ? '<span class="pill-badge pill-verified" title="Verified directly from local Claude Code usage">Verified from Claude Code</span>' : ''}
+                    ${finishPct != null ? `<span class="pill-badge pill-finish">Finishes ${esc(finishPct)}% of builds</span>` : ''}
+                  </div>
+                  <div class="signature-line">
+                    <strong>${esc(entry.signature?.label || ARCHETYPE_NAMES[entry.archetype] || entry.archetype)}</strong>
+                    &middot; ${esc(activity.cadence || 'steady pace')} &middot; ${esc(activity.days || 'fresh profile')}
+                  </div>
+                </div>
+              </div>
+              <div class="fit ${esc(entry.fit_level || '')}">
+                <strong>${esc(entry.fit_score)}%</strong>
+                <span class="score-label">Match</span>
+              </div>
+            </div>
+
+            <div class="centerpiece-grid">
+              <div class="click-box">
+                <div class="box-eyebrow">Why you click</div>
+                <div class="box-copy">${esc(clickHeadline)}</div>
+                ${entry.fit_reason ? `<div class="box-sub">${esc(entry.fit_reason)}${entry.facet_focus ? ` &middot; Top shared energy: ${esc(entry.facet_focus.label)} (${esc(entry.facet_focus.value)}%)` : ''}</div>` : ''}
+                ${craftTags ? `<div class="craft-tags">${craftTags}</div>` : ''}
+              </div>
+              <div class="build-box">
+                <div class="box-eyebrow">Try a 45-Min Build Together</div>
+                <div class="box-copy">${esc(trialPrompt)}</div>
+                <div class="build-cta-row">
+                  <a class="btn brief-cta" href="${esc(trialHref)}" data-match-action="compare_click" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Try a 45-Min Build &rarr;</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="entry-footer">
+              <div class="actions">
+                <a class="btn primary" href="${esc(comparison)}" data-match-action="compare_click" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">See Our Chemistry</a>
+                ${hasContact
+                  ? `<a class="btn" href="${esc(contactUrl)}" target="${contactUrl.startsWith('/') ? '_self' : '_blank'}" rel="noopener" data-match-action="contact_click" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Connect</a>`
+                  : `<a class="btn" href="${esc(comparison)}" data-match-action="compare_click" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Connect &rarr;</a>`}
+                <button class="btn" type="button" data-intro="${esc(intro)}" data-match-action="copy_intro" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Copy Intro</button>
+                <a class="btn" href="${esc(xShareUrl(entry, goalLabel, seekerArchetype))}" target="_blank" rel="noopener" data-match-action="share_x" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Share on X</a>
+              </div>
+              <div class="feedback-row">
+                <span class="feedback-label">Connected?</span>
+                <button class="btn quiet" type="button" data-feedback-label="Met" data-match-action="intro_accept" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Met</button>
+                <button class="btn quiet" type="button" data-feedback-label="Great fit" data-match-action="outcome_positive" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Great fit</button>
+                <button class="btn quiet" type="button" data-feedback-label="So-so" data-match-action="outcome_neutral" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">So-so</button>
+                <button class="btn quiet" type="button" data-feedback-label="Not a fit" data-match-action="outcome_negative" data-target-handle="${esc(handle)}" data-target-archetype="${esc(entry.archetype)}">Not a fit</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-match-action]').forEach((element) => {
+        element.addEventListener('click', () => {
+          logMatchEvent({
+            handle: element.getAttribute('data-target-handle'),
+            targetArchetype: element.getAttribute('data-target-archetype'),
+            goal,
+            seekerArchetype,
+            action: element.getAttribute('data-match-action'),
+          });
+        });
+      });
+
+      list.querySelectorAll('[data-intro]').forEach((button) => {
+        button.addEventListener('click', () => {
+          copyText(button, button.getAttribute('data-intro'), 'Copy Intro');
+        });
+      });
+
+      list.querySelectorAll('[data-feedback-label]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const label = button.getAttribute('data-feedback-label') || 'Feedback';
+          button.textContent = 'Saved!';
+          setTimeout(() => { button.textContent = label; }, 1500);
+        });
+      });
+    }
+
+    async function fetchAndRenderNeeds(state) {
+      try {
+        const params = new URLSearchParams();
+        const viewerArch = (state.archetype && state.archetype !== 'any')
+          ? state.archetype
+          : (viewerSession.archetype || '');
+        if (viewerArch) params.set('archetype', viewerArch);
+        const viewerCrafts = state.crafts.length ? state.crafts : (viewerSession.craftIds || []);
+        if (viewerCrafts.length) params.set('crafts', viewerCrafts.slice(0, 6).join(','));
+        const res = await fetch(`/api/needs?${params.toString()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Open builds unavailable');
+        renderBriefs(data.briefs || [], Boolean(data.unavailable));
+      } catch {
+        renderBriefs([], true);
+      }
+    }
+
+    async function renderMatch() {
+      const state = stateFromLocation();
+      const label = GOALS[state.goal] || EXTRA_GOAL_ALIASES[state.goal] || 'Pair jam';
+      applyAura(state.archetype !== 'any' ? state.archetype : viewerSession.archetype);
+      document.getElementById('include-agents').checked = state.includeAgents;
+      renderGoals(state.goal);
+      renderChips('archetypes', ARCHETYPE_FILTERS, state.archetype, 'archetype');
+      renderCraftFilters(state.crafts);
+      renderDiagnosePanel(state);
+
+      const styleLabel = state.archetype !== 'any' ? `${ARCHETYPE_NAMES[state.archetype]} ` : '';
+      const goalHeadline = GOAL_HEADLINES[state.goal] || 'Find Who Completes You';
+      document.title = state.archetype === 'any' && state.goal === 'pair-coding'
+        ? 'Find Who Completes You | vibestats'
+        : `${styleLabel}${label} matches | vibestats`;
+      document.getElementById('title').textContent = state.archetype !== 'any'
+        ? `${ARCHETYPE_NAMES[state.archetype]} · ${goalHeadline}`
+        : goalHeadline;
+
+      fetchAndRenderNeeds(state);
+
+      try {
+        const params = new URLSearchParams({ goal: state.goal });
+        if (state.archetype !== 'any') params.set('archetype', state.archetype);
+        if (state.crafts.length) params.set('crafts', state.crafts.join(','));
+        if (state.includeAgents) params.set('includeAgents', '1');
+        const res = await fetch(`/api/match?${params.toString()}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Match unavailable');
+        renderEntries(data.entries || [], data.goal || state.goal, data.goal_label || label, data.seeker_archetype || state.archetype, Boolean(data.unavailable));
+      } catch (err) {
+        document.getElementById('list').innerHTML = `
+          <div class="empty">
+            <div class="empty-content">
+              <div>Match database unavailable.<br>${esc(err.message)}</div>
+              <div class="empty-actions">
+                <a class="btn primary" href="/">Reveal yours</a>
+                <a class="btn brief-cta" href="/compare?a=builder&b=sprinter&mode=pair-jam&crafts=frontend-ui-craft,testing-and-verification">Try sample pairing</a>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+
+    document.getElementById('include-agents').addEventListener('change', (e) => {
+      navigateState({ includeAgents: e.target.checked });
+    });
+
+    document.getElementById('diagnose-mode').addEventListener('change', () => {
+      renderDiagnosePanel(stateFromLocation());
+    });
+
+    document.getElementById('copy-need-cli').addEventListener('click', (e) => {
+      copyText(e.currentTarget, document.getElementById('need-cli-code').textContent, 'Copy CLI');
+    });
+
+    document.getElementById('publish-brief-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('publish-brief-btn');
+      const statusEl = document.getElementById('diagnose-status');
+      const state = stateFromLocation();
+      const diag = computeClientDiagnosis(state);
+      const contactUrl = document.getElementById('diagnose-contact').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Posting...';
+      statusEl.style.display = 'block';
+      statusEl.style.color = '#9bb5ff';
+      statusEl.textContent = 'Posting your 14-day build note...';
+
+      try {
+        const res = await fetch('/api/needs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            engagement_mode: diag.engagement_mode,
+            seeker_archetype: diag.seeker_archetype,
+            target_archetypes: diag.target_archetypes,
+            needed_craft_domains: diag.needed_craft_domains,
+            ...(contactUrl ? { contact_url: contactUrl } : {}),
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || 'Could not post build note');
+        statusEl.style.color = '#6ee7b7';
+        statusEl.textContent = body.listed
+          ? 'Your 14-day build note is live!'
+          : 'Saved! Flip your profile to Public in Availability settings so builders can see it.';
+        fetchAndRenderNeeds(state);
+      } catch (err) {
+        statusEl.style.color = '#fca5a5';
+        statusEl.textContent = err.message || 'Could not post build note';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Post 14-day build note';
+      }
+    });
+
+    window.addEventListener('popstate', () => renderMatch());
+
+    loadViewerSession().then(() => renderMatch());
+  </script>
+</body>
+</html>
