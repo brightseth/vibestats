@@ -589,7 +589,7 @@
 
     <aside class="invite-banner" aria-label="Create your own portrait">
       <div>
-        <div class="invite-copy">Claude Code already wrote one of these about your year.</div>
+        <div class="invite-copy">Claude Code already wrote one of these about your last month.</div>
         <div class="invite-sub">Parsed 100% locally in your browser — nothing raw ever leaves your machine.</div>
       </div>
       <a class="invite-btn" href="/">Drop Your report.html →</a>
@@ -670,7 +670,7 @@
         var params = new URLSearchParams();
         params.set('n', p.gh_handle ? '@' + p.gh_handle : 'Anonymous Builder');
         params.set('issue', formatIssueNumber(p.issue_number));
-        params.set('h', p.headline || 'A Year of Building With Claude Code');
+        params.set('h', p.headline || 'A Month of Building With Claude Code');
         if (p.fun_moment) params.set('q', p.fun_moment);
         var ch = (Array.isArray(p.chapters) ? p.chapters : [])
           .slice(0, 3)

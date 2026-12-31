@@ -1,5 +1,10 @@
 # vibestats
 
+> **Parked 31 December 2026.** The site stays up; nobody is working on it. Few people used it, and
+> it reads about the last month of Claude Code, not a year. For a full year, use
+> [/wrapped by Peter Yang](https://github.com/petergyang/wrapped) (separate project, not ours).
+> To pick it up again, start with the top of `docs/HANDOFF.md`.
+
 **Find your vibecoding personality.** Run Claude Code `/insights`, reveal with the vibestats CLI or legacy JSON drop, then get an archetype + a shareable card.
 
 Live: [vibestats.io](https://vibestats.io)

@@ -447,6 +447,11 @@ async function assertRoutes() {
   assert(digestPreviewApi.includes('rarityForSignature(signature)') && digestPreviewApi.includes('weeklyLeaderboardRank(user, latest)'), 'digest preview should include scarcity and leaderboard proof');
   assert(digestPreviewApi.includes("res.setHeader('Cache-Control', NO_STORE_HEADERS['Cache-Control'])"), 'digest preview should disable public caching');
   assert(homeApi.includes('homepageMeta') && homeApi.includes('/api/editorial-og'), 'homepage API should render v2 editorial portrait metadata');
+  await import('../lib/report-parser.js');
+  const optIn = (extra) => globalThis.VibeReportParser.sanitizeEditorialPortrait({ headline: 'Test', ...extra }).open_to_connect;
+  assert(optIn({}) === false && optIn({ open_to_connect: 'false' }) === false && optIn({ open_to_connect: true }) === true, 'portrait matching should be opt-in');
+  const v2Home = await readFile('v2-home.html', 'utf8');
+  assert(!/id="field-(?:open-connect|list-public)" checked/.test(v2Home) && (await readFile('api/portraits.js', 'utf8')).includes("body.privacy || 'unlisted'"), 'public listing and matching should start unticked, and the server should default to unlisted');
   assert(homeApi.includes('v2-home.html') && homeApi.includes('sendPrivateMethodNotAllowed'), 'homepage API should serve v2-home.html with method guards');
   assert(comparePageApi.includes('compareMetadataForSubjects'), 'compare page API should expose dynamic comparison metadata helpers');
   assert(!comparePageApi.includes('readSession'), 'compare page metadata must not personalize public cached previews by session');

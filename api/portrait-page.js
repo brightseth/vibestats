@@ -71,7 +71,7 @@ export function buildEditorialOgUrl(portrait = {}, origin = '') {
   const params = new URLSearchParams({
     n: portrait.gh_handle ? `@${portrait.gh_handle}` : 'Anonymous Builder',
     issue,
-    h: String(portrait.headline || 'A Year of Building With Claude Code'),
+    h: String(portrait.headline || 'A Month of Building With Claude Code'),
     q: String(portrait.fun_moment || ''),
     c: chapters,
     s: String(portrait.stats_line || 'Parsed locally from Claude Code /insights'),

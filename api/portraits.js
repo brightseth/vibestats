@@ -105,10 +105,11 @@ export default async function handler(req, res) {
 
       const session = readSession(req);
       const user = session?.sub ? await getUserById(session.sub).catch(() => null) : null;
-      const requestedPrivacy = String(body.privacy || (user ? 'public' : 'unlisted')).trim().toLowerCase();
-      const privacy = ['public', 'unlisted', 'private'].includes(requestedPrivacy)
-        ? (user ? requestedPrivacy : (requestedPrivacy === 'public' ? 'public' : 'unlisted'))
-        : (user ? 'public' : 'unlisted');
+      const requestedPrivacy = String(body.privacy || 'unlisted').trim().toLowerCase();
+      // Listing is opt-in: anything but an explicit choice stays unlisted. Private needs an account.
+      const privacy = requestedPrivacy === 'public' || (user && requestedPrivacy === 'private')
+        ? requestedPrivacy
+        : 'unlisted';
 
       const slug = user?.gh_handle
         ? `${user.gh_handle.toLowerCase().slice(0, 28)}-${randomBytes(3).toString('hex')}`

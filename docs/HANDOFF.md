@@ -1,3 +1,27 @@
+# PARKED: 31 December 2026
+
+The site stays up. Nothing was deleted or switched off, and nobody is working on it. Agents: do not
+take goals from `AUTONOMOUS-BACKLOG.md` until Seth says to pick this up again.
+
+**Why:** few people used it. It also promised a year, but `/insights` reads the chats Claude Code
+still has, which is about 30 days by default. Peter Yang's /wrapped (https://github.com/petergyang/wrapped)
+covers the full year and more tools.
+
+**Last change:** the homepage says "your last month" and links to /wrapped. Public listing and
+matching are now opt-in, in the page and on the server.
+
+**To pick it up:**
+- Work from `feat/wave-1-identity`, not `main`. `main` is far behind.
+- Deploys are manual: `vercel --prod --yes` for the Vercel project `vibestats`. Use a clean checkout;
+  `.vercelignore` does not cover the gitignored folders.
+- Ask first whether anyone wants matching. It needs more than one person to be useful.
+
+**Way back from the last change:** the version before it is commit `6207f50`, deployment
+`dpl_JADuDHuTin3mh7s9KrXdk9oZEZas`. To restore it:
+`vercel rollback vibestats-5co0ijskn-lets-vibe.vercel.app`
+
+---
+
 # Session Handoff → Fable 5
 
 Read this first. Written by an Opus 4.8 session (2026-06-08/09) for the next session

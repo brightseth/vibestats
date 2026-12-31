@@ -14,7 +14,7 @@ const HANDLE_RE = /^[a-zA-Z0-9-]{1,39}$/;
 
 const ARCHETYPES = archetypeMap(['name', 'short']);
 
-const EDITORIAL_OG_QUERY = 'h=Your+year+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion';
+const EDITORIAL_OG_QUERY = 'h=Your+last+month+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion';
 
 function esc(value) {
   return String(value || '')
@@ -53,7 +53,7 @@ function compareFirstUrl(origin, { handle = '', archetype = '' } = {}) {
 
 export function homepageMeta(origin = 'https://vibestats.io') {
   return {
-    title: 'Your year in Claude Code, turned into a 1-of-1 portrait. | Vibestats',
+    title: 'Your last month in Claude Code, turned into a 1-of-1 portrait. | Vibestats',
     description: 'Skip the LinkedIn resume and the GitHub commit graph. Drop your local Claude Code /insights report and share what you actually built.',
     url: `${origin}/`,
     image: `${origin}/api/editorial-og?${EDITORIAL_OG_QUERY}`,
