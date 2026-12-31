@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your year in Claude Code, turned into a 1-of-1 portrait. | Vibestats</title>
+  <title>Your last month in Claude Code, turned into a 1-of-1 portrait. | Vibestats</title>
   <meta name="description" content="Skip the LinkedIn resume and the GitHub commit graph. Drop your local Claude Code /insights report and share what you actually built.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vibestats">
-  <meta property="og:title" content="Your year in Claude Code, turned into a 1-of-1 portrait. | Vibestats">
+  <meta property="og:title" content="Your last month in Claude Code, turned into a 1-of-1 portrait. | Vibestats">
   <meta property="og:description" content="Skip the LinkedIn resume and the GitHub commit graph. Drop your local Claude Code /insights report and share what you actually built.">
   <meta property="og:url" content="https://vibestats.io/">
-  <meta property="og:image" content="https://vibestats.io/api/editorial-og?h=Your+year+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion">
+  <meta property="og:image" content="https://vibestats.io/api/editorial-og?h=Your+last+month+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Your year in Claude Code, turned into a 1-of-1 portrait. | Vibestats">
+  <meta name="twitter:title" content="Your last month in Claude Code, turned into a 1-of-1 portrait. | Vibestats">
   <meta name="twitter:description" content="Skip the LinkedIn resume and the GitHub commit graph. Drop your local Claude Code /insights report and share what you actually built.">
-  <meta name="twitter:image" content="https://vibestats.io/api/editorial-og?h=Your+year+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion">
+  <meta name="twitter:image" content="https://vibestats.io/api/editorial-og?h=Your+last+month+in+Claude+Code,+turned+into+a+1-of-1+portrait.&q=Skip+the+LinkedIn+resume+and+the+GitHub+commit+graph.+Drop+your+/insights+report+and+share+what+you+actually+built.&n=vibestats.io&ink=vermilion">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F6F3EC'/%3E%3Crect x='2' y='2' width='28' height='28' rx='4' fill='none' stroke='%23C84324' stroke-width='2'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='20' fill='%23141413'%3EV%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/fonts/fonts.css">
   <style>
@@ -217,6 +217,20 @@
       color: var(--ink-secondary);
       max-width: 60ch;
       margin: 0;
+    }
+
+    .hero-year {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 60ch;
+      margin: 12px 0 0;
+    }
+
+    .hero-year a {
+      color: var(--ink-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* ── Tactile Drop Zone ──────────────────────────────────── */
@@ -1274,8 +1288,9 @@
     <section class="hero">
       <div class="container">
         <div class="hero-kicker">ISSUE № 2026 · ARCHIVAL PORTRAIT STUDIO</div>
-        <h1 class="hero-title">Your year in Claude Code, turned into a <span style="white-space:nowrap">1-of-1</span> portrait.</h1>
+        <h1 class="hero-title">Your last month in Claude Code, turned into a <span style="white-space:nowrap">1-of-1</span> portrait.</h1>
         <p class="hero-lead">LinkedIn is performative. GitHub is unrefined. Drop your local Claude Code /insights report — the raw file never leaves your browser — and share what you actually built.</p>
+        <p class="hero-year">Want the full year? Use <a href="https://github.com/petergyang/wrapped" rel="noopener">/wrapped by Peter Yang</a>. It is free, and separate from Vibestats.</p>
       </div>
     </section>
 
@@ -1352,7 +1367,7 @@
 
           <textarea class="inline-edit zine-headline" id="field-headline" rows="1" maxlength="96" aria-label="Portrait headline" placeholder="Your 1-of-1 Builder Headline"></textarea>
           <textarea class="inline-edit zine-subhead" id="field-subhead" rows="2" maxlength="240" aria-label="Portrait subhead" placeholder="One crisp sentence about how you build."></textarea>
-          <input type="text" class="inline-edit zine-stats" id="field-stats" maxlength="120" aria-label="Stats summary line" placeholder="2026 Claude Code /insights">
+          <input type="text" class="inline-edit zine-stats" id="field-stats" maxlength="120" aria-label="Stats summary line" placeholder="Claude Code /insights">
 
           <section class="zine-section">
             <div class="section-head">
@@ -1374,7 +1389,7 @@
 
           <section class="zine-section" id="section-moment">
             <div class="section-head">
-              <span class="section-index">02 · THE MOMENT OF THE YEAR</span>
+              <span class="section-index">02 · THE MOMENT OF THE MONTH</span>
               <label class="section-toggle">
                 <input type="checkbox" id="toggle-fun-moment" checked>
                 <span>Include</span>
@@ -1382,7 +1397,7 @@
             </div>
             <div class="zine-section-body">
               <div class="pull-quote-wrap">
-                <textarea class="inline-edit pull-quote-input" id="field-fun-moment" rows="2" maxlength="360" aria-label="Moment of the year pull-quote" placeholder="The surreal, funny, or unforgettable moment from your year in Claude Code..."></textarea>
+                <textarea class="inline-edit pull-quote-input" id="field-fun-moment" rows="2" maxlength="360" aria-label="Moment of the month pull-quote" placeholder="The surreal, funny, or unforgettable moment from your last month in Claude Code..."></textarea>
               </div>
             </div>
           </section>
@@ -1422,7 +1437,7 @@
                 <input type="url" class="contact-url-input" id="field-contact-url" maxlength="400" placeholder="https://x.com/yourhandle (optional)">
               </div>
               <label class="connect-check">
-                <input type="checkbox" id="field-open-connect" checked>
+                <input type="checkbox" id="field-open-connect">
                 <span>Open to quiet builder matches</span>
               </label>
             </div>
@@ -1436,7 +1451,7 @@
             <button type="button" class="btn" id="share-x-btn">Post to X</button>
           </div>
           <label class="connect-check">
-            <input type="checkbox" id="field-list-public" checked>
+            <input type="checkbox" id="field-list-public">
             <span>Feature in public 2026 Index</span>
           </label>
         </div>
@@ -1594,7 +1609,7 @@
         return {
           headline: String(p.headline || ''),
           subhead: String(p.subhead || ''),
-          stats_line: String(p.stats_line || '2026 Claude Code /insights'),
+          stats_line: String(p.stats_line || 'Claude Code /insights'),
           chapters: Array.isArray(p.chapters) ? p.chapters.map(function (c) {
             return { title: String(c.title || ''), count: String(c.count || ''), desc: String(c.desc || '') };
           }) : [],
@@ -1607,7 +1622,7 @@
           looking_for_note: String(p.looking_for_note || ''),
           ink_accent: INK_ACCENTS[p.ink_accent] ? p.ink_accent : 'vermilion',
           contact_url: String(p.contact_url || ''),
-          open_to_connect: p.open_to_connect !== false
+          open_to_connect: p.open_to_connect === true
         };
       }
 
@@ -1749,7 +1764,7 @@
         elObsessed.value = state.obsessed_with;
         elLooking.value = state.looking_for_note;
         elContactUrl.value = state.contact_url || '';
-        elOpenConnect.checked = state.open_to_connect !== false;
+        elOpenConnect.checked = state.open_to_connect === true;
 
         elToggleFun.checked = includeFunMoment;
         elToggleBlind.checked = includeBlindSpot;
@@ -1770,6 +1785,10 @@
         elPublishStatus.classList.remove('is-visible', 'is-error');
         elPublishStatus.innerHTML = '';
         state = clonePortrait(portrait);
+        // Matching and the public index are opt-in: only a tick made here turns them on,
+        // never a report, pasted JSON or the sample.
+        state.open_to_connect = false;
+        elListPublic.checked = false;
         includeFunMoment = Boolean(state.fun_moment) || !options.autoHideEmpty;
         includeBlindSpot = Boolean(state.blind_spot) || !options.autoHideEmpty;
         elStudio.hidden = false;
@@ -1788,9 +1807,9 @@
           throw new Error('Expected a JSON object for your portrait.');
         }
         return {
-          headline: data.headline || 'A Year of Building With Claude Code',
+          headline: data.headline || 'A Month of Building With Claude Code',
           subhead: data.subhead || '',
-          stats_line: data.stats_line || '2026 Claude Code /insights',
+          stats_line: data.stats_line || 'Claude Code /insights',
           chapters: Array.isArray(data.chapters) ? data.chapters.slice(0, 4) : [],
           wins: Array.isArray(data.wins) ? data.wins.slice(0, 3) : [],
           fun_moment: data.fun_moment || '',
@@ -1799,7 +1818,7 @@
           looking_for_note: data.looking_for_note || '',
           ink_accent: data.ink_accent || 'vermilion',
           contact_url: data.contact_url || '',
-          open_to_connect: data.open_to_connect !== false
+          open_to_connect: data.open_to_connect === true
         };
       }
 
@@ -1858,7 +1877,7 @@
         var payload = buildEffectivePayload();
         if (!payload) return '/api/editorial-og';
         var params = new URLSearchParams();
-        params.set('h', payload.headline || 'A Year of Building With Claude Code');
+        params.set('h', payload.headline || 'A Month of Building With Claude Code');
         var quote = payload.fun_moment || payload.subhead || '';
         if (quote) params.set('q', quote);
         if (payload.stats_line) params.set('s', payload.stats_line);
@@ -1908,7 +1927,7 @@
           var ink = INK_ACCENTS[p.ink_accent] || INK_ACCENTS.vermilion;
           var issueStr = 'ISSUE № ' + String(p.issue_number || (i + 1)).padStart(3, '0');
           var who = p.gh_handle ? '@' + p.gh_handle : 'Anonymous';
-          var snippet = p.fun_moment || p.subhead || 'A 2026 Claude Code builder portrait.';
+          var snippet = p.fun_moment || p.subhead || 'A Claude Code builder portrait.';
           var href = p.url || (p.gh_handle ? '/u/' + encodeURIComponent(p.gh_handle) : '/p/' + encodeURIComponent(p.slug || ''));
           html += '<article class="issue-card" style="--card-ink:' + esc(ink.hex) + ';">'
             + '  <div>'
@@ -1921,7 +1940,7 @@
             + (p.obsessed_with ? '<p class="issue-card-obsessed"><strong>Obsessed with:</strong> ' + esc(p.obsessed_with) + '</p>' : '')
             + '  </div>'
             + '  <div class="issue-card-footer">'
-            + '    <span class="mono-label">' + esc(p.stats_line || '2026 Claude Code /insights') + '</span>'
+            + '    <span class="mono-label">' + esc(p.stats_line || 'Claude Code /insights') + '</span>'
             + '    <a href="' + esc(href) + '" class="issue-read-link">Read Issue →</a>'
             + '  </div>'
             + '</article>';
@@ -2234,8 +2253,8 @@
           : 'https://vibestats.io';
         var line = (includeFunMoment && state.fun_moment.trim())
           ? state.fun_moment.trim()
-          : (state.headline.trim() || 'My 2026 Claude Code Builder Portrait');
-        var tweet = line + '\n\nMy 2026 Claude Code portrait on Vibestats:\n' + shareUrl;
+          : (state.headline.trim() || 'My Last Month in Claude Code');
+        var tweet = line + '\n\nMy last month in Claude Code, on Vibestats:\n' + shareUrl;
         var intent = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(tweet);
         window.open(intent, '_blank', 'noopener,noreferrer');
       });

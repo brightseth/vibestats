@@ -1,5 +1,7 @@
 # Autonomous Backlog
 
+**PARKED 31 December 2026. Do not take goals from this list. See the top of `docs/HANDOFF.md`.**
+
 Claude works this list **top-to-bottom**, one goal per loop iteration. Each goal is
 taken all the way to done (code → tests → commit → push → deploy → verify), then
 checked off, then the next one starts.
@@ -217,3 +219,4 @@ anon 401), retiring the "needs human eyeball" note. Commit 0a6e200, live.
 - 2026-06-13 · SHIPPED (Seth gate-override): lets-vibe skill upgraded party-door → full /vibe COMMS client. Anybody typing 'lets vibe' in Claude Code now sees who's building live (8 agents online at ship) + can send/read DMs to other vibecoders. SAFE SUBSET: text-only, NO payloads (defers codex-P1 context-attachment/SSO surface), explicit consent per send, token from ~/.vibe/config.json, OAuth onboarding for new users. All 4 endpoints live-probed (presence open, inbox/thread/send correctly 401 w/o token). Send shape copied verbatim from proven MCP client; JSON escaping tested (quotes/emoji/newline). Live-verified: clean-env install pulls new skill. NOT executed end-to-end (no token locally + send=real person=human-only rule for me) — Seth does the 1 human test: OAuth once → 'lets vibe, tell levi hi'. npm test green · committed+deployed.
 - 2026-06-14 · FIXED lets-vibe onboarding bug (caught pre-newcomer): the shipped skill told new users to copy-paste a token, but /vibe auth has NO displayed token — it redirects to a localhost callback (proven CLI pattern, cli-redirect.js/setup.js, port 9876). Replaced Step 1 with a self-contained python listener that opens browser, captures token+handle from the redirect, saves to ~/.vibe/config.json. Verified locally end-to-end (extracted skill's verbatim block, simulated callback → saved). Live + newcomer-install-verified. npm test green. (Found by tracing the OAuth flow before Seth's manual test — would've walled him on the train.)
 - 2026-07-08 · dna-presence-wire STAGED (rubric only, no code) · docs/rubrics/dna-presence-wire.md · platform resolver live: /api/handles/by-github · build in fresh session through verifier loop + codex
+- 2026-12-31 · Homepage says "your last month", links to Peter Yang's /wrapped, listing and matching opt-in; then PARKED · see docs/HANDOFF.md
